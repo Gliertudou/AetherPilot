@@ -1,0 +1,25 @@
+# build output
+bin/
+obj/
+build/
+dist/
+*.pdb
+*.log
+*.tmp
+
+# visual studio
+.vs/
+*.user
+*.suo
+*.tlog
+*.obj
+*.exp
+*.lib
+*.log
+*.ipdb
+*.iobj
+*.recipe
+
+# os
+Thumbs.db
+.DS_Store

@@ -1,0 +1,99 @@
+# AetherPilot
+
+原神帧率解锁 + 自动拾取一体化工具（.NET 8 WinForms）。一个 `AetherPilot.exe`，启动游戏时自动完成帧率解锁、内置自动拾取插件注入，并提供 HDR 强制开启、省电模式、移动端界面等开关。
+
+![主界面](docs/preview-main.png)
+
+## 功能特性
+
+- **帧率解锁**：1–1000 FPS 任意设置（输入框 + 滑块），注入 `UnlockerStub.dll` 写帧率，兼容国服/国际服。
+- **自动拾取（内置插件）**：内嵌重建的 `Autopickup.dll`，启动游戏时释放到 `plugins\Autopickup\` 并自动注入；`config.ini` 修改后约 1 秒热生效，临时拉黑清单写入同目录 `Autopickup.black`。
+- **主页 7 个独立开关**（胶囊开关，改动即写入配置，与“设置”窗口共用同一份配置）：
+  | 开关 | 配置字段 | 说明 |
+  |---|---|---|
+  | 解锁帧率 | `FpsUnlock` | 关掉后不注入 UnlockerStub，游戏保持原生帧率（下次启动生效） |
+  | 自动拾取 | `AutoPickup` | 是否注入内置自动拾取插件（下次启动生效） |
+  | 启用 HDR | `UseHDR` | 后台监视注册表，游戏把 HDR 关掉也会被重新打开（立即生效） |
+  | 省电模式 | `UsePowerSave` | 通过共享内存实时下发（运行中即时生效） |
+  | 使用移动端界面 | `UseMobileUI` | 同上 |
+  | 自动关闭 | `AutoClose` | 游戏退出后自动退出本程序 |
+  | 自动启动游戏 | `AutoStart` | 下次启动本程序时自动拉起游戏 |
+- **更多选项**（选项 → 设置）：启动参数（弹出窗口 / 全屏 / 无边框 / 独占 / 自定义分辨率 / 显示器）、进程优先级、启动时挂起加载、启动时最小化、第三方 DLL 注入列表等。
+- **7 种界面语言**：简体中文、繁體中文、English、日本語、한국어、Русский、Español（随系统 UI 语言切换）。
+- 单文件发布，托盘最小化，自动请求管理员权限。
+
+设置窗口（自动拾取页签）：
+
+![设置界面](docs/preview-settings.png)
+
+## 使用
+
+1. 运行 `AetherPilot.exe`（会自动请求管理员权限；**不要**放在游戏目录里）。
+2. 首次运行在 选项 → 游戏路径 里指定游戏（通常会自动从注册表找到）。
+3. 在主界面调好目标帧率和各个开关，点 **启动游戏**。解锁器需保持运行（最小化到托盘即可）。
+4. 自动拾取配置：设置 → 自动拾取 → 打开 config.ini，或直接编辑 `plugins\Autopickup\config.ini`。
+
+运行环境：Windows 10/11 x64，[.NET Desktop Runtime 8.0](https://dotnet.microsoft.com/download/dotnet/8.0)。
+
+### 文件位置（均在 exe 同目录）
+
+```
+AetherPilot.exe            主程序（内嵌 UnlockerStub.dll / Autopickup.dll / 默认 config.ini）
+aetherpilot.json           程序配置（首次保存后生成；没有该文件时会尝试读取旧名 fps_config.json）
+UnlockerStub.dll           运行时从 exe 释放的帧率 stub
+plugins\Autopickup\
+  ├─ Autopickup.dll        自动拾取插件（每次按内嵌内容比对更新）
+  ├─ config.ini            插件配置（仅不存在时写入默认模板，不覆盖已有配置）
+  └─ Autopickup.black      临时拉黑清单（运行时生成）
+```
+
+命令行：`AetherPilot.exe --extract-plugins` 只释放插件与默认配置后退出（成功 0 / 失败 1）。
+
+## 从旧版本迁移
+
+- 旧版配置文件 `fps_config.json` 会被自动读取（保存后写入 `aetherpilot.json`）。
+- 旧版部署的 `Autopickup\config.ini` 可复制到 `plugins\Autopickup\config.ini` 以保留自定义配置。
+- 原版 `unlockfps_nc.exe` / `UnlockerStub.dll` 可删除，由本程序替代。
+
+## 构建
+
+要求：Visual Studio 2022 生成工具（勾选“使用 C++ 的桌面开发”）+ .NET SDK 8 或更新。
+
+```bat
+build_all.bat            :: Release：Autopickup → UnlockerStub → dotnet publish → dist\AetherPilot.exe
+build_all.bat ReleaseMin :: 无第三方 DLL 注入页签的版本（自动拾取等内置功能保留）
+```
+
+分步：
+
+```bat
+call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+msbuild Autopickup\Autopickup.vcxproj /p:Configuration=Release /p:Platform=x64 /nr:false /nologo /v:m
+msbuild UnlockerStub\UnlockerStub.vcxproj /p:Configuration=Release /p:Platform=x64 /nr:false /nologo /v:m
+dotnet publish AetherPilot\AetherPilot.csproj -c Release -r win-x64 -f net8.0-windows --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false -o dist
+```
+
+插件自测：`Autopickup\run_tests.bat`（离线单元测试 79 项 + 模拟游戏端到端 18 项）。
+
+目录结构：
+
+```
+AetherPilot.sln
+AetherPilot\        C# WinForms 主程序（Controls 自绘控件 / Service / Model / Utility / Resources 多语言资源）
+UnlockerStub\       C++ 帧率 stub（共享内存 IPC + PatternScan hook）
+Autopickup\         C++ 自动拾取插件源码与自测（src / tests / Autopickup.vcxproj / build.bat / run_tests.bat）
+docs\               界面预览图
+build_all.bat       一键构建脚本
+README-FUSED.md     融合/逆向重建的详细工程说明
+```
+
+## 说明与限制
+
+- 本工程的界面与自动拾取部分为**逆向重建**实现：`Autopickup` 的特征码/偏移仅对重建时对应的游戏版本有效，游戏更新后可能失效；尚未在真实游戏环境完整实测，请自行评估风险。
+- 自动拾取属于第三方插件行为。原版仅承诺“只用 FPS 解锁”的低风险，开启自动拾取的风险由使用者自行承担。
+- 文中的 “Genshin / 原神” 仅用于说明适用对象，本工具与米哈游无关。
+
+## 致谢
+
+- 帧率解锁核心来自 [34736384/genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock)（FPS Unlocker `unlockfps_nc` / UnlockerStub 的思路与实现）。
+- 本仓库在其基础上融合了内置自动拾取插件、主界面开关与界面调整，并更名为 AetherPilot。
