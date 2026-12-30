@@ -23,6 +23,7 @@ namespace AetherPilot
         private bool _notifyOnce;
         private bool _initializing = true;
         private bool _syncing;
+        private bool _exiting;
         private int _currentPage = -1;
 
         public MainForm(ConfigService configService, ProcessService processService, HdrService hdrService)
@@ -35,7 +36,7 @@ namespace AetherPilot
             _config = configService.Config;
             _processService = processService;
             _hdrService = hdrService;
-            _processService.AutoCloseRequested += () => BeginInvoke(Application.Exit);
+            _processService.AutoCloseRequested += OnAutoCloseRequested;
 
             _pages = new[] { HomePage, PickupPage, OptionsPage, MorePage };
 
@@ -58,44 +59,74 @@ namespace AetherPilot
 
         private void SetupBindings()
         {
-            _initializing = true;
-            InputFPS.DataBindings.Add(nameof(NumericUpDown.Value), _config, nameof(Config.FPSTarget), true, DataSourceUpdateMode.OnPropertyChanged);
-            SliderFPS.DataBindings.Add(nameof(ElasticSlider.Value), _config, nameof(Config.FPSTarget), true, DataSourceUpdateMode.OnPropertyChanged);
+            // Deliberately NO WinForms DataBindings here: every control bound to the shared Config object would
+            // share one PropertyManager, and changing the FPS slider pushed stale values back into unrelated
+            // switches (dragging the slider silently turned Fullscreen off). Explicit events keep config and UI
+            // in lock-step, one writer per property.
 
-            // home page: independent feature switches, saved the moment they change.
-            // Auto Pickup is owned by the single config binding on ToggleAutoPickup; the mirror switch
-            // on the pickup page only reflects / forwards through the guarded handler below (a second
-            // DataBinding to the same property fought with the first and corrupted the OFF state).
-            BindToggle(ToggleFpsUnlock, nameof(Config.FpsUnlock));
-            BindToggle(ToggleAutoPickup, nameof(Config.AutoPickup));
+            // home: target FPS — the big number field and the elastic slider
+            InputFPS.ValueChanged += InputFPS_ValueChanged;
+            SliderFPS.ValueChanged += SliderFPS_ValueChanged;
+
+            // home: independent feature switches, saved the moment they change
+            ToggleFpsUnlock.CheckedChanged += FeatureToggle_CheckedChanged;
+            ToggleAutoPickup.CheckedChanged += FeatureToggle_CheckedChanged;
             TogglePickupPage.CheckedChanged += TogglePickupPage_CheckedChanged;
-            BindToggle(ToggleHdr, nameof(Config.UseHDR));
-            BindToggle(TogglePowerSave, nameof(Config.UsePowerSave));
-            BindToggle(ToggleMobileUI, nameof(Config.UseMobileUI));
-            BindToggle(ToggleAutoClose, nameof(Config.AutoClose));
-            BindToggle(ToggleAutoStart, nameof(Config.AutoStart));
+            ToggleHdr.CheckedChanged += FeatureToggle_CheckedChanged;
+            TogglePowerSave.CheckedChanged += FeatureToggle_CheckedChanged;
+            ToggleMobileUI.CheckedChanged += FeatureToggle_CheckedChanged;
+            ToggleAutoClose.CheckedChanged += FeatureToggle_CheckedChanged;
+            ToggleAutoStart.CheckedChanged += FeatureToggle_CheckedChanged;
 
-            // page 4: launch options
-            BindOption(ToggleBorderless, nameof(Config.PopupWindow));
-            BindOption(ToggleFullscreen, nameof(Config.Fullscreen));
-            BindOption(ToggleExclusive, nameof(Config.IsExclusiveFullscreen));
-            BindOption(ToggleCustomRes, nameof(Config.UseCustomRes));
-            BindOption(ToggleStartMinimized, nameof(Config.StartMinimized));
-            BindOption(ToggleSuspendLoad, nameof(Config.SuspendLoad));
-
-            InputResX.DataBindings.Add(nameof(NumericUpDown.Value), _config, nameof(Config.CustomResX), true, DataSourceUpdateMode.OnPropertyChanged);
-            InputResY.DataBindings.Add(nameof(NumericUpDown.Value), _config, nameof(Config.CustomResY), true, DataSourceUpdateMode.OnPropertyChanged);
-            InputMonitorNum.DataBindings.Add(nameof(NumericUpDown.Value), _config, nameof(Config.MonitorNum), true, DataSourceUpdateMode.OnPropertyChanged);
-            ComboPriority.DataBindings.Add(nameof(ComboBox.SelectedIndex), _config, nameof(Config.Priority), true, DataSourceUpdateMode.OnPropertyChanged);
+            // options: launch options
+            ToggleBorderless.CheckedChanged += OptionToggle_CheckedChanged;
+            ToggleFullscreen.CheckedChanged += OptionToggle_CheckedChanged;
+            ToggleExclusive.CheckedChanged += OptionToggle_CheckedChanged;
+            ToggleCustomRes.CheckedChanged += OptionToggle_CheckedChanged;
+            ToggleStartMinimized.CheckedChanged += OptionToggle_CheckedChanged;
+            ToggleSuspendLoad.CheckedChanged += OptionToggle_CheckedChanged;
 
             InputResX.ValueChanged += OptionValueChanged;
             InputResY.ValueChanged += OptionValueChanged;
             InputMonitorNum.ValueChanged += OptionValueChanged;
             ComboPriority.SelectedIndexChanged += OptionValueChanged;
 
+            SyncTogglesFromConfig();
             RefreshDllList();
+        }
 
-            _initializing = false;
+        private void InputFPS_ValueChanged(object? sender, EventArgs e)
+        {
+            if (_initializing || _syncing)
+                return;
+            _syncing = true;
+            try {
+                var value = Math.Clamp((int)InputFPS.Value, ConfigService.MinFps, ConfigService.MaxFps);
+                _config.FPSTarget = value;
+                if (SliderFPS.Value != value)
+                    SliderFPS.Value = value;
+            }
+            finally {
+                _syncing = false;
+            }
+            _configService.Save();
+        }
+
+        private void SliderFPS_ValueChanged(object? sender, EventArgs e)
+        {
+            if (_initializing || _syncing)
+                return;
+            _syncing = true;
+            try {
+                var value = SliderFPS.Value;
+                _config.FPSTarget = value;
+                if ((int)InputFPS.Value != value)
+                    InputFPS.Value = Math.Clamp(value, ConfigService.MinFps, ConfigService.MaxFps);
+            }
+            finally {
+                _syncing = false;
+            }
+            _configService.Save();
         }
 
 
@@ -140,18 +171,6 @@ namespace AetherPilot
             UpdateStatusSummary();
         }
 
-        private void BindToggle(CheckBox toggle, string propertyName)
-        {
-            toggle.DataBindings.Add(nameof(CheckBox.Checked), _config, propertyName, true, DataSourceUpdateMode.OnPropertyChanged);
-            toggle.CheckedChanged += FeatureToggle_CheckedChanged;
-        }
-
-        private void BindOption(CheckBox toggle, string propertyName)
-        {
-            toggle.DataBindings.Add(nameof(CheckBox.Checked), _config, propertyName, true, DataSourceUpdateMode.OnPropertyChanged);
-            toggle.CheckedChanged += OptionToggle_CheckedChanged;
-        }
-
         private void FeatureToggle_CheckedChanged(object? sender, EventArgs e)
         {
             if (_initializing || _syncing)
@@ -168,6 +187,16 @@ namespace AetherPilot
             finally {
                 _syncing = false;
             }
+
+            // The data bindings may push into the config after this handler, so mirror the current switch
+            // states explicitly: Save() and the status line must see the value the user just chose.
+            _config.FpsUnlock = ToggleFpsUnlock.Checked;
+            _config.AutoPickup = ToggleAutoPickup.Checked;
+            _config.UseHDR = ToggleHdr.Checked;
+            _config.UsePowerSave = TogglePowerSave.Checked;
+            _config.UseMobileUI = ToggleMobileUI.Checked;
+            _config.AutoClose = ToggleAutoClose.Checked;
+            _config.AutoStart = ToggleAutoStart.Checked;
 
             _configService.Save();
 
@@ -191,6 +220,13 @@ namespace AetherPilot
                 else if (ReferenceEquals(sender, ToggleFullscreen) && ToggleFullscreen.Checked && ToggleBorderless.Checked)
                     ToggleBorderless.Checked = false;
 
+                // mirror the switch states explicitly (see FeatureToggle_CheckedChanged)
+                _config.PopupWindow = ToggleBorderless.Checked;
+                _config.Fullscreen = ToggleFullscreen.Checked;
+                _config.IsExclusiveFullscreen = ToggleExclusive.Checked;
+                _config.UseCustomRes = ToggleCustomRes.Checked;
+                _config.StartMinimized = ToggleStartMinimized.Checked;
+                _config.SuspendLoad = ToggleSuspendLoad.Checked;
                 UpdateLaunchState();
             }
             finally {
@@ -204,6 +240,12 @@ namespace AetherPilot
         {
             if (_initializing || _syncing)
                 return;
+
+            _config.CustomResX = (int)InputResX.Value;
+            _config.CustomResY = (int)InputResY.Value;
+            _config.MonitorNum = (int)InputMonitorNum.Value;
+            if (ComboPriority.SelectedIndex >= 0)
+                _config.Priority = ComboPriority.SelectedIndex;
             _configService.Save();
         }
 
@@ -219,6 +261,8 @@ namespace AetherPilot
         {
             _initializing = true;
             try {
+                InputFPS.Value = Math.Clamp(_config.FPSTarget, ConfigService.MinFps, ConfigService.MaxFps);
+                SliderFPS.Value = Math.Clamp(_config.FPSTarget, ConfigService.MinFps, ConfigService.MaxFps);
                 ToggleFpsUnlock.Checked = _config.FpsUnlock;
                 ToggleAutoPickup.Checked = _config.AutoPickup;
                 TogglePickupPage.Checked = _config.AutoPickup;
@@ -233,6 +277,10 @@ namespace AetherPilot
                 ToggleCustomRes.Checked = _config.UseCustomRes;
                 ToggleStartMinimized.Checked = _config.StartMinimized;
                 ToggleSuspendLoad.Checked = _config.SuspendLoad;
+                InputResX.Value = Math.Clamp(_config.CustomResX, 200, 7680);
+                InputResY.Value = Math.Clamp(_config.CustomResY, 200, 4320);
+                InputMonitorNum.Value = Math.Clamp(_config.MonitorNum, 1, 99);
+                ComboPriority.SelectedIndex = Math.Clamp(_config.Priority, 0, ComboPriority.Items.Count - 1);
             }
             finally {
                 _initializing = false;
@@ -287,6 +335,7 @@ namespace AetherPilot
 
         private void MainForm_Load(object sender, EventArgs e)
         {
+            FitToScreen();
             CaptionFit.Apply(this);
             _windowLocation = Location;
             _windowSize = Size;
@@ -349,8 +398,62 @@ namespace AetherPilot
             }
         }
 
-        private void BtnExit_Click(object sender, EventArgs e) => Application.Exit();
-        private void ExitMenuItem_Click(object sender, EventArgs e) => Application.Exit();
+        private void BtnExit_Click(object sender, EventArgs e) => ExitCompletely();
+        private void ExitMenuItem_Click(object sender, EventArgs e) => ExitCompletely();
+
+        /// <summary>Clamps the window to the current screen so the taller layout never hangs off a small display.</summary>
+        private void FitToScreen()
+        {
+            var area = Screen.FromControl(this).WorkingArea;
+            var chrome = Height - ClientSize.Height;
+            var maxClientHeight = Math.Max(600, area.Height - chrome - 12);
+            if (ClientSize.Height > maxClientHeight)
+                ClientSize = new Size(ClientSize.Width, maxClientHeight);
+        }
+
+        private void OnAutoCloseRequested()
+        {
+            if (_exiting || IsDisposed)
+                return;
+            try {
+                if (IsHandleCreated)
+                    BeginInvoke(new Action(ExitCompletely));
+            }
+            catch (InvalidOperationException) {
+                // form already closing or disposed
+            }
+        }
+
+        /// <summary>
+        /// Completely exits the app (game closed with "quit fully when game closes" on, or Exit pressed):
+        /// saves the config, removes the tray icon and terminates the process, leaving nothing in the tray or background.
+        /// </summary>
+        public void ExitCompletely()
+        {
+            if (InvokeRequired) {
+                try {
+                    BeginInvoke(new Action(ExitCompletely));
+                }
+                catch (InvalidOperationException) {
+                    // form already closing or disposed
+                }
+                return;
+            }
+            if (_exiting)
+                return;
+            _exiting = true;
+
+            try { _configService.Save(); } catch { /* best effort */ }
+            try {
+                NotifyIconMain.Visible = false;
+                NotifyIconMain.Dispose();
+            }
+            catch { /* best effort */ }
+            try { Application.Exit(); } catch { /* best effort */ }
+
+            // Guarantee that no message loop, hidden form or tray icon keeps the process alive.
+            Environment.Exit(0);
+        }
 
         private void BtnOpenPickupConfig_Click(object sender, EventArgs e) => AutopickupService.OpenConfig();
 

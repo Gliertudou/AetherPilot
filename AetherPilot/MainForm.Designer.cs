@@ -53,10 +53,11 @@ namespace AetherPilot
 
             // ------------------------------------------------------------ page host
             PageHost = new Panel();
+            PageHost.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             PageHost.BackColor = Theme.WindowBack;
             PageHost.Location = new Point(0, 80);
             PageHost.Name = "PageHost";
-            PageHost.Size = new Size(420, 468);
+            PageHost.Size = new Size(420, 528);
 
             HomePage = new Panel { Name = "HomePage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill };
             PickupPage = new Panel { Name = "PickupPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
@@ -67,9 +68,8 @@ namespace AetherPilot
             PageHomeScroll = new Panel();
             PageHomeScroll.AutoScroll = true;
             PageHomeScroll.BackColor = Theme.WindowBack;
-            PageHomeScroll.Location = new Point(0, 0);
+            PageHomeScroll.Dock = DockStyle.Fill;
             PageHomeScroll.Name = "PageHomeScroll";
-            PageHomeScroll.Size = new Size(420, 468);
 
             LabelFpsTarget = new Label();
             LabelFpsTarget.AutoSize = true;
@@ -220,7 +220,7 @@ namespace AetherPilot
 
             LabelRowAutoClose = new Label();
             ToggleAutoClose = new ToggleSwitch();
-            AddToggleRow(CardToggles, LabelRowAutoClose, ToggleAutoClose, 5, "Auto Close");
+            AddToggleRow(CardToggles, LabelRowAutoClose, ToggleAutoClose, 5, "Quit Fully When Game Closes");
             LabelRowAutoClose.Name = "LabelRowAutoClose";
             ToggleAutoClose.Name = "ToggleAutoClose";
 
@@ -323,64 +323,70 @@ namespace AetherPilot
             LabelOptionsTitle.Text = "Launch Options";
 
             PageOptionsScroll = new Panel();
+            PageOptionsScroll.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             PageOptionsScroll.AutoScroll = true;
             PageOptionsScroll.BackColor = Theme.WindowBack;
             PageOptionsScroll.Location = new Point(0, 42);
             PageOptionsScroll.Name = "PageOptionsScroll";
-            PageOptionsScroll.Size = new Size(420, 426);
+            PageOptionsScroll.Size = new Size(420, 486);
 
             // display card
             OptCardDisplay = new CardPanel();
             OptCardDisplay.Location = new Point(24, 4);
             OptCardDisplay.Name = "OptCardDisplay";
-            OptCardDisplay.Size = new Size(364, 252);
+            OptCardDisplay.Size = new Size(364, 258);
 
             LabelRowBorderless = new Label();
             ToggleBorderless = new ToggleSwitch();
             AddToggleRow(OptCardDisplay, LabelRowBorderless, ToggleBorderless, 0, "Borderless Window");
+            LabelRowBorderless.Name = "LabelRowBorderless";
+            ToggleBorderless.Name = "ToggleBorderless";
 
             LabelRowFullscreen = new Label();
             ToggleFullscreen = new ToggleSwitch();
             AddToggleRow(OptCardDisplay, LabelRowFullscreen, ToggleFullscreen, 1, "Fullscreen");
+            LabelRowFullscreen.Name = "LabelRowFullscreen";
+            ToggleFullscreen.Name = "ToggleFullscreen";
 
             LabelRowExclusive = new Label();
             ToggleExclusive = new ToggleSwitch();
             AddToggleRow(OptCardDisplay, LabelRowExclusive, ToggleExclusive, 2, "Exclusive Fullscreen");
+            LabelRowExclusive.Name = "LabelRowExclusive";
+            ToggleExclusive.Name = "ToggleExclusive";
 
             LabelRowCustomRes = new Label();
             ToggleCustomRes = new ToggleSwitch();
             AddToggleRow(OptCardDisplay, LabelRowCustomRes, ToggleCustomRes, 3, "Custom Resolution");
+            LabelRowCustomRes.Name = "LabelRowCustomRes";
+            ToggleCustomRes.Name = "ToggleCustomRes";
 
-            // row 4: resolution x × y
-            LabelRowResolution = MakeRowLabel("LabelRowResolution", "Resolution", 18, 8 + 4 * 40 + 12);
+            // row 4: resolution x × y (owner-drawn monochrome steppers)
+            var resRowTop = 8 + 4 * 40;
+            LabelRowResolution = MakeRowLabel("LabelRowResolution", "Resolution", 18, resRowTop + 12);
             OptCardDisplay.Controls.Add(LabelRowResolution);
-            InputResX = new NumericUpDown();
-            ((System.ComponentModel.ISupportInitialize)InputResX).BeginInit();
-            InputResX.BorderStyle = BorderStyle.FixedSingle;
-            InputResX.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            InputResX.Location = new Point(178, 8 + 4 * 40 + 4);
+            InputResX = new NumberStepper();
+            InputResX.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputResX.Location = new Point(150, resRowTop + 4);
             InputResX.Maximum = new decimal(new int[] { 7680, 0, 0, 0 });
             InputResX.Minimum = new decimal(new int[] { 200, 0, 0, 0 });
             InputResX.Name = "InputResX";
-            InputResX.Size = new Size(66, 26);
+            InputResX.Size = new Size(86, 32);
             InputResX.TabIndex = 5;
             InputResX.Value = new decimal(new int[] { 1920, 0, 0, 0 });
             LabelX = new Label();
             LabelX.AutoSize = true;
             LabelX.BackColor = Color.Transparent;
             LabelX.ForeColor = Theme.TextSecondary;
-            LabelX.Location = new Point(247, 8 + 4 * 40 + 8);
+            LabelX.Location = new Point(240, resRowTop + 11);
             LabelX.Name = "LabelX";
             LabelX.Text = "×";
-            InputResY = new NumericUpDown();
-            ((System.ComponentModel.ISupportInitialize)InputResY).BeginInit();
-            InputResY.BorderStyle = BorderStyle.FixedSingle;
-            InputResY.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            InputResY.Location = new Point(264, 8 + 4 * 40 + 4);
+            InputResY = new NumberStepper();
+            InputResY.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputResY.Location = new Point(252, resRowTop + 4);
             InputResY.Maximum = new decimal(new int[] { 4320, 0, 0, 0 });
             InputResY.Minimum = new decimal(new int[] { 200, 0, 0, 0 });
             InputResY.Name = "InputResY";
-            InputResY.Size = new Size(66, 26);
+            InputResY.Size = new Size(86, 32);
             InputResY.TabIndex = 7;
             InputResY.Value = new decimal(new int[] { 1080, 0, 0, 0 });
             OptCardDisplay.Controls.Add(InputResX);
@@ -388,17 +394,16 @@ namespace AetherPilot
             OptCardDisplay.Controls.Add(InputResY);
 
             // row 5: monitor
-            LabelRowMonitor = MakeRowLabel("LabelRowMonitor", "Monitor", 18, 8 + 5 * 40 + 12);
+            var monitorRowTop = 8 + 5 * 40;
+            LabelRowMonitor = MakeRowLabel("LabelRowMonitor", "Monitor", 18, monitorRowTop + 12);
             OptCardDisplay.Controls.Add(LabelRowMonitor);
-            InputMonitorNum = new NumericUpDown();
-            ((System.ComponentModel.ISupportInitialize)InputMonitorNum).BeginInit();
-            InputMonitorNum.BorderStyle = BorderStyle.FixedSingle;
-            InputMonitorNum.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            InputMonitorNum.Location = new Point(196, 8 + 5 * 40 + 4);
+            InputMonitorNum = new NumberStepper();
+            InputMonitorNum.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputMonitorNum.Location = new Point(252, monitorRowTop + 4);
             InputMonitorNum.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             InputMonitorNum.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
             InputMonitorNum.Name = "InputMonitorNum";
-            InputMonitorNum.Size = new Size(66, 26);
+            InputMonitorNum.Size = new Size(86, 32);
             InputMonitorNum.TabIndex = 9;
             InputMonitorNum.Value = new decimal(new int[] { 1, 0, 0, 0 });
             OptCardDisplay.Controls.Add(InputMonitorNum);
@@ -427,10 +432,14 @@ namespace AetherPilot
             LabelRowStartMinimized = new Label();
             ToggleStartMinimized = new ToggleSwitch();
             AddToggleRow(OptCardPerf, LabelRowStartMinimized, ToggleStartMinimized, 1, "Start Minimized");
+            LabelRowStartMinimized.Name = "LabelRowStartMinimized";
+            ToggleStartMinimized.Name = "ToggleStartMinimized";
 
             LabelRowSuspendLoad = new Label();
             ToggleSuspendLoad = new ToggleSwitch();
             AddToggleRow(OptCardPerf, LabelRowSuspendLoad, ToggleSuspendLoad, 2, "Suspend Load");
+            LabelRowSuspendLoad.Name = "LabelRowSuspendLoad";
+            ToggleSuspendLoad.Name = "ToggleSuspendLoad";
             AddSeparators(OptCardPerf, 3, 40, 8, 16, 332);
 
             OptCardPerf.Controls.Add(LabelRowPriority);
@@ -599,9 +608,10 @@ namespace AetherPilot
             LabelMoreTip.BackColor = Color.Transparent;
             LabelMoreTip.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             LabelMoreTip.ForeColor = Theme.TextSecondary;
-            LabelMoreTip.Location = new Point(24, 404);
+            LabelMoreTip.Location = new Point(24, 488);
             LabelMoreTip.Name = "LabelMoreTip";
             LabelMoreTip.Size = new Size(372, 18);
+            LabelMoreTip.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             LabelMoreTip.Text = "AetherPilot · Open Source";
             LabelMoreTip.TextAlign = ContentAlignment.MiddleCenter;
 
@@ -619,7 +629,7 @@ namespace AetherPilot
             // ------------------------------------------------------------ bottom navigation
             NavBar = new PillNavBar();
             NavBar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            NavBar.Location = new Point(0, 556);
+            NavBar.Location = new Point(0, 600);
             NavBar.Name = "NavBar";
             NavBar.Size = new Size(420, 92);
             NavBar.TabIndex = 20;
@@ -668,7 +678,7 @@ namespace AetherPilot
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Theme.WindowBack;
-            ClientSize = new Size(420, 660);
+            ClientSize = new Size(420, 704);
             Controls.Add(NavBar);
             Controls.Add(PageHost);
             Controls.Add(LabelBrandSub);
@@ -684,9 +694,6 @@ namespace AetherPilot
             Resize += MainForm_Resize;
 
             ((System.ComponentModel.ISupportInitialize)InputFPS).EndInit();
-            ((System.ComponentModel.ISupportInitialize)InputResX).EndInit();
-            ((System.ComponentModel.ISupportInitialize)InputResY).EndInit();
-            ((System.ComponentModel.ISupportInitialize)InputMonitorNum).EndInit();
             ContextNotify.ResumeLayout(false);
         }
 
@@ -797,11 +804,11 @@ namespace AetherPilot
         private Label LabelRowCustomRes;
         private ToggleSwitch ToggleCustomRes;
         private Label LabelRowResolution;
-        private NumericUpDown InputResX;
+        private NumberStepper InputResX;
         private Label LabelX;
-        private NumericUpDown InputResY;
+        private NumberStepper InputResY;
         private Label LabelRowMonitor;
-        private NumericUpDown InputMonitorNum;
+        private NumberStepper InputMonitorNum;
         private CardPanel OptCardPerf;
         private Label LabelRowPriority;
         private ComboBox ComboPriority;

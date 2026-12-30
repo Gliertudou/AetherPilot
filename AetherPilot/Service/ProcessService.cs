@@ -27,8 +27,9 @@ namespace AetherPilot.Service
 
         private IntPtr _gameHandle = IntPtr.Zero;
         private int _gamePid;
+        private int _observedGamePid;
 
-        /// <summary>Raised on a background thread when the game started by the unlocker exits and AutoClose is on.</summary>
+        /// <summary>Raised on a background thread when the tracked game exits and AutoClose is on (the app then shuts down completely).</summary>
         public event Action? AutoCloseRequested;
 
         public ProcessService(ConfigService configService, IpcService ipcService, HdrService hdrService)
@@ -128,6 +129,11 @@ namespace AetherPilot.Service
                     if (process == null)
                         continue;
 
+                    // also track a game started outside the unlocker (launcher / already running), so AutoClose covers it too
+                    var gamePid = process.Id;
+                    if (_gamePid == 0 && _observedGamePid != gamePid)
+                        _observedGamePid = gamePid;
+
                     // FpsUnlock off: leave the game at its native frame rate (the stub is never loaded)
                     if (_config.FpsUnlock && await AttachAsync(process, token)) {
                         while (!process.HasExited && !token.IsCancellationRequested) {
@@ -142,7 +148,9 @@ namespace AetherPilot.Service
 
                     _ipcService.OnGameExit();
 
-                    if (process.Id == _gamePid && _config.AutoClose) {
+                    var trackedPid = _gamePid != 0 ? _gamePid : _observedGamePid;
+                    if (_config.AutoClose && gamePid == trackedPid) {
+                        _observedGamePid = 0;
                         AutoCloseRequested?.Invoke();
                         return;
                     }
