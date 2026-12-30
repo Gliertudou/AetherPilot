@@ -55,7 +55,7 @@ namespace AetherPilot
                 return;
 
             BeginInvoke(() => {
-                LabelResult.ForeColor = gamePaths.Count > 0 ? Color.FromArgb(22, 140, 92) : Color.FromArgb(200, 70, 70);
+                LabelResult.ForeColor = gamePaths.Count > 0 ? Theme.TextPrimary : Theme.TextSecondary;
                 LabelResult.Text = string.Format(Strings.FoundInstallationsFormat, gamePaths.Count);
                 ComboResult.Items.AddRange(gamePaths.ToArray<object>());
                 if (gamePaths.Count > 0)

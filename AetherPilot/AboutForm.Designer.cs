@@ -63,9 +63,9 @@ namespace AetherPilot
             // 
             LinkLabelSource.LinkArea = new LinkArea(8, 46);
             LinkLabelSource.BackColor = Color.Transparent;
-            LinkLabelSource.LinkColor = Color.FromArgb(20, 130, 88);
-            LinkLabelSource.ActiveLinkColor = Theme.Ink;
-            LinkLabelSource.VisitedLinkColor = Color.FromArgb(20, 130, 88);
+            LinkLabelSource.LinkColor = Theme.TextPrimary;
+            LinkLabelSource.ActiveLinkColor = Color.FromArgb(90, 92, 98);
+            LinkLabelSource.VisitedLinkColor = Theme.TextPrimary;
             LinkLabelSource.Location = new Point(12, 80);
             LinkLabelSource.Name = "LinkLabelSource";
             LinkLabelSource.Size = new Size(400, 20);
@@ -81,9 +81,9 @@ namespace AetherPilot
             LinkLabelIssues.LinkArea = new LinkArea(84, 53);
             LinkLabelIssues.BackColor = Color.Transparent;
             LinkLabelIssues.ForeColor = Theme.TextSecondary;
-            LinkLabelIssues.LinkColor = Color.FromArgb(20, 130, 88);
-            LinkLabelIssues.ActiveLinkColor = Theme.Ink;
-            LinkLabelIssues.VisitedLinkColor = Color.FromArgb(20, 130, 88);
+            LinkLabelIssues.LinkColor = Theme.TextPrimary;
+            LinkLabelIssues.ActiveLinkColor = Color.FromArgb(90, 92, 98);
+            LinkLabelIssues.VisitedLinkColor = Theme.TextPrimary;
             LinkLabelIssues.Location = new Point(12, 102);
             LinkLabelIssues.Name = "LinkLabelIssues";
             LinkLabelIssues.Size = new Size(400, 80);

@@ -5,7 +5,7 @@ namespace AetherPilot.Controls
     /// <summary>
     /// Pill shaped on/off switch (owner-drawn <see cref="CheckBox"/>). Behaves exactly like a check box:
     /// <see cref="CheckBox.Checked"/>, CheckedChanged, keyboard (space) and WinForms data binding all work unchanged.
-    /// On = ink track with a mint knob; off = pale sage track with a white knob.
+    /// Strict monochrome: on = ink-black track with a white knob; off = light grey track with a white knob.
     /// </summary>
     internal sealed class ToggleSwitch : CheckBox
     {
@@ -100,10 +100,9 @@ namespace AetherPilot.Controls
             var knobY = track.Y + KnobInset;
             var knob = new Rectangle(knobX, knobY, knobSize, knobSize);
 
-            var knobColor = Checked ? (Enabled ? AccentColor : ControlPaint.Light(AccentColor, 0.4f)) : Color.White;
-            using (var knobBrush = new SolidBrush(knobColor))
+            using (var knobBrush = new SolidBrush(Color.White))
                 g.FillEllipse(knobBrush, knob);
-            using (var knobPen = new Pen(Color.FromArgb(Checked ? 10 : 26, 0, 0, 0), 1f))
+            using (var knobPen = new Pen(Color.FromArgb(Checked ? 12 : 24, 0, 0, 0), 1f))
                 g.DrawEllipse(knobPen, knob);
 
             if (Focused && ShowFocusCues) {

@@ -4,15 +4,15 @@ namespace AetherPilot.Controls
 {
     internal enum PillButtonKind
     {
-        /// <summary>Mint capsule with ink text — the primary call to action.</summary>
+        /// <summary>Black capsule with white text — the primary call to action.</summary>
         Primary,
-        /// <summary>Ink capsule with mint text.</summary>
+        /// <summary>Charcoal black capsule with white text (secondary strong action).</summary>
         Dark,
-        /// <summary>White capsule with thin border and ink text.</summary>
+        /// <summary>White capsule with thin grey border and ink text.</summary>
         Ghost
     }
 
-    /// <summary>Capsule shaped owner-drawn button in the ink + mint style.</summary>
+    /// <summary>Capsule shaped owner-drawn button in the strict black &amp; white style.</summary>
     internal sealed class PillButton : Button
     {
         private bool _hover;
@@ -27,7 +27,7 @@ namespace AetherPilot.Controls
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
             BackColor = Color.Transparent;
-            ForeColor = Theme.Ink;
+            ForeColor = Color.White;
             Cursor = Cursors.Hand;
             UseVisualStyleBackColor = false;
             Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -91,24 +91,24 @@ namespace AetherPilot.Controls
             Color fill, textColor, border = Color.Empty;
             switch (Kind) {
                 case PillButtonKind.Dark:
-                    fill = _pressed ? Theme.InkPressed : _hover ? Theme.InkHover : Theme.Ink;
-                    textColor = Theme.Accent;
+                    fill = _pressed ? Theme.InkPressed : _hover ? Theme.InkHover : Color.FromArgb(37, 39, 44);
+                    textColor = Color.White;
                     break;
                 case PillButtonKind.Ghost:
-                    fill = _pressed ? Theme.AccentSoft : _hover ? Color.FromArgb(247, 250, 246) : Theme.CardBack;
+                    fill = _pressed ? Color.FromArgb(232, 232, 231) : _hover ? Color.FromArgb(248, 248, 247) : Theme.CardBack;
                     textColor = Theme.TextPrimary;
                     border = Theme.CardBorder;
                     break;
                 default:
-                    fill = _pressed ? Theme.AccentPressed : _hover ? Theme.AccentHover : Theme.Accent;
-                    textColor = Theme.Ink;
+                    fill = _pressed ? Theme.InkPressed : _hover ? Theme.InkHover : Theme.Ink;
+                    textColor = Color.White;
                     break;
             }
 
             var bounds = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
             if (!Enabled) {
-                fill = Theme.Blend(fill, Theme.WindowBack, 0.55f);
-                textColor = Theme.Blend(textColor, Theme.WindowBack, 0.55f);
+                fill = Theme.Blend(fill, Theme.WindowBack, 0.6f);
+                textColor = Theme.Blend(textColor, Theme.WindowBack, 0.6f);
             }
 
             using var path = Theme.RoundedRect(bounds, bounds.Height / 2f);

@@ -2,33 +2,32 @@ using System.Drawing.Drawing2D;
 
 namespace AetherPilot.Controls
 {
-    /// <summary>Palette ("ink + mint + paper") and drawing helpers shared by every page of the app.</summary>
+    /// <summary>Strict monochrome palette (paper white · ink black · neutral greys) shared by every page of the app.</summary>
     internal static class Theme
     {
-        public static readonly Color WindowBack = Color.FromArgb(242, 245, 240);
+        public static readonly Color WindowBack = Color.FromArgb(245, 245, 244);
 
         public static readonly Color CardBack = Color.White;
-        public static readonly Color CardBorder = Color.FromArgb(227, 233, 226);
-        public static readonly Color Divider = Color.FromArgb(237, 241, 235);
-        public static readonly Color TextPrimary = Color.FromArgb(16, 21, 18);
-        public static readonly Color TextSecondary = Color.FromArgb(110, 122, 113);
+        public static readonly Color CardBorder = Color.FromArgb(229, 229, 228);
+        public static readonly Color Divider = Color.FromArgb(237, 237, 236);
+        public static readonly Color TextPrimary = Color.FromArgb(23, 24, 27);
+        public static readonly Color TextSecondary = Color.FromArgb(112, 114, 122);
 
-        /// <summary>Mint accent (floating key / primary buttons / active highlights).</summary>
-        public static readonly Color Accent = Color.FromArgb(140, 232, 184);
-        public static readonly Color AccentHover = Color.FromArgb(121, 223, 171);
-        public static readonly Color AccentPressed = Color.FromArgb(98, 209, 152);
-        public static readonly Color AccentSoft = Color.FromArgb(228, 247, 237);
+        /// <summary>Primary "accent" is plain ink black (no hue anywhere in the UI).</summary>
+        public static readonly Color Accent = Color.FromArgb(23, 24, 27);
+        public static readonly Color AccentHover = Color.FromArgb(44, 46, 51);
+        public static readonly Color AccentPressed = Color.FromArgb(0, 0, 0);
+        public static readonly Color AccentSoft = Color.FromArgb(236, 236, 235);
 
-        /// <summary>Ink black (expanded pill labels / dock ink / toggles).</summary>
-        public static readonly Color Ink = Color.FromArgb(15, 20, 17);
-        public static readonly Color InkHover = Color.FromArgb(30, 39, 34);
-        public static readonly Color InkPressed = Color.FromArgb(6, 9, 7);
+        public static readonly Color Ink = Color.FromArgb(21, 22, 25);
+        public static readonly Color InkHover = Color.FromArgb(37, 39, 44);
+        public static readonly Color InkPressed = Color.FromArgb(11, 12, 14);
 
-        public static readonly Color DockBack = Color.FromArgb(228, 235, 228);
-        public static readonly Color DockBorder = Color.FromArgb(211, 221, 211);
+        public static readonly Color DockBack = Color.White;
+        public static readonly Color DockBorder = Color.FromArgb(228, 228, 227);
 
-        public static readonly Color TrackOff = Color.FromArgb(215, 223, 216);
-        public static readonly Color TrackOffHover = Color.FromArgb(190, 202, 191);
+        public static readonly Color TrackOff = Color.FromArgb(216, 218, 219);
+        public static readonly Color TrackOffHover = Color.FromArgb(194, 196, 198);
 
         public static Color Blend(Color a, Color b, float t)
         {
@@ -77,17 +76,17 @@ namespace AetherPilot.Controls
             control.Resize += (_, _) => Update();
         }
 
-        /// <summary>Soft drop shadow approximation: several translucent rounded layers underneath a shape.</summary>
+        /// <summary>Soft neutral drop shadow approximation: several translucent rounded layers underneath a shape.</summary>
         public static void DrawSoftShadow(Graphics g, RectangleF bounds, float radius, int depth = 6)
         {
             for (var i = depth; i >= 1; i--) {
-                var alpha = (int)(10f * (1f - i / (float)(depth + 1)));
+                var alpha = (int)(13f * (1f - i / (float)(depth + 1)));
                 if (alpha <= 0)
                     continue;
                 var r = RectangleF.Inflate(bounds, i * 0.9f, i * 0.9f);
                 r.Offset(0, i * 0.55f);
                 using var p = RoundedRect(r, radius + i * 0.6f);
-                using var b = new SolidBrush(Color.FromArgb(alpha, 15, 25, 20));
+                using var b = new SolidBrush(Color.FromArgb(alpha, 0, 0, 0));
                 g.FillPath(b, p);
             }
         }

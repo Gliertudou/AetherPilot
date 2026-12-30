@@ -4,63 +4,79 @@ using System.Drawing.Drawing2D;
 namespace AetherPilot.Controls
 {
     /// <summary>
-    /// "伸缩标签" bottom navigation, ported to WinForms/GDI+ from a Canvas 2D prototype.
-    ///  · Five entries, each with its own line symbol; the bar spans ~80% of the control width.
-    ///  · Tapping an entry expands an ink-black pill label from its icon while the other four slots
-    ///    (and the concave notch of the dock) give way with a slightly delayed spring.
-    ///  · The selected icon reacts first, the dock & neighbours follow; widths settle with a small
-    ///    under-damped overshoot.
-    ///  · A collapsing label rounds into a floating mint key before sinking back into the dock.
-    ///  · Press is taken from the visible icon position; releasing outside the control cancels;
-    ///    mouse, touch (promoted to mouse by Windows) and keyboard (←/→/Home/End/1-5/Enter/Space)
-    ///    all work; re-pressing the active entry still gives press feedback.
+    /// "伸缩标签" bottom navigation — WinForms/GDI+ port of the reference Canvas 2D source (37-nav-label / effect.js, style 01).
+    /// Strict monochrome: white dock, charcoal-to-black pill label with white symbol + name, dark grey resting symbols.
+    ///  · Five entries with the reference geometric line glyphs (house, compass, bubble, bookmark, person).
+    ///  · The selected slot widens (186 → 378 design units) while the four neighbours shrink; total width is constant.
+    ///  · The pill is a clip window: the label is revealed out of the pill right of the icon as the pill grows.
+    ///  · Travel uses the reference smoothstep timing (0.194 s + 0.032 s per slot) and lands with a damped
+    ///    ring wave (sin(13h)·e^(-5.6h)) that wobbles the icon and breathes the pill; tapping again gives a 59 ms
+    ///    pulse plus the reference focus halo.
+    ///  · Press selects the icon under the visible pointer (hit test uses the live slot widths); releasing farther
+    ///    than 148 design units or outside the control cancels and travels back to the committed entry.
+    ///  · Mouse, touch (promoted to mouse) and keyboard (←/→/↑/↓ wrap, Home/End, 1–5, Enter/Space, Esc) all work.
     /// </summary>
     internal sealed class PillNavBar : Control
     {
         private const int ItemCount = 5;
-        private const float DockHeight = 58f;
-        private const float PillHeight = 46f;
-        private const float PadX = 6f;
-        private const float MaxLift = 9f;
-        private const float PressedScale = 0.86f;
 
-        private sealed class Spring
+        // reference design units (stage 1440×1080, dock 1166×228 at the centre)
+        private const float DockW = 1166f;
+        private const float DockH = 228f;
+        private const float DockR = 116f;
+        private const float InnerW = 1122f;      // 1166 - 2 * 22
+        private const float PillH = 170f;
+        private const float PillR = 85f;
+        private const float PulseT = 60f / 128f; // ≈ 0.46875 s ring pulse
+
+        private static readonly Color IconRest = Color.FromArgb(0x34, 0x38, 0x43);
+        private static readonly Color PillTop = Color.FromArgb(0x31, 0x34, 0x3A);
+        private static readonly Color PillBottom = Color.FromArgb(0x0D, 0x0F, 0x12);
+        private static readonly Color TextWhite = Color.White;
+
+        private sealed class Motion
         {
-            public float X;
-            public float V;
-            public float Target;
-
-            /// <summary>Semi-implicit Euler step of a damped spring: x'' = -k(x - target) - c·v.</summary>
-            public void Step(float dt, float stiffness, float damping)
-            {
-                var accel = -stiffness * (X - Target) - damping * V;
-                V += accel * dt;
-                X += V * dt;
-            }
-
-            public bool Settled(float eps = 0.01f) => Math.Abs(X - Target) < eps && Math.Abs(V) < eps * 8f;
+            public int Index;
+            public float StartV;
+            public float GoalV;
+            public float[] StartWidths = Array.Empty<float>();
+            public float[] StartWeights = Array.Empty<float>();
+            public float Elapsed;
+            public float Length;
+            public bool Repeat;
+            public int Dir;
         }
 
         private readonly string[] _labels = { "Home", "Switches", "Pickup", "Options", "More" };
-        private readonly float[] _textWidths = new float[ItemCount];
-        private readonly Spring[] _width = new Spring[ItemCount];
-        private readonly Spring[] _select = new Spring[ItemCount];
-        private readonly Spring[] _press = new Spring[ItemCount];
-        private readonly Spring _dent = new();
-        private readonly Spring _dentAmount = new();
-        private readonly Spring _pulse = new();
+        private readonly float[] _textWidthDesign = new float[ItemCount];
+        private readonly float[] _pillBase = new float[ItemCount];     // pill width at rest for each entry
+        private readonly float[] _slotSelected = new float[ItemCount]; // slot width when that entry is selected
 
-        private Font _labelFont = new("Segoe UI", 10F, FontStyle.Bold);
+        private readonly float[] _weights = new float[ItemCount];
+        private readonly float[] _widths = new float[ItemCount];
+
         private readonly System.Windows.Forms.Timer _animTimer = new();
         private readonly Stopwatch _clock = new();
+        private Font _labelFont = new("Segoe UI", 12F, FontStyle.Bold);
 
-        private int _selectedIndex = -1;
-        private int _pressedIndex = -1;
-        private int _hoverIndex = -1;
-        private bool _pressActive;
-        private bool _keyboardMode;
-        private bool _layoutReady;
+        private float _scale = 0.29f;
+        private int _current;
+        private int _preview;
+        private int _tap;
+        private Motion? _motion;
+        private float _v;
+        private float _h = 3f;
+        private float _ring;
+        private float _hit;
+        private float _flow;
+        private int _dir;
         private double _lastSec;
+        private float _time; // design seconds for glyph idle details
+        private bool _layoutReady;
+
+        private int _gestureSlot = -1;
+        private Point _gestureDown;
+        private bool _keyboardMode;
 
         public event EventHandler? SelectedIndexChanged;
 
@@ -74,22 +90,15 @@ namespace AetherPilot.Controls
             AccessibleRole = AccessibleRole.PageTabList;
             Size = new Size(420, 92);
 
-            for (var i = 0; i < ItemCount; i++) {
-                _width[i] = new Spring { X = 48f };
-                _select[i] = new Spring();
-                _press[i] = new Spring { X = 1f, Target = 1f };
-            }
-
             _animTimer.Interval = 15;
             _animTimer.Tick += OnAnimationTick;
-            MeasureLabels();
-            ApplyTargets();
+            UpdateMetrics();
         }
 
-        /// <summary>Currently selected entry (0..4). Setting it animates and raises <see cref="SelectedIndexChanged"/>.</summary>
+        /// <summary>Currently committed entry (0..4). Setting it travels there and raises <see cref="SelectedIndexChanged"/>.</summary>
         public int SelectedIndex
         {
-            get => _selectedIndex;
+            get => _current;
             set => Select(value);
         }
 
@@ -98,27 +107,23 @@ namespace AetherPilot.Controls
             if (labels == null || labels.Length != ItemCount)
                 return;
             for (var i = 0; i < ItemCount; i++)
-                _labels[i] = string.IsNullOrWhiteSpace(labels[i]) ? _labels[i] : labels[i];
-            MeasureLabels();
-            SnapToTargets();
+                if (!string.IsNullOrWhiteSpace(labels[i]))
+                    _labels[i] = labels[i];
+            UpdateMetrics();
+            Rest(_current < 0 ? 0 : _current);
             Invalidate();
         }
 
-        /// <summary>Selects an entry; same entry gives a press pulse instead.</summary>
+        /// <summary>Programmatic / keyboard selection: travels to the entry (fast pulse when already there).</summary>
         public void Select(int index)
         {
             if (index < 0 || index >= ItemCount)
                 return;
-            if (index == _selectedIndex) {
-                TriggerPulse();
-                return;
-            }
-
-            _selectedIndex = index;
-            ApplyTargets();
-            StartAnimation();
-            SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
-            Invalidate();
+            var before = _current;
+            _current = index;
+            Travel(index, repeat: true);
+            if (index != before)
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>Selects without animation / event, used for the initial state.</summary>
@@ -126,118 +131,97 @@ namespace AetherPilot.Controls
         {
             if (index < 0 || index >= ItemCount)
                 return;
-            _selectedIndex = index;
-            _pressedIndex = -1;
-            ApplyTargets();
-            SnapToTargets();
+            _current = index;
+            Rest(index);
             Invalidate();
         }
 
-        private void MeasureLabels()
+        // ---------------------------------------------------------------- layout / metrics
+
+        private void UpdateMetrics()
         {
+            _scale = (Width * 0.81f) / DockW;
+            if (_scale <= 0.001f)
+                _scale = 0.29f;
+
+            var dpi = DeviceDpi > 0 ? DeviceDpi : 96f;
+            var pt = Math.Max(6f, 59f * _scale * 72f / dpi);
+            var old = _labelFont;
+            _labelFont = new Font(Font.FontFamily, pt, FontStyle.Bold);
+            old?.Dispose();
+
             for (var i = 0; i < ItemCount; i++) {
-                var size = TextRenderer.MeasureText(_labels[i], _labelFont, new Size(1000, 100), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-                _textWidths[i] = size.Width;
+                var px = TextRenderer.MeasureText(_labels[i], _labelFont, new Size(4000, 400),
+                    TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+                _textWidthDesign[i] = px / _scale;
+                // 69: label starts 69 units right of the icon; min 351 mirrors the reference 2-character label
+                var basePill = Math.Max(351f, 69f + _textWidthDesign[i] + 22f);
+                _pillBase[i] = Math.Min(basePill, InnerW - 4f * 132f - 27f);
+                _slotSelected[i] = _pillBase[i] + 27f;
             }
-        }
-
-        private float DockWidth => Math.Min(Math.Max(200f, Width * 0.8f), Width - 16f);
-
-        private RectangleF DockRectangle()
-        {
-            var w = DockWidth;
-            var x = (Width - w) / 2f;
-            var y = Height - DockHeight - 12f;
-            return new RectangleF(x, y, w, DockHeight);
-        }
-
-        private void GetTargetWidths(out float selectedWidth, out float regularWidth)
-        {
-            var inner = DockWidth - PadX * 2f;
-            var textIndex = _selectedIndex >= 0 ? _selectedIndex : 0;
-            var pill = 46f + 8f + _textWidths[textIndex] + 18f;
-            var maxPill = Math.Max(96f, inner - 4f * 42f);
-            selectedWidth = Math.Clamp(pill, 88f, maxPill);
-            regularWidth = (inner - selectedWidth) / (ItemCount - 1f);
-        }
-
-        private void ApplyTargets()
-        {
-            GetTargetWidths(out var selW, out var regW);
-            for (var i = 0; i < ItemCount; i++) {
-                _width[i].Target = i == _selectedIndex ? selW : regW;
-                _select[i].Target = i == _selectedIndex ? 1f : 0f;
-            }
-            _dentAmount.Target = _selectedIndex >= 0 ? 1f : 0f;
-            _dent.Target = _selectedIndex >= 0 ? ItemCenterX(_selectedIndex, out _) : DockRectangle().X + DockWidth / 2f;
-        }
-
-        private void SnapToTargets()
-        {
-            for (var i = 0; i < ItemCount; i++) {
-                _width[i].X = _width[i].Target;
-                _width[i].V = 0f;
-                _select[i].X = _select[i].Target;
-                _select[i].V = 0f;
-                _press[i].X = 1f;
-                _press[i].V = 0f;
-                _press[i].Target = 1f;
-            }
-            _dentAmount.X = _dentAmount.Target;
-            _dentAmount.V = 0f;
-            _dent.X = _dent.Target;
-            _dent.V = 0f;
-            _pulse.X = 0f;
-            _pulse.V = 0f;
             _layoutReady = true;
+        }
+
+        private float[] LayoutFor(int selected)
+        {
+            var widths = new float[ItemCount];
+            var regular = (InnerW - _slotSelected[selected]) / (ItemCount - 1f);
+            for (var i = 0; i < ItemCount; i++)
+                widths[i] = i == selected ? _slotSelected[i] : regular;
+            return widths;
+        }
+
+        private static float[] OneHot(int index)
+        {
+            var w = new float[ItemCount];
+            w[index] = 1f;
+            return w;
+        }
+
+        private void Rest(int index)
+        {
+            _motion = null;
+            _preview = index;
+            _v = index;
+            Array.Copy(OneHot(index), _weights, ItemCount);
+            Array.Copy(LayoutFor(index), _widths, ItemCount);
+            _tap = index;
+            _h = 3f;
+            _ring = 0f;
+            _hit = 0f;
+            _flow = 0f;
+            _dir = 0;
             _animTimer.Stop();
         }
 
-        private float ItemCenterX(int index, out float width)
+        /// <summary>Starts travelling toward <paramref name="index"/> from the current visible pose (interruptible).</summary>
+        private void Travel(int index, bool repeat)
         {
-            var dock = DockRectangle();
-            var inner = dock.Width - PadX * 2f;
-            var sum = 0f;
-            for (var i = 0; i < ItemCount; i++)
-                sum += Math.Max(30f, _width[i].X);
-            var factor = sum > 0f ? inner / sum : 1f;
-            var x = dock.X + PadX;
-            for (var i = 0; i < index; i++)
-                x += Math.Max(30f, _width[i].X) * factor;
-            width = Math.Max(30f, _width[index].X) * factor;
-            return x + width / 2f;
-        }
-
-        private (RectangleF Dock, float[] Lefts, float[] Widths) ComputeLayout()
-        {
-            var dock = DockRectangle();
-            var lefts = new float[ItemCount];
-            var widths = new float[ItemCount];
             if (!_layoutReady) {
-                var slot = (dock.Width - PadX * 2f) / ItemCount;
-                for (var i = 0; i < ItemCount; i++) {
-                    lefts[i] = dock.X + PadX + i * slot;
-                    widths[i] = slot;
-                }
-                return (dock, lefts, widths);
+                UpdateMetrics();
+                Rest(index);
+                return;
             }
 
-            var inner = dock.Width - PadX * 2f;
-            var sum = 0f;
-            for (var i = 0; i < ItemCount; i++)
-                sum += Math.Max(30f, _width[i].X);
-            var factor = sum > 0f ? inner / sum : 1f;
-            var x = dock.X + PadX;
-            for (var i = 0; i < ItemCount; i++) {
-                var w = Math.Max(30f, _width[i].X) * factor;
-                lefts[i] = x;
-                widths[i] = w;
-                x += w;
-            }
-            return (dock, lefts, widths);
+            _preview = index;
+            _tap = index;
+            var fromV = _v;
+            var same = repeat && Math.Abs(index - fromV) < 0.001f;
+            _motion = new Motion {
+                Index = index,
+                StartV = fromV,
+                GoalV = index,
+                StartWidths = (float[])_widths.Clone(),
+                StartWeights = (float[])_weights.Clone(),
+                Elapsed = 0f,
+                Length = same ? 0.059f : 0.194f + 0.032f * Math.Abs(index - fromV),
+                Repeat = same,
+                Dir = Math.Sign(index - fromV)
+            };
+            _dir = _motion.Dir;
+            StartAnimation();
+            Invalidate();
         }
-
-        // ---------------------------------------------------------------- animation
 
         private void StartAnimation()
         {
@@ -248,216 +232,148 @@ namespace AetherPilot.Controls
             }
         }
 
+        // ---------------------------------------------------------------- animation
+
         private void OnAnimationTick(object? sender, EventArgs e)
         {
             var now = _clock.Elapsed.TotalSeconds;
-            var dt = (float)Math.Clamp(now - _lastSec, 0.001, 0.05);
+            var dt = (float)Math.Clamp(now - _lastSec, 0.0005, 0.064);
             _lastSec = now;
+            _time += dt;
 
-            var steps = Math.Max(1, (int)Math.Ceiling(dt / (1f / 240f)));
-            var h = dt / steps;
-            for (var s = 0; s < steps; s++)
-                StepPhysics(h);
-
-            Invalidate();
-            if (AllSettled())
+            var m = _motion;
+            if (m == null) {
                 _animTimer.Stop();
-        }
-
-        private void StepPhysics(float h)
-        {
-            for (var i = 0; i < ItemCount; i++) {
-                // expanding label springs faster than the neighbours that shrink out of its way,
-                // so the icon reacts first and the neighbours / dock give way a touch later
-                var expanding = _width[i].Target > _width[i].X;
-                _width[i].Step(h, expanding ? 520f : 330f, expanding ? 29f : 30f);
-                _select[i].Step(h, 380f, 24f);
-
-                if (i == _pressedIndex && _pressActive) {
-                    _press[i].X = PressedScale;
-                    _press[i].V = 0f;
-                }
-                else {
-                    _press[i].Step(h, 560f, 26f);
-                }
+                return;
             }
 
-            if (_pressedIndex < 0) {
-                // lifted off the bar: release the remaining press springs so they bounce back
+            m.Elapsed += dt;
+            var a = Sat(m.Elapsed / m.Length);
+            var u = Ease(a);
+            _h = (m.Elapsed - m.Length) / PulseT;
+            _flow = m.Repeat ? 0f : MathF.Sin(MathF.PI * a);
+
+            var targetWidths = LayoutFor(m.Index);
+            for (var j = 0; j < ItemCount; j++) {
+                _weights[j] = Mix(m.StartWeights[j], m.Index == j ? 1f : 0f, u);
+                _widths[j] = Mix(m.StartWidths[j], targetWidths[j], u);
             }
+            _v = Mix(m.StartV, m.GoalV, u);
+            _dir = m.Dir;
+            _tap = m.Index;
+            _ring = Wave(_h, 13f, 5.6f);
+            _hit = Bump(_h, 0f, 0.119f, 0.111f);
 
-            _dent.Step(h, 185f, 21f);
-            _dentAmount.Step(h, 300f, 24f);
-            _pulse.Step(h, 260f, 13f);
-        }
-
-        private bool AllSettled()
-        {
-            for (var i = 0; i < ItemCount; i++) {
-                if (!_width[i].Settled(0.05f) || !_select[i].Settled(0.002f))
-                    return false;
-                if (i != _pressedIndex && !_press[i].Settled(0.003f))
-                    return false;
-            }
-            if (_pressedIndex >= 0 && _pressActive)
-                return _dent.Settled(0.05f) && _dentAmount.Settled(0.002f) && _pulse.Settled(0.002f);
-            return _dent.Settled(0.05f) && _dentAmount.Settled(0.002f) && _pulse.Settled(0.002f);
-        }
-
-        private void TriggerPulse()
-        {
-            _pulse.V += 7.0f;
-            _press[_selectedIndex].X = PressedScale;
-            _press[_selectedIndex].V = 0f;
-            StartAnimation();
             Invalidate();
+
+            if (_h > 1.45f) {
+                Rest(m.Index);
+                Invalidate();
+            }
         }
 
-        // ---------------------------------------------------------------- input
+        private static float Sat(float t) => Math.Clamp(t, 0f, 1f);
+        private static float Mix(float a, float b, float t) => a + (b - a) * t;
+        private static float Intv(float a, float b, float t) => Sat((t - a) / (b - a));
+        private static float Sm(float a, float b, float t) { var u = Intv(a, b, t); return u * u * (3f - 2f * u); }
+        private static float Ease(float t) => Sm(0f, 1f, t);
+        private static float Out(float t) { var u = 1f - Sat(t); return 1f - u * u * u; }
+        private static float Wave(float t, float w, float d) => t < 0f ? 0f : MathF.Sin(w * t) * MathF.Exp(-d * t);
+        private static float Bump(float t, float mid, float lo, float hi) => MathF.Exp(-MathF.Pow((t - mid) / (t < mid ? lo : hi), 2f));
 
-        private int HitTest(Point p)
+        // ---------------------------------------------------------------- hit testing / input
+
+        private int HitTestSlot(Point p)
         {
-            var layout = ComputeLayout();
-            var dock = layout.Dock;
-            var lefts = layout.Lefts;
-            var widths = layout.Widths;
-            var top = dock.Y - MaxLift - 4f;
-            var bottom = dock.Bottom + 4f;
-            if (p.Y < top || p.Y > bottom)
-                return -1;
-
-            for (var i = 0; i < ItemCount; i++) {
-                if (p.X >= lefts[i] && p.X <= lefts[i] + widths[i])
-                    return i;
+            if (!_layoutReady)
+                return Math.Clamp(_current, 0, ItemCount - 1);
+            var xDesign = (p.X - Width / 2f) / _scale;
+            var left = -InnerW / 2f;
+            for (var j = 0; j < ItemCount; j++) {
+                left += _widths[j];
+                if (xDesign < left)
+                    return j;
             }
-
-            // small tolerance around the nearest visible icon
-            var best = -1;
-            var bestDist = 26f;
-            for (var i = 0; i < ItemCount; i++) {
-                var c = lefts[i] + widths[i] / 2f;
-                var d = Math.Abs(p.X - c);
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = i;
-                }
-            }
-            return best;
+            return ItemCount - 1;
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button != MouseButtons.Left)
+            if (e.Button != MouseButtons.Left || _gestureSlot >= 0)
                 return;
 
             Focus();
             _keyboardMode = false;
-            var index = HitTest(e.Location);
-            if (index < 0)
-                return;
-
-            _pressedIndex = index;
-            _pressActive = true;
-            _press[index].X = PressedScale;
-            _press[index].V = 0f;
-            if (index == _selectedIndex)
-                _pulse.V += 4.5f; // re-pressing the active entry still gives feedback
+            var slot = HitTestSlot(e.Location);
+            _gestureSlot = slot;
+            _gestureDown = e.Location;
             Capture = true;
-            StartAnimation();
-            Invalidate();
+
+            // like the reference: the icon under the pointer answers immediately, even while another slide is running
+            Travel(slot, repeat: true);
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            var hover = HitTest(e.Location);
-            var changed = hover != _hoverIndex;
-            _hoverIndex = hover;
-
-            if (_pressedIndex >= 0) {
-                var active = ClientRectangle.Contains(e.Location) && HitTest(e.Location) == _pressedIndex;
-                if (active != _pressActive) {
-                    _pressActive = active;
-                    if (active) {
-                        _press[_pressedIndex].X = PressedScale;
-                        _press[_pressedIndex].V = 0f;
-                    }
-                    else {
-                        _press[_pressedIndex].Target = 1f;
-                    }
-                }
-                changed = true;
-            }
-            else {
-                Cursor = hover >= 0 ? Cursors.Hand : Cursors.Default;
-            }
-
-            if (changed)
-                Invalidate();
+            // reference style 01 is not draggable: no selection changes while moving, only cancel-on-release
+            if (_gestureSlot < 0)
+                Cursor = Cursors.Hand;
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-            if (e.Button != MouseButtons.Left || _pressedIndex < 0)
+            if (e.Button != MouseButtons.Left || _gestureSlot < 0)
                 return;
 
-            var index = _pressedIndex;
-            var inside = ClientRectangle.Contains(e.Location) && HitTest(e.Location) == index;
-            _pressedIndex = -1;
-            _pressActive = false;
+            var slot = _gestureSlot;
+            _gestureSlot = -1;
             Capture = false;
-            _press[index].Target = 1f;
-            _press[index].V = 0f;
 
-            if (inside) {
-                if (index != _selectedIndex)
-                    Select(index);
-                else
-                    _pulse.V += 4.5f; // second tap on the active entry: label nudges
+            var dx = e.X - _gestureDown.X;
+            var dy = e.Y - _gestureDown.Y;
+            var maxTravel = 148f * _scale; // 148 design units, matching the reference gesture tolerance
+            var inside = ClientRectangle.Contains(e.Location) && MathF.Sqrt(dx * dx + dy * dy) <= maxTravel;
+            if (!inside) {
+                CancelGesture();
+                return;
             }
 
-            _hoverIndex = HitTest(e.Location);
-            StartAnimation();
-            Invalidate();
+            Commit(slot);
         }
 
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
-            if (!Capture && _pressedIndex >= 0) {
-                // e.g. released outside the control / Alt+Tab: cancel
-                _press[_pressedIndex].Target = 1f;
-                _press[_pressedIndex].V = 0f;
-                _pressedIndex = -1;
-                _pressActive = false;
-                StartAnimation();
-                Invalidate();
+            if (!Capture && _gestureSlot >= 0) {
+                _gestureSlot = -1;
+                CancelGesture();
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e)
+        private void CancelGesture()
         {
-            _hoverIndex = -1;
-            if (_pressedIndex >= 0 && _pressActive) {
-                _pressActive = false;
-                _press[_pressedIndex].Target = 1f;
-                StartAnimation();
-            }
-            Invalidate();
-            base.OnMouseLeave(e);
+            // travel back to the committed entry from the current pose; no event
+            Travel(_current, repeat: true);
         }
 
-        protected override void OnMouseWheel(MouseEventArgs e)
+        private void Commit(int slot)
         {
-            base.OnMouseWheel(e);
+            var before = _current;
+            _current = slot;
+            if (_preview != slot)
+                Travel(slot, repeat: true);
+            // else: the press already started the travel (or the 59 ms pulse when re-tapping the active entry)
+            if (slot != before)
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
         }
 
         protected override bool IsInputKey(Keys keyData)
         {
             var key = keyData & Keys.KeyCode;
-            if (key is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.Enter or Keys.Space)
+            if (key is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.Enter or Keys.Space or Keys.Escape)
                 return true;
             return base.IsInputKey(keyData);
         }
@@ -465,19 +381,16 @@ namespace AetherPilot.Controls
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (_selectedIndex < 0)
-                return;
-
             _keyboardMode = true;
             var handled = true;
             switch (e.KeyCode) {
                 case Keys.Left:
-                case Keys.Up:
-                    Select(Math.Max(0, _selectedIndex - 1));
+                case Keys.Down:
+                    Select(Mod(_current - 1, ItemCount));
                     break;
                 case Keys.Right:
-                case Keys.Down:
-                    Select(Math.Min(ItemCount - 1, _selectedIndex + 1));
+                case Keys.Up:
+                    Select(Mod(_current + 1, ItemCount));
                     break;
                 case Keys.Home:
                     Select(0);
@@ -487,7 +400,14 @@ namespace AetherPilot.Controls
                     break;
                 case Keys.Enter:
                 case Keys.Space:
-                    TriggerPulse();
+                    Select(_current); // 59 ms press pulse on the active entry
+                    break;
+                case Keys.Escape:
+                    if (_gestureSlot >= 0) {
+                        _gestureSlot = -1;
+                        Capture = false;
+                    }
+                    Travel(_current, repeat: true);
                     break;
                 case Keys.D1:
                 case Keys.NumPad1:
@@ -520,6 +440,8 @@ namespace AetherPilot.Controls
             }
         }
 
+        private static int Mod(int n, int m) => (n % m + m) % m;
+
         protected override void OnEnter(EventArgs e)
         {
             base.OnEnter(e);
@@ -533,26 +455,24 @@ namespace AetherPilot.Controls
             Invalidate();
         }
 
-        protected override void OnFontChanged(EventArgs e)
+        protected override void OnResize(EventArgs e)
         {
-            base.OnFontChanged(e);
-            var old = _labelFont;
-            _labelFont = new Font(Font.FontFamily, 10F, FontStyle.Bold);
-            old?.Dispose();
-            MeasureLabels();
-            if (_selectedIndex >= 0) {
-                ApplyTargets();
-                SnapToTargets();
+            base.OnResize(e);
+            if (Width > 0 && Height > 0) {
+                UpdateMetrics();
+                if (_motion == null)
+                    Rest(_current);
             }
             Invalidate();
         }
 
-        protected override void OnResize(EventArgs e)
+        protected override void OnFontChanged(EventArgs e)
         {
-            base.OnResize(e);
-            if (_selectedIndex >= 0 && _layoutReady) {
-                ApplyTargets();
-                SnapToTargets();
+            base.OnFontChanged(e);
+            if (_layoutReady) {
+                UpdateMetrics();
+                if (_motion == null)
+                    Rest(_current);
             }
             Invalidate();
         }
@@ -566,249 +486,282 @@ namespace AetherPilot.Controls
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.Clear(BackColor);
 
-            if (Width < 60 || Height < 40)
+            if (Width < 80 || Height < 40 || !_layoutReady)
                 return;
 
-            var dock = DockRectangle();
-            var radius = DockHeight / 2f;
+            var s = _scale;
+            var ox = Width / 2f;
+            var oy = Height / 2f - 1f;
 
-            // concave cradle under the active pill, springing after the icon
-            var dentCenter = _dent.X;
-            float selectedW = 0f;
-            if (_selectedIndex >= 0)
-                selectedW = _width[_selectedIndex].X;
-            else
-                selectedW = DockWidth / 6f;
-            var dentHalf = Math.Clamp(selectedW / 2f + 7f, 22f, dock.Width / 2f - radius - 4f);
-            var dentDepth = 9f * Math.Clamp(_dentAmount.X, 0f, 1.25f);
-            var minCenter = dock.X + radius + dentHalf + 2f;
-            var maxCenter = dock.Right - radius - dentHalf - 2f;
-            if (minCenter <= maxCenter)
-                dentCenter = Math.Clamp(dentCenter, minCenter, maxCenter);
-            else
-                dentCenter = dock.X + dock.Width / 2f;
-
-            Theme.DrawSoftShadow(g, dock, radius, 6);
-            using (var dockPath = BuildDockPath(dock, radius, dentCenter, dentHalf, dentDepth))
-            using (var fill = new SolidBrush(Theme.DockBack)) {
-                g.FillPath(fill, dockPath);
-                using var border = new Pen(Theme.DockBorder, 1f);
-                g.DrawPath(border, dockPath);
+            // slots from animated widths (design units, relative to the dock centre)
+            var lefts = new float[ItemCount];
+            var widths = new float[ItemCount];
+            var x = -InnerW / 2f;
+            for (var j = 0; j < ItemCount; j++) {
+                lefts[j] = x;
+                widths[j] = _widths[j];
+                x += _widths[j];
             }
 
-            var layout = ComputeLayout();
-            var lefts = layout.Lefts;
-            var widths = layout.Widths;
-            var dockCenterY = dock.Y + dock.Height / 2f;
+            // 1) dock shadow (screen space, neutral grey)
+            var dockScreen = new RectangleF(ox - DockW / 2f * s, oy - DockH / 2f * s, DockW * s, DockH * s);
+            Theme.DrawSoftShadow(g, dockScreen, DockR * s, 6);
 
-            // 1) resting ink symbols on the dock
-            for (var i = 0; i < ItemCount; i++) {
-                var p = Math.Clamp(_select[i].X, 0f, 1f);
-                var alpha = 1f - Math.Clamp(p * 2.4f, 0f, 1f);
-                if (alpha <= 0.01f)
-                    continue;
+            // design-space drawing
+            g.TranslateTransform(ox, oy);
+            g.ScaleTransform(s, s);
 
-                var active = i == _hoverIndex || i == _pressedIndex;
-                var baseColor = active ? Theme.Ink : Theme.TextSecondary;
-                var color = Theme.WithAlpha(baseColor, alpha * (active ? 1f : 0.92f));
-                var scale = _press[i].X;
-                if (i == _selectedIndex)
-                    scale *= 1f + _pulse.X * 0.07f;
-                var size = 24f * scale;
-                var center = new PointF(lefts[i] + widths[i] / 2f, dockCenterY);
-                DrawGlyph(g, i, center, size, color, 2f, Theme.DockBack);
+            DrawDock(g);
+
+            // 2) black pill (painted underneath the dark glyph pass, like the reference)
+            var to = Math.Clamp(_tap, 0, ItemCount - 1);
+            var slotWeight = _weights[to];
+            var pillW = _pillBase[to] + 37f * _flow + 27f * _ring;
+            var pillCx = lefts[to] + widths[to] / 2f + 11f * _dir * _ring;
+            var pillRect = new RectangleF(pillCx - pillW / 2f, -PillH / 2f, pillW, PillH);
+            FillPill(g, pillRect);
+
+            // 3) resting dark symbols (all entries)
+            for (var j = 0; j < ItemCount; j++) {
+                var wobble = _tap == j ? _ring : 0f;
+                var px = lefts[j] + widths[j] / 2f - 82f * _weights[j];
+                var py = -7f * wobble;
+                var size = 96f + 4f * _weights[j] + 6f * wobble;
+                DrawGlyph(g, j, px, py, size, IconRest, _weights[j], _hit, wobble, _time);
             }
 
-            // 2) floating pills / mint keys (drawn on top of the dock)
-            for (var i = 0; i < ItemCount; i++) {
-                var p = _select[i].X;
-                if (p <= 0.02f)
-                    continue;
-
-                var clamped = Math.Clamp(p, 0f, 1.3f);
-                var lift = Math.Clamp(clamped, 0f, 1.25f);
-                var colorT = Math.Clamp((clamped - 0.35f) / 0.45f, 0f, 1f);
-                var pillColor = Theme.Blend(Theme.Accent, Theme.Ink, colorT);
-                var glyphColor = Theme.Blend(Theme.Ink, Theme.Accent, colorT);
-                var alpha = Math.Clamp(p * 3.5f, 0f, 1f);
-
-                var w = widths[i];
-                var h = PillHeight + _pulse.X * 1.4f * (i == _selectedIndex ? 1f : 0f);
-                var cx = lefts[i] + w / 2f;
-                var cy = dockCenterY - MaxLift * lift;
-                var rect = new RectangleF(cx - (w - 1f) / 2f, cy - h / 2f, Math.Max(38f, w - 1f), h);
-                var pillRadius = h / 2f;
-
-                if (colorT > 0.05f)
-                    DrawPillShadow(g, rect, pillRadius, colorT * alpha);
-
-                using (var path = Theme.RoundedRect(rect, pillRadius)) {
-                    using (var brush = new SolidBrush(Theme.WithAlpha(pillColor, alpha)))
-                        g.FillPath(brush, path);
-
-                    if (colorT > 0.2f) {
-                        using var rim = new Pen(Color.FromArgb((int)(18 * colorT * alpha), 255, 255, 255), 1f);
-                        g.DrawPath(rim, path);
-                    }
-
-                    // symbol inside the pill, pressed / pulsed with the icon
-                    var scale = _press[i].X;
-                    if (i == _selectedIndex)
-                        scale *= 1f + _pulse.X * 0.09f;
-                    var glyphCenter = new PointF(rect.X + PillHeight / 2f, rect.Y + h / 2f);
-                    DrawGlyph(g, i, glyphCenter, 24f * scale, Theme.WithAlpha(glyphColor, alpha), 2f, pillColor);
-
-                    // label: expands out to the right of the icon once there is room
-                    var textAlpha = Math.Clamp((p - 0.52f) / 0.42f, 0f, 1f);
-                    if (textAlpha > 0.02f) {
-                        var textColor = Theme.Blend(pillColor, Color.FromArgb(246, 252, 248), textAlpha);
-                        textColor = Theme.WithAlpha(textColor, alpha);
-                        g.SetClip(path);
-                        var textRect = new Rectangle((int)(rect.X + PillHeight - 2f), (int)rect.Y, (int)(rect.Width - PillHeight + 2f - 10f), (int)h);
-                        TextRenderer.DrawText(g, _labels[i], _labelFont, textRect, textColor,
-                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
-                            TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-                        g.ResetClip();
-                    }
+            // 4) clipped pass: pill gradient again + white symbols (label is drawn below in a screen-space clip)
+            using (var pillPath = Theme.RoundedRect(pillRect, PillR)) {
+                var saved = g.Save();
+                g.SetClip(pillPath, CombineMode.Intersect);
+                FillPill(g, pillRect);
+                for (var j = 0; j < ItemCount; j++) {
+                    var wobble = _tap == j ? _ring : 0f;
+                    var px = lefts[j] + widths[j] / 2f - 82f * _weights[j];
+                    var py = -7f * wobble;
+                    var size = 96f + 4f * _weights[j] + 6f * wobble;
+                    DrawGlyph(g, j, px, py, size, TextWhite, _weights[j], _hit, wobble, _time);
                 }
+                g.Restore(saved);
             }
 
-            // 3) keyboard focus cue around the active entry
-            if (Focused && ShowFocusCues && _keyboardMode && _selectedIndex >= 0) {
-                var focusRect = new RectangleF(lefts[_selectedIndex] - 1f, dock.Y - MaxLift + 2f, widths[_selectedIndex] + 2f, DockHeight + 7f);
-                using var focusPath = Theme.RoundedRect(focusRect, focusRect.Height / 2f);
-                using var focusPen = new Pen(Theme.WithAlpha(Theme.Ink, 0.55f), 1.4f) { DashStyle = DashStyle.Dash };
-                g.DrawPath(focusPen, focusPath);
+            // 5) tap focus halo around the pressed icon (reference focus())
+            DrawFocusHalo(g, lefts, widths, to);
+
+            // 6) label text: clipped to the pill in screen space so it is revealed out of the icon's side
+            g.ResetTransform();
+            var pillScreen = new RectangleF(ox + pillRect.X * s, oy + pillRect.Y * s, pillRect.Width * s, pillRect.Height * s);
+            using (var pillClip = Theme.RoundedRect(pillScreen, pillScreen.Height / 2f)) {
+                var savedClip = g.Save();
+                g.SetClip(pillClip, CombineMode.Intersect);
+                var labelAlpha = Sm(0.765f, 0.979f, slotWeight);
+                if (labelAlpha > 0.02f) {
+                    var tx = lefts[to] + widths[to] / 2f - 82f * _weights[to] + 69f;
+                    var sx = ox + tx * s;
+                    var fontPx = 59f * s;
+                    var rectH = fontPx * 1.7f;
+                    var rectW = Math.Max(10f, ox + (pillRect.Right - 14f) * s - sx);
+                    // fade in by blending the text colour from the pill body toward white
+                    var fadeCol = Theme.Blend(PillBottom, TextWhite, labelAlpha);
+                    TextRenderer.DrawText(g, _labels[to], _labelFont,
+                        new Rectangle((int)MathF.Round(sx), (int)MathF.Round(oy + 1f * s - rectH / 2f), (int)MathF.Ceiling(rectW), (int)MathF.Ceiling(rectH)),
+                        fadeCol,
+                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                        TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                }
+                g.Restore(savedClip);
+            }
+
+            // 7) keyboard focus cue
+            if (Focused && ShowFocusCues && _keyboardMode) {
+                var slot = Math.Clamp(_current, 0, ItemCount - 1);
+                var cue = new RectangleF(ox + (lefts[slot] - 4f) * s, oy + (-DockH / 2f - 6f) * s, (widths[slot] + 8f) * s, (DockH + 12f) * s);
+                using var cuePath = Theme.RoundedRect(cue, cue.Height / 2f);
+                using var cuePen = new Pen(Color.FromArgb(130, 0, 0, 0), 1.4f) { DashStyle = DashStyle.Dash };
+                g.DrawPath(cuePen, cuePath);
             }
         }
 
-        private static void DrawPillShadow(Graphics g, RectangleF rect, float radius, float strength)
+        private static void DrawDock(Graphics g)
         {
-            strength = Math.Clamp(strength, 0f, 1f);
-            for (var i = 5; i >= 1; i--) {
-                var alpha = (int)(14f * strength * (1f - i / 6f));
-                if (alpha <= 0)
-                    continue;
-                var r = RectangleF.Inflate(rect, i * 0.8f, i * 0.8f);
-                r.Offset(0, i * 0.65f);
-                using var p = Theme.RoundedRect(r, radius + i * 0.5f);
-                using var b = new SolidBrush(Color.FromArgb(alpha, 10, 18, 14));
-                g.FillPath(b, p);
+            var rect = new RectangleF(-DockW / 2f, -DockH / 2f, DockW, DockH);
+            using var dockPath = Theme.RoundedRect(rect, DockR);
+            using (var fill = new LinearGradientBrush(rect, Color.White, Color.FromArgb(0xF6, 0xF7, 0xF8), 90f))
+                g.FillPath(fill, dockPath);
+            using (var borderBrush = new LinearGradientBrush(rect, Color.FromArgb(237, 255, 255, 255), Color.FromArgb(17, 0, 0, 0), 90f))
+            using (var borderPen = new Pen(borderBrush, 2.7f))
+                g.DrawPath(borderPen, dockPath);
+        }
+
+        private static void FillPill(Graphics g, RectangleF rect)
+        {
+            using var path = Theme.RoundedRect(rect, PillR);
+            using var fill = new LinearGradientBrush(
+                new RectangleF(rect.X - 1f, rect.Y, rect.Width + 2f, rect.Height), PillTop, PillBottom, 0f);
+            g.FillPath(fill, path);
+        }
+
+        private void DrawFocusHalo(Graphics g, float[] lefts, float[] widths, int tap)
+        {
+            var h = _h;
+            if (h < -0.19f || h > 0.517f)
+                return;
+            var fade = Sm(-0.19f, -0.02f, h) * (1f - Sm(0.02f, 0.49f, h)) * 0.51f;
+            if (fade <= 0.002f)
+                return;
+            var u = Out(Intv(-0.032f, 0.57f, h));
+            var cx = lefts[tap] + widths[tap] / 2f - 82f;
+            var r = (0.63f + u * 0.81f) * 73f;
+            using (var fill = new SolidBrush(Color.FromArgb((int)Math.Round(Math.Clamp(0.078f * (1f - u) * fade, 0f, 1f) * 255), 255, 255, 255)))
+                g.FillEllipse(fill, cx - r, -r, r * 2f, r * 2f);
+            var rimAlpha = Math.Clamp(0.44f * (1f - u) * fade, 0f, 1f);
+            if (rimAlpha > 0.002f) {
+                using var pen = new Pen(Color.FromArgb((int)Math.Round(rimAlpha * 255), 255, 255, 255), Math.Max(0.6f, 4.5f - 2f * u));
+                g.DrawEllipse(pen, cx - r, -r, r * 2f, r * 2f);
             }
         }
 
-        private static GraphicsPath BuildDockPath(RectangleF r, float radius, float dentCenter, float dentHalf, float dentDepth)
+        // ---------------------------------------------------------------- reference glyphs (100-unit box)
+
+        private static void DrawGlyph(Graphics g, int index, float cx, float cy, float size, Color color, float k, float hit, float wobble, float time)
         {
-            var path = new GraphicsPath();
-            var d = radius * 2f;
-            var straightLeft = r.X + radius;
-            var straightRight = r.Right - radius;
-
-            path.AddArc(r.X, r.Y, d, d, 180, 90);
-
-            if (dentDepth > 0.05f) {
-                var start = Math.Clamp(dentCenter - dentHalf, straightLeft + 1f, straightRight - 2f);
-                var end = Math.Clamp(dentCenter + dentHalf, start + 1f, straightRight - 1f);
-                path.AddLine(straightLeft, r.Y, start, r.Y);
-                var pull = Math.Max(4f, dentHalf * 0.45f);
-                path.AddBezier(
-                    new PointF(start, r.Y),
-                    new PointF(start + pull, r.Y + dentDepth * 1.35f),
-                    new PointF(end - pull, r.Y + dentDepth * 1.35f),
-                    new PointF(end, r.Y));
-                path.AddLine(end, r.Y, straightRight, r.Y);
-            }
-            else {
-                path.AddLine(straightLeft, r.Y, straightRight, r.Y);
-            }
-
-            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
-        }
-
-        // ---------------------------------------------------------------- symbols
-
-        /// <summary>Draws one of the five line symbols in a 24x24 design box centred on <paramref name="center"/>.</summary>
-        private static void DrawGlyph(Graphics g, int index, PointF center, float size, Color color, float stroke, Color backdrop)
-        {
-            if (color.A <= 2 || size <= 1f)
+            if (size <= 1f || color.A == 0)
                 return;
 
-            var f = size / 24f;
             var state = g.Save();
-            g.TranslateTransform(center.X - 12f * f, center.Y - 12f * f);
-            g.ScaleTransform(f, f);
+            g.TranslateTransform(cx, cy);
+            g.ScaleTransform(size / 100f, size / 100f);
 
-            // keep the visual stroke width constant (2 px) regardless of the scale
-            var penWidth = stroke / f;
-            using var pen = new Pen(color, penWidth) {
+            var thick = 7.7f + 1.5f * k;
+            using var pen = new Pen(color, thick) {
                 StartCap = LineCap.Round,
                 EndCap = LineCap.Round,
                 LineJoin = LineJoin.Round
             };
 
             switch (index) {
-                case 0: // home — house
-                    g.DrawLines(pen, new[] { new PointF(3.6f, 11.4f), new PointF(12f, 4.6f), new PointF(20.4f, 11.4f) });
-                    g.DrawLines(pen, new[] {
-                        new PointF(5.8f, 9.9f), new PointF(5.8f, 19.4f), new PointF(18.2f, 19.4f), new PointF(18.2f, 9.9f)
-                    });
-                    g.DrawLines(pen, new[] {
-                        new PointF(10f, 19.4f), new PointF(10f, 14f), new PointF(14f, 14f), new PointF(14f, 19.4f)
-                    });
-                    break;
-
-                case 1: // switches — two rails with knobs
-                    g.DrawLine(pen, 4f, 8f, 20f, 8f);
-                    g.DrawLine(pen, 4f, 16f, 20f, 16f);
-                    DrawKnob(g, new PointF(9f, 8f), 2.7f, pen, color, backdrop);
-                    DrawKnob(g, new PointF(15f, 16f), 2.7f, pen, color, backdrop);
-                    break;
-
-                case 2: // pickup — four-point sparkle with a companion dot
-                    using (var sparkle = new GraphicsPath()) {
-                        sparkle.AddBezier(12f, 3.2f, 13.5f, 10.4f, 13.5f, 10.4f, 20.8f, 12f);
-                        sparkle.AddBezier(20.8f, 12f, 13.5f, 13.6f, 13.5f, 13.6f, 12f, 20.8f);
-                        sparkle.AddBezier(12f, 20.8f, 10.5f, 13.6f, 10.5f, 13.6f, 3.2f, 12f);
-                        sparkle.AddBezier(3.2f, 12f, 10.5f, 10.4f, 10.5f, 10.4f, 12f, 3.2f);
-                        g.DrawPath(pen, sparkle);
-                    }
-                    using (var dot = new SolidBrush(color))
-                        g.FillEllipse(dot, 18.1f, 4.1f, 2.1f, 2.1f);
-                    break;
-
-                case 3: // options — isometric cube
-                    g.DrawLines(pen, new[] {
-                        new PointF(12f, 3.2f), new PointF(20f, 7.6f), new PointF(20f, 16.4f),
-                        new PointF(12f, 20.8f), new PointF(4f, 16.4f), new PointF(4f, 7.6f), new PointF(12f, 3.2f)
-                    });
-                    g.DrawLines(pen, new[] { new PointF(4f, 7.6f), new PointF(12f, 12f), new PointF(20f, 7.6f) });
-                    g.DrawLine(pen, 12f, 12f, 12f, 20.8f);
-                    break;
-
-                default: // more — person
-                    g.DrawEllipse(pen, 12f - 3.5f, 8.3f - 3.5f, 7f, 7f);
-                    using (var shoulders = new GraphicsPath()) {
-                        shoulders.AddBezier(4.8f, 20.2f, 4.8f, 15.3f, 8.2f, 13.7f, 12f, 13.7f);
-                        shoulders.AddBezier(12f, 13.7f, 15.8f, 13.7f, 19.2f, 15.3f, 19.2f, 20.2f);
-                        g.DrawPath(pen, shoulders);
+                case 0: { // home — house, roof lifts when selected / pressed
+                    var rise = 6f * k + 6f * hit;
+                    var pts = new[] {
+                        new PointF(-37, -8), new PointF(0, -39 - rise), new PointF(37, -8), new PointF(37, 35),
+                        new PointF(10, 35), new PointF(10, 8), new PointF(-10, 8), new PointF(-10, 35), new PointF(-37, 35)
+                    };
+                    using var path = RrPath(pts, i => i == 1 ? 9f : i == 3 || i == 8 ? 13f : 5f);
+                    g.DrawPath(pen, path);
+                    if (k > 0.04f) {
+                        using var bar = new Pen(Theme.WithAlpha(color, k), thick * 0.78f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                        g.DrawLine(bar, -3f, 34f, 3f, 34f);
                     }
                     break;
+                }
+                case 1: { // discover — compass
+                    g.DrawEllipse(pen, -39f, -39f, 78f, 78f);
+                    var angle = (-0.89f + 0.37f * k + 0.42f * hit) * 180f / MathF.PI;
+                    var inner = g.Save();
+                    g.RotateTransform(angle);
+                    var needle = new[] { new PointF(0, -28), new PointF(13, 0), new PointF(0, 28), new PointF(-13, 0) };
+                    using (var path = RrPath(needle, _ => 3.7f))
+                    using (var brush = new SolidBrush(color))
+                        g.FillPath(brush, path);
+                    using (var centerBrush = new SolidBrush(color))
+                        g.FillEllipse(centerBrush, -4.7f, -4.7f, 9.4f, 9.4f);
+                    g.Restore(inner);
+                    break;
+                }
+                case 2: { // messages — bubble with three dots
+                    using var path = new GraphicsPath();
+                    path.StartFigure();
+                    path.AddLine(-18f, -35f, 18f, -35f);
+                    AddQuad(path, new PointF(18, -35), new PointF(40, -35), new PointF(40, -13));
+                    path.AddLine(40f, -13f, 40f, 7f);
+                    AddQuad(path, new PointF(40, 7), new PointF(40, 29), new PointF(18, 29));
+                    path.AddLine(18f, 29f, 0f, 29f);
+                    path.AddLine(0f, 29f, -21f, 42f);
+                    AddQuad(path, new PointF(-21, 42), new PointF(-26, 44), new PointF(-25, 37));
+                    path.AddLine(-25f, 37f, -24f, 28f);
+                    AddQuad(path, new PointF(-24, 28), new PointF(-40, 25), new PointF(-40, 7));
+                    path.AddLine(-40f, 7f, -40f, -14f);
+                    AddQuad(path, new PointF(-40, -14), new PointF(-40, -35), new PointF(-18, -35));
+                    path.CloseFigure();
+                    g.DrawPath(pen, path);
+                    using var dotBrush = new SolidBrush(color);
+                    for (var j = 0; j < 3; j++) {
+                        var dx = (j - 1) * 18f;
+                        var dy = -2f - 6.1f * hit * MathF.Cos(j * 1.31f) - 1.3f * k * MathF.Sin(time * 8f + j * 2.31f);
+                        var dr = 4.6f + 0.71f * k;
+                        g.FillEllipse(dotBrush, dx - dr, dy - dr, dr * 2f, dr * 2f);
+                    }
+                    break;
+                }
+                case 3: { // saves — bookmark, fold lifts when selected / pressed
+                    var fold = 16f - 6f * k + 6f * hit;
+                    var pts = new[] {
+                        new PointF(-31, -38), new PointF(31, -38), new PointF(31, 40), new PointF(0, fold), new PointF(-31, 40)
+                    };
+                    using var path = RrPath(pts, i => i == 3 ? 4f : 11f);
+                    g.DrawPath(pen, path);
+                    if (k > 0.01f) {
+                        using var mark = new Pen(Theme.WithAlpha(color, k), thick * 0.75f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                        g.DrawLine(mark, -13f * k, -17f, 13f * k, -17f);
+                    }
+                    break;
+                }
+                case 4:
+                default: { // more — person, head dips when pressed
+                    var hy = -18f + 5f * hit;
+                    g.DrawEllipse(pen, -19f, hy - 19f, 38f, 38f);
+                    using var body = new GraphicsPath();
+                    body.StartFigure();
+                    body.AddLine(-35f, 36f, -35f, 36f);
+                    body.AddBezier(-35f, 36f, -35f, 19f, -21f, 10f, 0f, 10f);
+                    body.AddBezier(0f, 10f, 22f, 10f, 35f, 19f, 35f, 36f);
+                    AddQuad(body, new PointF(35, 36), new PointF(35, 39), new PointF(31, 39));
+                    body.AddLine(31f, 39f, -31f, 39f);
+                    AddQuad(body, new PointF(-31, 39), new PointF(-35, 39), new PointF(-35, 36));
+                    body.CloseFigure();
+                    g.DrawPath(pen, body);
+                    break;
+                }
             }
 
             g.Restore(state);
         }
 
-        private static void DrawKnob(Graphics g, PointF center, float radius, Pen pen, Color color, Color backdrop)
+        private static void AddQuad(GraphicsPath path, PointF p0, PointF q, PointF p1)
         {
-            using (var fill = new SolidBrush(backdrop))
-                g.FillEllipse(fill, center.X - radius, center.Y - radius, radius * 2f, radius * 2f);
-            g.DrawEllipse(pen, center.X - radius, center.Y - radius, radius * 2f, radius * 2f);
-            using var dot = new SolidBrush(color);
-            g.FillEllipse(dot, center.X - 1f, center.Y - 1f, 2f, 2f);
+            var c1 = new PointF(p0.X + (q.X - p0.X) * 2f / 3f, p0.Y + (q.Y - p0.Y) * 2f / 3f);
+            var c2 = new PointF(p1.X + (q.X - p1.X) * 2f / 3f, p1.Y + (q.Y - p1.Y) * 2f / 3f);
+            path.AddBezier(p0, c1, c2, p1);
+        }
+
+        /// <summary>Rounded polygon built from quadratic corners, like the reference rrpath().</summary>
+        private static GraphicsPath RrPath(PointF[] points, Func<int, float> radiusAt)
+        {
+            var n = points.Length;
+            var mids = new (PointF Start, PointF Ctrl, PointF End)[n];
+            for (var i = 0; i < n; i++) {
+                var prev = points[(i + n - 1) % n];
+                var p = points[i];
+                var next = points[(i + 1) % n];
+                var d1 = MathF.Max(0.01f, MathF.Sqrt((prev.X - p.X) * (prev.X - p.X) + (prev.Y - p.Y) * (prev.Y - p.Y)));
+                var d2 = MathF.Max(0.01f, MathF.Sqrt((next.X - p.X) * (next.X - p.X) + (next.Y - p.Y) * (next.Y - p.Y)));
+                var l = MathF.Min(radiusAt(i), MathF.Min(d1 * 0.47f, d2 * 0.47f));
+                var a = new PointF(p.X + (prev.X - p.X) / d1 * l, p.Y + (prev.Y - p.Y) / d1 * l);
+                var b = new PointF(p.X + (next.X - p.X) / d2 * l, p.Y + (next.Y - p.Y) / d2 * l);
+                mids[i] = (a, p, b);
+            }
+
+            var path = new GraphicsPath();
+            path.StartFigure();
+            var cur = mids[0].Start;
+            for (var i = 0; i < n; i++) {
+                if (i > 0)
+                    path.AddLine(cur, mids[i].Start);
+                AddQuad(path, mids[i].Start, mids[i].Ctrl, mids[i].End);
+                cur = mids[i].End;
+            }
+            path.CloseFigure();
+            return path;
         }
 
         protected override void Dispose(bool disposing)
