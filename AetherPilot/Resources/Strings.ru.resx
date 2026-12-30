@@ -198,4 +198,16 @@
   <data name="AutoPickupConfigOpenFailedFormat" xml:space="preserve">
     <value>Не удалось открыть настройки автосбора: {0}</value>
   </data>
-<data name="PathNotSet" xml:space="preserve"><value>Не задано</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>Разблокировка FPS</value></data><data name="StatusOn" xml:space="preserve"><value>Вкл</value></data><data name="NavMore" xml:space="preserve"><value>Ещё</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>Главная</value></data><data name="NavOptions" xml:space="preserve"><value>Опции</value></data><data name="StatusOff" xml:space="preserve"><value>Выкл</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>Автосбор</value></data><data name="NavSwitches" xml:space="preserve"><value>Функции</value></data><data name="NavPickup" xml:space="preserve"><value>Сбор</value></data></root>
+<data name="PathNotSet" xml:space="preserve"><value>Не задано</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>Разблокировка FPS</value></data><data name="StatusOn" xml:space="preserve"><value>Вкл</value></data><data name="NavMore" xml:space="preserve"><value>Ещё</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>Главная</value></data><data name="NavOptions" xml:space="preserve"><value>Опции</value></data><data name="StatusOff" xml:space="preserve"><value>Выкл</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>Автосбор</value></data><data name="NavSwitches" xml:space="preserve"><value>Функции</value></data><data name="NavPickup" xml:space="preserve"><value>Сбор</value></data>  <data name="PickupListsUnsaved" xml:space="preserve">
+    <value>Есть несохранённые изменения — нажмите «Сохранить списки»</value>
+  </data>
+  <data name="PickupListsSaveFailedFormat" xml:space="preserve">
+    <value>Не удалось сохранить списки: {0}</value>
+  </data>
+  <data name="PickupListsSaved" xml:space="preserve">
+    <value>Сохранено · плагин применит изменения примерно через 1 секунду</value>
+  </data>
+  <data name="PickupListsHint" xml:space="preserve">
+    <value>Один предмет на строку · сохраняется в config.ini и применяется примерно через 1 секунду</value>
+  </data>
+</root>

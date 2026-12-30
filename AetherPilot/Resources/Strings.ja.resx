@@ -198,4 +198,16 @@
   <data name="AutoPickupConfigOpenFailedFormat" xml:space="preserve">
     <value>自動拾取の設定を開けませんでした：{0}</value>
   </data>
-<data name="PathNotSet" xml:space="preserve"><value>未設定</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>FPS 解除</value></data><data name="StatusOn" xml:space="preserve"><value>オン</value></data><data name="NavMore" xml:space="preserve"><value>その他</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>ホーム</value></data><data name="NavOptions" xml:space="preserve"><value>オプション</value></data><data name="StatusOff" xml:space="preserve"><value>オフ</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>自動回収</value></data><data name="NavSwitches" xml:space="preserve"><value>スイッチ</value></data><data name="NavPickup" xml:space="preserve"><value>回収</value></data></root>
+<data name="PathNotSet" xml:space="preserve"><value>未設定</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>FPS 解除</value></data><data name="StatusOn" xml:space="preserve"><value>オン</value></data><data name="NavMore" xml:space="preserve"><value>その他</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>ホーム</value></data><data name="NavOptions" xml:space="preserve"><value>オプション</value></data><data name="StatusOff" xml:space="preserve"><value>オフ</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>自動回収</value></data><data name="NavSwitches" xml:space="preserve"><value>スイッチ</value></data><data name="NavPickup" xml:space="preserve"><value>回収</value></data>  <data name="PickupListsUnsaved" xml:space="preserve">
+    <value>未保存の変更があります — 「リストを保存」をクリック</value>
+  </data>
+  <data name="PickupListsSaveFailedFormat" xml:space="preserve">
+    <value>リストの保存に失敗しました：{0}</value>
+  </data>
+  <data name="PickupListsSaved" xml:space="preserve">
+    <value>保存しました · 約1秒以内に反映されます</value>
+  </data>
+  <data name="PickupListsHint" xml:space="preserve">
+    <value>1行に1アイテム · 保存すると config.ini に書き込まれ、約1秒で反映されます</value>
+  </data>
+</root>

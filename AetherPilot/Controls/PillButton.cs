@@ -18,7 +18,19 @@ namespace AetherPilot.Controls
         private bool _hover;
         private bool _pressed;
 
-        public PillButtonKind Kind { get; set; } = PillButtonKind.Primary;
+        private PillButtonKind _kind = PillButtonKind.Primary;
+
+        public PillButtonKind Kind
+        {
+            get => _kind;
+            set
+            {
+                if (_kind == value)
+                    return;
+                _kind = value;
+                Invalidate();
+            }
+        }
 
         public PillButton()
         {

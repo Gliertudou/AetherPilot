@@ -87,19 +87,15 @@ namespace AetherPilot
             CardFps.Size = new Size(372, 194);
             CardFps.TabIndex = 1;
 
-            InputFPS = new NumericUpDown();
-            ((System.ComponentModel.ISupportInitialize)InputFPS).BeginInit();
-            InputFPS.BorderStyle = BorderStyle.None;
+            InputFPS = new BigNumberInput();
             InputFPS.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
             InputFPS.ForeColor = Theme.TextPrimary;
-            InputFPS.BackColor = Theme.CardBack;
             InputFPS.Location = new Point(20, 12);
             InputFPS.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             InputFPS.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             InputFPS.Name = "InputFPS";
             InputFPS.Size = new Size(142, 48);
             InputFPS.TabIndex = 1;
-            InputFPS.TextAlign = HorizontalAlignment.Left;
             InputFPS.Value = new decimal(new int[] { 120, 0, 0, 0 });
 
             LabelUnit = new Label();
@@ -252,6 +248,12 @@ namespace AetherPilot
             PageHomeScroll.Controls.Add(LabelFpsTarget);
             HomePage.Controls.Add(PageHomeScroll);
             // ------------------------------------------------------------ page 3 · pickup
+            PagePickupScroll = new Panel();
+            PagePickupScroll.AutoScroll = true;
+            PagePickupScroll.BackColor = Theme.WindowBack;
+            PagePickupScroll.Dock = DockStyle.Fill;
+            PagePickupScroll.Name = "PagePickupScroll";
+
             LabelPickupTitle = new Label();
             LabelPickupTitle.AutoSize = true;
             LabelPickupTitle.BackColor = Color.Transparent;
@@ -310,8 +312,180 @@ namespace AetherPilot
                 Name = "PickupSeparator", BackColor = Theme.Divider, Location = new Point(16, 56), Size = new Size(340, 1)
             });
 
-            PickupPage.Controls.Add(CardPickup);
-            PickupPage.Controls.Add(LabelPickupTitle);
+            // pickup lists card: whitelist mode, blacklist preset 1..3, black/white item editors
+            LabelPickupListsTitle = new Label();
+            LabelPickupListsTitle.AutoSize = true;
+            LabelPickupListsTitle.BackColor = Color.Transparent;
+            LabelPickupListsTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelPickupListsTitle.ForeColor = Theme.TextPrimary;
+            LabelPickupListsTitle.Location = new Point(28, 296);
+            LabelPickupListsTitle.Name = "LabelPickupListsTitle";
+            LabelPickupListsTitle.Text = "Pickup Lists";
+
+            CardPickupLists = new CardPanel();
+            CardPickupLists.Location = new Point(24, 328);
+            CardPickupLists.Name = "CardPickupLists";
+            CardPickupLists.Size = new Size(372, 476);
+
+            LabelRowWhitelistMode = new Label();
+            LabelRowWhitelistMode.AutoSize = true;
+            LabelRowWhitelistMode.BackColor = Color.Transparent;
+            LabelRowWhitelistMode.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelRowWhitelistMode.ForeColor = Theme.TextPrimary;
+            LabelRowWhitelistMode.Location = new Point(18, 20);
+            LabelRowWhitelistMode.Name = "LabelRowWhitelistMode";
+            LabelRowWhitelistMode.Text = "Whitelist Mode";
+
+            ToggleWhitelistMode = new ToggleSwitch();
+            ToggleWhitelistMode.Location = new Point(308, 16);
+            ToggleWhitelistMode.Name = "ToggleWhitelistMode";
+            ToggleWhitelistMode.Size = new Size(46, 24);
+            ToggleWhitelistMode.TabIndex = 1;
+
+            LabelWhitelistModeHint = new Label();
+            LabelWhitelistModeHint.AutoSize = false;
+            LabelWhitelistModeHint.BackColor = Color.Transparent;
+            LabelWhitelistModeHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelWhitelistModeHint.ForeColor = Theme.TextSecondary;
+            LabelWhitelistModeHint.Location = new Point(18, 48);
+            LabelWhitelistModeHint.Name = "LabelWhitelistModeHint";
+            LabelWhitelistModeHint.Size = new Size(336, 28);
+            LabelWhitelistModeHint.Text = "When on, only items listed in the whitelist are picked; blacklist is ignored.";
+
+            var pickupListsSeparator = new Panel {
+                Name = "PickupListsSeparator",
+                BackColor = Theme.Divider,
+                Location = new Point(16, 82),
+                Size = new Size(340, 1)
+            };
+
+            LabelRowPreset = new Label();
+            LabelRowPreset.AutoSize = true;
+            LabelRowPreset.BackColor = Color.Transparent;
+            LabelRowPreset.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelRowPreset.ForeColor = Theme.TextPrimary;
+            LabelRowPreset.Location = new Point(18, 96);
+            LabelRowPreset.Name = "LabelRowPreset";
+            LabelRowPreset.Text = "Blacklist Preset";
+
+            BtnPreset1 = new PillButton();
+            BtnPreset1.Kind = PillButtonKind.Ghost;
+            BtnPreset1.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnPreset1.Location = new Point(210, 90);
+            BtnPreset1.Name = "BtnPreset1";
+            BtnPreset1.Size = new Size(44, 30);
+            BtnPreset1.TabIndex = 2;
+            BtnPreset1.Text = "1";
+            BtnPreset1.Click += PresetButton_Click;
+
+            BtnPreset2 = new PillButton();
+            BtnPreset2.Kind = PillButtonKind.Ghost;
+            BtnPreset2.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnPreset2.Location = new Point(260, 90);
+            BtnPreset2.Name = "BtnPreset2";
+            BtnPreset2.Size = new Size(44, 30);
+            BtnPreset2.TabIndex = 3;
+            BtnPreset2.Text = "2";
+            BtnPreset2.Click += PresetButton_Click;
+
+            BtnPreset3 = new PillButton();
+            BtnPreset3.Kind = PillButtonKind.Ghost;
+            BtnPreset3.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnPreset3.Location = new Point(310, 90);
+            BtnPreset3.Name = "BtnPreset3";
+            BtnPreset3.Size = new Size(44, 30);
+            BtnPreset3.TabIndex = 4;
+            BtnPreset3.Text = "3";
+            BtnPreset3.Click += PresetButton_Click;
+
+            LabelBlacklistTitle = new Label();
+            LabelBlacklistTitle.AutoSize = true;
+            LabelBlacklistTitle.BackColor = Color.Transparent;
+            LabelBlacklistTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelBlacklistTitle.ForeColor = Theme.TextPrimary;
+            LabelBlacklistTitle.Location = new Point(18, 132);
+            LabelBlacklistTitle.Name = "LabelBlacklistTitle";
+            LabelBlacklistTitle.Text = "Blacklist Items";
+
+            TextBoxBlacklist = new TextBox();
+            TextBoxBlacklist.AcceptsReturn = true;
+            TextBoxBlacklist.BackColor = Theme.CardBack;
+            TextBoxBlacklist.BorderStyle = BorderStyle.FixedSingle;
+            TextBoxBlacklist.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            TextBoxBlacklist.ForeColor = Theme.TextPrimary;
+            TextBoxBlacklist.Location = new Point(18, 158);
+            TextBoxBlacklist.Multiline = true;
+            TextBoxBlacklist.Name = "TextBoxBlacklist";
+            TextBoxBlacklist.ScrollBars = ScrollBars.Vertical;
+            TextBoxBlacklist.Size = new Size(336, 96);
+            TextBoxBlacklist.TabIndex = 5;
+            TextBoxBlacklist.WordWrap = false;
+            TextBoxBlacklist.TextChanged += BlacklistBox_TextChanged;
+
+            LabelWhitelistTitle = new Label();
+            LabelWhitelistTitle.AutoSize = true;
+            LabelWhitelistTitle.BackColor = Color.Transparent;
+            LabelWhitelistTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelWhitelistTitle.ForeColor = Theme.TextPrimary;
+            LabelWhitelistTitle.Location = new Point(18, 266);
+            LabelWhitelistTitle.Name = "LabelWhitelistTitle";
+            LabelWhitelistTitle.Text = "Whitelist Items";
+
+            TextBoxWhitelist = new TextBox();
+            TextBoxWhitelist.AcceptsReturn = true;
+            TextBoxWhitelist.BackColor = Theme.CardBack;
+            TextBoxWhitelist.BorderStyle = BorderStyle.FixedSingle;
+            TextBoxWhitelist.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            TextBoxWhitelist.ForeColor = Theme.TextPrimary;
+            TextBoxWhitelist.Location = new Point(18, 292);
+            TextBoxWhitelist.Multiline = true;
+            TextBoxWhitelist.Name = "TextBoxWhitelist";
+            TextBoxWhitelist.ScrollBars = ScrollBars.Vertical;
+            TextBoxWhitelist.Size = new Size(336, 76);
+            TextBoxWhitelist.TabIndex = 6;
+            TextBoxWhitelist.WordWrap = false;
+            TextBoxWhitelist.TextChanged += ListsDraft_Changed;
+
+            BtnSaveLists = new PillButton();
+            BtnSaveLists.Kind = PillButtonKind.Dark;
+            BtnSaveLists.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnSaveLists.Location = new Point(18, 380);
+            BtnSaveLists.Name = "BtnSaveLists";
+            BtnSaveLists.Size = new Size(336, 42);
+            BtnSaveLists.TabIndex = 7;
+            BtnSaveLists.Text = "Save Lists";
+            BtnSaveLists.Click += BtnSaveLists_Click;
+
+            LabelListsStatus = new Label();
+            LabelListsStatus.AutoSize = false;
+            LabelListsStatus.BackColor = Color.Transparent;
+            LabelListsStatus.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelListsStatus.ForeColor = Theme.TextSecondary;
+            LabelListsStatus.Location = new Point(18, 430);
+            LabelListsStatus.Name = "LabelListsStatus";
+            LabelListsStatus.Size = new Size(336, 32);
+            LabelListsStatus.Text = "One item per line · saved to config.ini and applied within about 1 second";
+
+            CardPickupLists.Controls.Add(LabelListsStatus);
+            CardPickupLists.Controls.Add(BtnSaveLists);
+            CardPickupLists.Controls.Add(TextBoxWhitelist);
+            CardPickupLists.Controls.Add(LabelWhitelistTitle);
+            CardPickupLists.Controls.Add(TextBoxBlacklist);
+            CardPickupLists.Controls.Add(LabelBlacklistTitle);
+            CardPickupLists.Controls.Add(BtnPreset3);
+            CardPickupLists.Controls.Add(BtnPreset2);
+            CardPickupLists.Controls.Add(BtnPreset1);
+            CardPickupLists.Controls.Add(LabelRowPreset);
+            CardPickupLists.Controls.Add(pickupListsSeparator);
+            CardPickupLists.Controls.Add(LabelWhitelistModeHint);
+            CardPickupLists.Controls.Add(ToggleWhitelistMode);
+            CardPickupLists.Controls.Add(LabelRowWhitelistMode);
+
+            PagePickupScroll.Controls.Add(CardPickupLists);
+            PagePickupScroll.Controls.Add(LabelPickupListsTitle);
+            PagePickupScroll.Controls.Add(CardPickup);
+            PagePickupScroll.Controls.Add(LabelPickupTitle);
+            PickupPage.Controls.Add(PagePickupScroll);
 
             // ------------------------------------------------------------ page 4 · options
             LabelOptionsTitle = new Label();
@@ -701,7 +875,6 @@ namespace AetherPilot
             Load += MainForm_Load;
             Resize += MainForm_Resize;
 
-            ((System.ComponentModel.ISupportInitialize)InputFPS).EndInit();
             ContextNotify.ResumeLayout(false);
         }
 
@@ -767,7 +940,7 @@ namespace AetherPilot
 
         private Label LabelFpsTarget;
         private CardPanel CardFps;
-        private NumericUpDown InputFPS;
+        private BigNumberInput InputFPS;
         private Label LabelUnit;
         private ElasticSlider SliderFPS;
         private CardPanel CardStatus;
@@ -795,11 +968,28 @@ namespace AetherPilot
         private Label LabelSwitchesHint;
 
         private Label LabelPickupTitle;
+        private Panel PagePickupScroll;
         private CardPanel CardPickup;
         private Label LabelPickupEnable;
         private ToggleSwitch TogglePickupPage;
         private Label LabelPickupNote2;
         private PillButton BtnOpenPickupConfig;
+
+        private Label LabelPickupListsTitle;
+        private CardPanel CardPickupLists;
+        private Label LabelRowWhitelistMode;
+        private ToggleSwitch ToggleWhitelistMode;
+        private Label LabelWhitelistModeHint;
+        private Label LabelRowPreset;
+        private PillButton BtnPreset1;
+        private PillButton BtnPreset2;
+        private PillButton BtnPreset3;
+        private Label LabelBlacklistTitle;
+        private TextBox TextBoxBlacklist;
+        private Label LabelWhitelistTitle;
+        private TextBox TextBoxWhitelist;
+        private PillButton BtnSaveLists;
+        private Label LabelListsStatus;
 
         private Label LabelOptionsTitle;
         private Panel PageOptionsScroll;

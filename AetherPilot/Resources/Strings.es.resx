@@ -198,4 +198,16 @@ Versión actual: {0}
   <data name="AutoPickupConfigOpenFailedFormat" xml:space="preserve">
     <value>No se pudo abrir la configuración de recogida automática: {0}</value>
   </data>
-<data name="PathNotSet" xml:space="preserve"><value>No configurado</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>Desbloqueo FPS</value></data><data name="StatusOn" xml:space="preserve"><value>Sí</value></data><data name="NavMore" xml:space="preserve"><value>Más</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>Inicio</value></data><data name="NavOptions" xml:space="preserve"><value>Opciones</value></data><data name="StatusOff" xml:space="preserve"><value>No</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>Recogida auto</value></data><data name="NavSwitches" xml:space="preserve"><value>Funciones</value></data><data name="NavPickup" xml:space="preserve"><value>Recogida</value></data></root>
+<data name="PathNotSet" xml:space="preserve"><value>No configurado</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>Desbloqueo FPS</value></data><data name="StatusOn" xml:space="preserve"><value>Sí</value></data><data name="NavMore" xml:space="preserve"><value>Más</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>Inicio</value></data><data name="NavOptions" xml:space="preserve"><value>Opciones</value></data><data name="StatusOff" xml:space="preserve"><value>No</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>Recogida auto</value></data><data name="NavSwitches" xml:space="preserve"><value>Funciones</value></data><data name="NavPickup" xml:space="preserve"><value>Recogida</value></data>  <data name="PickupListsUnsaved" xml:space="preserve">
+    <value>Cambios sin guardar: pulsa Guardar listas</value>
+  </data>
+  <data name="PickupListsSaveFailedFormat" xml:space="preserve">
+    <value>No se pudieron guardar las listas: {0}</value>
+  </data>
+  <data name="PickupListsSaved" xml:space="preserve">
+    <value>Guardado · el plugin lo aplica en aproximadamente 1 segundo</value>
+  </data>
+  <data name="PickupListsHint" xml:space="preserve">
+    <value>Un objeto por línea · se guarda en config.ini y se aplica en aproximadamente 1 segundo</value>
+  </data>
+</root>

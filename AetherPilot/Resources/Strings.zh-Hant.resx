@@ -198,4 +198,16 @@
   <data name="AutoPickupConfigOpenFailedFormat" xml:space="preserve">
     <value>開啟自動拾取設定失敗：{0}</value>
   </data>
-<data name="PathNotSet" xml:space="preserve"><value>未設定</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>解鎖幀率</value></data><data name="StatusOn" xml:space="preserve"><value>開</value></data><data name="NavMore" xml:space="preserve"><value>更多</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>首頁</value></data><data name="NavOptions" xml:space="preserve"><value>選項</value></data><data name="StatusOff" xml:space="preserve"><value>關</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>自動拾取</value></data><data name="NavSwitches" xml:space="preserve"><value>開關</value></data><data name="NavPickup" xml:space="preserve"><value>拾取</value></data></root>
+<data name="PathNotSet" xml:space="preserve"><value>未設定</value></data><data name="StatusFpsUnlock" xml:space="preserve"><value>解鎖幀率</value></data><data name="StatusOn" xml:space="preserve"><value>開</value></data><data name="NavMore" xml:space="preserve"><value>更多</value></data><data name="StatusHdr" xml:space="preserve"><value>HDR</value></data><data name="NavHome" xml:space="preserve"><value>首頁</value></data><data name="NavOptions" xml:space="preserve"><value>選項</value></data><data name="StatusOff" xml:space="preserve"><value>關</value></data><data name="StatusAutoPickup" xml:space="preserve"><value>自動拾取</value></data><data name="NavSwitches" xml:space="preserve"><value>開關</value></data><data name="NavPickup" xml:space="preserve"><value>拾取</value></data>  <data name="PickupListsUnsaved" xml:space="preserve">
+    <value>有未儲存的修改 — 點擊「儲存名單」</value>
+  </data>
+  <data name="PickupListsSaveFailedFormat" xml:space="preserve">
+    <value>儲存名單失敗：{0}</value>
+  </data>
+  <data name="PickupListsSaved" xml:space="preserve">
+    <value>已儲存 · 外掛約 1 秒內生效</value>
+  </data>
+  <data name="PickupListsHint" xml:space="preserve">
+    <value>每行一個物品名 · 儲存後寫入 config.ini，約 1 秒內生效</value>
+  </data>
+</root>

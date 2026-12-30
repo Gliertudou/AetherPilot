@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -4025,5 +4025,29 @@
         DvoFGxRry8iD/wq/T8T4Mp1NfGk/2o57uEZ78Y3fHGf+dywT33i3Hf831ItgeSIe/zv+a0sT6Y7HN+cL0iINxhRjzTHMMWEf4/r6GNsbh2GAjc5xRj4b37hG
         u1EPwIqxgN1tp2px7qK8Z555BuFFUMMhpePZ/bDZDXMXx7P8tqHHte/c7GPLfR4fW3vtOjbqmfZuGgJwZERAh2GUHVv6bbfgkf8FPpCvV64fB2MAAAAASUVO
         RK5CYII=
+  </data>
+  <data name="LabelBlacklistTitle.Text" xml:space="preserve">
+    <value>Blacklist Items</value>
+  </data>
+  <data name="LabelRowPreset.Text" xml:space="preserve">
+    <value>Blacklist Preset</value>
+  </data>
+  <data name="LabelPickupListsTitle.Text" xml:space="preserve">
+    <value>Pickup Lists</value>
+  </data>
+  <data name="LabelListsStatus.Text" xml:space="preserve">
+    <value>One item per line · saved to config.ini and applied within about 1 second</value>
+  </data>
+  <data name="LabelWhitelistModeHint.Text" xml:space="preserve">
+    <value>When on, only items listed in the whitelist are picked; blacklist is ignored.</value>
+  </data>
+  <data name="LabelWhitelistTitle.Text" xml:space="preserve">
+    <value>Whitelist Items</value>
+  </data>
+  <data name="BtnSaveLists.Text" xml:space="preserve">
+    <value>Save Lists</value>
+  </data>
+  <data name="LabelRowWhitelistMode.Text" xml:space="preserve">
+    <value>Whitelist Mode</value>
   </data>
 </root>

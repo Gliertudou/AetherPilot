@@ -83,5 +83,13 @@ namespace AetherPilot.Resources
         public static string StatusOn => Get();
         public static string StatusOff => Get();
         public static string PathNotSet => Get();
+
+        // auto pickup blacklist / whitelist editor
+        public static string PickupListsHint => Get();
+        public static string PickupListsUnsaved => Get();
+        public static string PickupListsSaved => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string PickupListsSaveFailedFormat => Get();
     }
 }

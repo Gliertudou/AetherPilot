@@ -29,11 +29,16 @@ namespace AetherPilot
         private bool _exiting;
         private int _currentPage = -1;
 
+        // In-app Auto Pickup blacklist preset / whitelist drafts (three blacklist presets + one whitelist).
+        private readonly string[] _presetDrafts = { "", "", "" };
+        private int _activePreset;
+        private bool _loadingLists;
+        private bool _listsDirty;
+
         public MainForm(ConfigService configService, ProcessService processService, HdrService hdrService)
         {
             InitializeComponent();
             Localizer.Apply(this);
-            InputFPS.Controls[0].Visible = false; // hide the little spinner arrows: the big number is typed or dragged with the slider
 
             _configService = configService;
             _config = configService.Config;
@@ -49,6 +54,7 @@ namespace AetherPilot
 
             WireOptionsWheel();
             SetupBindings();
+            LoadListsFromConfig();
             UpdatePathLabel();
             UpdateStatusSummary();
             UpdateLaunchState();
@@ -80,6 +86,9 @@ namespace AetherPilot
             ToggleMobileUI.CheckedChanged += FeatureToggle_CheckedChanged;
             ToggleAutoClose.CheckedChanged += FeatureToggle_CheckedChanged;
             ToggleAutoStart.CheckedChanged += FeatureToggle_CheckedChanged;
+
+            // pickup lists: draft state is saved explicitly with the Save Lists button
+            ToggleWhitelistMode.CheckedChanged += ListsDraft_Changed;
 
             // options: launch options
             ToggleBorderless.CheckedChanged += OptionToggle_CheckedChanged;
@@ -149,7 +158,7 @@ namespace AetherPilot
                     Attach(child, scroll);
             }
 
-            foreach (var scroll in new[] { PageHomeScroll, PageOptionsScroll })
+            foreach (var scroll in new[] { PageHomeScroll, PageOptionsScroll, PagePickupScroll, PageMoreScroll })
                 foreach (Control child in scroll.Controls)
                     Attach(child, scroll);
         }
@@ -458,6 +467,134 @@ namespace AetherPilot
             }
             BtnOpenPickupConfig.Left = 16;
             BtnOpenPickupConfig.Width = Math.Max(80, CardPickup.Width - 32);
+
+            LabelPickupListsTitle.Left = left + 4;
+            CardPickupLists.Left = left;
+            CardPickupLists.Width = cardW;
+            ToggleWhitelistMode.Left = CardPickupLists.Width - 18 - ToggleWhitelistMode.Width;
+            LabelWhitelistModeHint.Width = Math.Max(60, CardPickupLists.Width - 36);
+            if (CardPickupLists.Controls["PickupListsSeparator"] is Control listSep) {
+                listSep.Left = 16;
+                listSep.Width = Math.Max(0, CardPickupLists.Width - 32);
+            }
+            // Preset buttons 1·2·3 pinned to the right edge, right-to-left.
+            var preset3 = CardPickupLists.Width - 18 - BtnPreset3.Width;
+            var preset2 = preset3 - 6 - BtnPreset2.Width;
+            var preset1 = preset2 - 6 - BtnPreset1.Width;
+            BtnPreset1.Left = preset1;
+            BtnPreset2.Left = preset2;
+            BtnPreset3.Left = preset3;
+            foreach (var box in new[] { TextBoxBlacklist, TextBoxWhitelist }) {
+                box.Left = 18;
+                box.Width = Math.Max(80, CardPickupLists.Width - 36);
+            }
+            BtnSaveLists.Left = 18;
+            BtnSaveLists.Width = Math.Max(80, CardPickupLists.Width - 36);
+            LabelListsStatus.Left = 18;
+            LabelListsStatus.Width = Math.Max(80, CardPickupLists.Width - 36);
+        }
+
+        // ---------------------------------------------------------------- auto pickup lists
+
+        private void LoadListsFromConfig()
+        {
+            _loadingLists = true;
+            try {
+                var data = AutopickupService.ReadLists(out var error);
+                if (!string.IsNullOrEmpty(error)) {
+                    LabelListsStatus.Text = error;
+                    return;
+                }
+                for (var i = 0; i < 3; i++)
+                    _presetDrafts[i] = string.Join(Environment.NewLine, data.PresetNames[i]);
+                _activePreset = Math.Clamp(data.Preset - 1, 0, 2);
+                ToggleWhitelistMode.Checked = data.WhitelistMode;
+                TextBoxBlacklist.Text = _presetDrafts[_activePreset];
+                TextBoxWhitelist.Text = string.Join(Environment.NewLine, data.WhiteNames);
+                UpdatePresetButtonStyles();
+                LabelListsStatus.Text = Strings.PickupListsHint;
+                _listsDirty = false;
+            }
+            finally {
+                _loadingLists = false;
+            }
+        }
+
+        private void PresetButton_Click(object? sender, EventArgs e)
+        {
+            if (_loadingLists)
+                return;
+            var target = ReferenceEquals(sender, BtnPreset1) ? 0 : ReferenceEquals(sender, BtnPreset2) ? 1 : 2;
+            if (target == _activePreset)
+                return;
+            _presetDrafts[_activePreset] = TextBoxBlacklist.Text;
+            _activePreset = target;
+            _loadingLists = true;
+            try {
+                TextBoxBlacklist.Text = _presetDrafts[target];
+            }
+            finally {
+                _loadingLists = false;
+            }
+            UpdatePresetButtonStyles();
+        }
+
+        private void UpdatePresetButtonStyles()
+        {
+            BtnPreset1.Kind = _activePreset == 0 ? PillButtonKind.Primary : PillButtonKind.Ghost;
+            BtnPreset2.Kind = _activePreset == 1 ? PillButtonKind.Primary : PillButtonKind.Ghost;
+            BtnPreset3.Kind = _activePreset == 2 ? PillButtonKind.Primary : PillButtonKind.Ghost;
+        }
+
+        private void BlacklistBox_TextChanged(object? sender, EventArgs e)
+        {
+            if (_loadingLists)
+                return;
+            _presetDrafts[_activePreset] = TextBoxBlacklist.Text;
+            MarkListsDirty();
+        }
+
+        private void ListsDraft_Changed(object? sender, EventArgs e)
+        {
+            if (_loadingLists)
+                return;
+            MarkListsDirty();
+        }
+
+        private void MarkListsDirty()
+        {
+            if (_listsDirty)
+                return;
+            _listsDirty = true;
+            LabelListsStatus.Text = Strings.PickupListsUnsaved;
+        }
+
+        private void BtnSaveLists_Click(object? sender, EventArgs e)
+        {
+            var presets = new List<string>[3];
+            for (var i = 0; i < 3; i++) {
+                var raw = i == _activePreset ? TextBoxBlacklist.Text : _presetDrafts[i];
+                presets[i] = AutopickupService.ParseNames(raw).ToList();
+            }
+            var white = AutopickupService.ParseNames(TextBoxWhitelist.Text).ToList();
+
+            if (!AutopickupService.SaveLists(ToggleWhitelistMode.Checked, _activePreset + 1, presets, white, out var error)) {
+                LabelListsStatus.Text = string.Format(Strings.PickupListsSaveFailedFormat, error);
+                return;
+            }
+
+            _loadingLists = true;
+            try {
+                for (var i = 0; i < 3; i++)
+                    _presetDrafts[i] = string.Join(Environment.NewLine, presets[i]);
+                TextBoxBlacklist.Text = _presetDrafts[_activePreset];
+                TextBoxWhitelist.Text = string.Join(Environment.NewLine, white);
+            }
+            finally {
+                _loadingLists = false;
+            }
+            _listsDirty = false;
+            LabelListsStatus.Text = Strings.PickupListsSaved;
         }
 
         private void LayoutOptionsPage(int pageWidth)
