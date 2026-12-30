@@ -11,6 +11,9 @@ namespace AetherPilot
     public partial class MainForm : Form
     {
         private const string RepoUrl = "https://github.com/Gliertudou/AetherPilot";
+        private const int NavBarHeight = 92;
+        private const int MaxContentWidth = 720;
+        private bool _layingOut;
 
         private readonly ConfigService _configService;
         private readonly Config _config;
@@ -336,6 +339,7 @@ namespace AetherPilot
         private void MainForm_Load(object sender, EventArgs e)
         {
             FitToScreen();
+            ApplyResponsiveLayout();
             CaptionFit.Apply(this);
             _windowLocation = Location;
             _windowSize = Size;
@@ -354,8 +358,163 @@ namespace AetherPilot
 
         private void MainForm_Resize(object sender, EventArgs e)
         {
-            if (WindowState == FormWindowState.Minimized)
+            if (WindowState == FormWindowState.Minimized) {
                 NotifyAndHide();
+                return;
+            }
+            ApplyResponsiveLayout();
+        }
+
+        // ---------------------------------------------------------------- responsive layout
+
+        /// <summary>
+        /// Reflows every page for the current client size: the page host and bottom navigation always span the
+        /// window, cards keep a 24px gutter (capped at 720px and centred on wide windows), and the controls inside
+        /// each card stay pinned to the correct edge.
+        /// </summary>
+        private void ApplyResponsiveLayout()
+        {
+            if (_layingOut || IsDisposed || !IsHandleCreated)
+                return;
+            var width = ClientSize.Width;
+            var height = ClientSize.Height;
+            if (width <= 0 || height <= 0)
+                return;
+
+            _layingOut = true;
+            SuspendLayout();
+            try {
+                PageHost.Bounds = new Rectangle(0, 80, width, Math.Max(180, height - 80 - NavBarHeight));
+                NavBar.Bounds = new Rectangle(0, Math.Max(0, height - NavBarHeight), width, NavBarHeight);
+
+                LayoutHomePage(width);
+                LayoutPickupPage(width);
+                LayoutOptionsPage(width);
+                LayoutMorePage(width);
+            }
+            finally {
+                ResumeLayout(true);
+                _layingOut = false;
+            }
+        }
+
+        private static int ContentCardWidth(int pageWidth)
+            => Math.Clamp(pageWidth - 48, 280, MaxContentWidth);
+
+        private static void LayoutToggleCard(CardPanel card)
+        {
+            foreach (Control child in card.Controls) {
+                if (child is ToggleSwitch toggle) {
+                    toggle.Left = card.Width - 18 - toggle.Width;
+                }
+                else if (child.Name != null && child.Name.StartsWith("RowSeparator", StringComparison.Ordinal)) {
+                    child.Left = 16;
+                    child.Width = Math.Max(0, card.Width - 32);
+                }
+            }
+        }
+
+        private void LayoutHomePage(int pageWidth)
+        {
+            var cardW = ContentCardWidth(pageWidth);
+            var left = (pageWidth - cardW) / 2;
+            var labelLeft = left + 4;
+
+            LabelFpsTarget.Left = labelLeft;
+            CardFps.Left = left;
+            CardFps.Width = cardW;
+            SliderFPS.Left = 8;
+            SliderFPS.Width = Math.Max(80, cardW - 16);
+
+            CardStatus.Left = left;
+            CardStatus.Width = cardW;
+            LabelHomeStatus.Width = Math.Max(60, cardW - 36);
+
+            BtnStartGame.Left = left;
+            BtnStartGame.Width = cardW;
+            LabelHomeTip.Left = left;
+            LabelHomeTip.Width = cardW;
+
+            LabelSwitches.Left = labelLeft;
+            CardToggles.Left = left;
+            CardToggles.Width = cardW;
+            LayoutToggleCard(CardToggles);
+            LabelSwitchesHint.Left = labelLeft;
+        }
+
+        private void LayoutPickupPage(int pageWidth)
+        {
+            var cardW = ContentCardWidth(pageWidth);
+            var left = (pageWidth - cardW) / 2;
+
+            LabelPickupTitle.Left = left + 4;
+            CardPickup.Left = left;
+            CardPickup.Width = cardW;
+            TogglePickupPage.Left = CardPickup.Width - 18 - TogglePickupPage.Width;
+            LabelPickupNote2.Width = Math.Max(60, CardPickup.Width - 36);
+            if (CardPickup.Controls["PickupSeparator"] is Control sep) {
+                sep.Left = 16;
+                sep.Width = Math.Max(0, CardPickup.Width - 32);
+            }
+            BtnOpenPickupConfig.Left = 16;
+            BtnOpenPickupConfig.Width = Math.Max(80, CardPickup.Width - 32);
+        }
+
+        private void LayoutOptionsPage(int pageWidth)
+        {
+            var cardW = ContentCardWidth(pageWidth);
+            var left = (pageWidth - cardW) / 2;
+
+            LabelOptionsTitle.Left = left + 4;
+            var optionsHeight = Math.Max(60, PageHost.Height - 42);
+            PageOptionsScroll.Bounds = new Rectangle(0, 42, pageWidth, optionsHeight);
+
+            OptCardDisplay.Left = left;
+            OptCardDisplay.Width = cardW;
+            LayoutToggleCard(OptCardDisplay);
+            // Keep the resolution steppers pinned to the right edge without letting "×" overlap either box.
+            InputResY.Left = OptCardDisplay.Width - 26 - InputResY.Width;
+            LabelX.Left = InputResY.Left - LabelX.Width - 2;
+            InputResX.Left = LabelX.Left - 4 - InputResX.Width;
+            InputMonitorNum.Left = OptCardDisplay.Width - 26 - InputMonitorNum.Width;
+
+            OptCardPerf.Left = left;
+            OptCardPerf.Width = cardW;
+            LayoutToggleCard(OptCardPerf);
+            ComboPriority.Left = Math.Max(130, OptCardPerf.Width - 18 - ComboPriority.Width);
+
+            OptCardDll.Left = left;
+            OptCardDll.Width = cardW;
+            LabelDllOrder.Width = Math.Max(80, OptCardDll.Width - 32);
+            BtnAddDll.Left = Math.Max(70, OptCardDll.Width - 16 - BtnAddDll.Width);
+            BtnRemoveDll.Left = BtnAddDll.Left;
+            ListBoxDlls.Width = Math.Max(60, BtnAddDll.Left - 28);
+        }
+
+        private void LayoutMorePage(int pageWidth)
+        {
+            var cardW = ContentCardWidth(pageWidth);
+            var left = (pageWidth - cardW) / 2;
+            var labelLeft = left + 4;
+
+            LabelMoreApp.Left = labelLeft;
+            LabelMoreTagline.Left = labelLeft + 2;
+
+            CardPath.Left = left;
+            CardPath.Width = cardW;
+            LabelPathValue.Width = Math.Max(60, CardPath.Width - 36);
+
+            CardMore.Left = left;
+            CardMore.Width = cardW;
+            foreach (var button in new[] { BtnAbout, BtnRepo, BtnExit }) {
+                button.Left = 16;
+                button.Width = Math.Max(80, CardMore.Width - 32);
+            }
+
+            LabelMoreTip.Left = left;
+            LabelMoreTip.Width = cardW;
+            // Keep the footer near the bottom of tall windows; shorter windows scroll to it.
+            LabelMoreTip.Top = Math.Max(488, PageHost.Height - 30);
         }
 
         // ---------------------------------------------------------------- actions
@@ -401,14 +560,18 @@ namespace AetherPilot
         private void BtnExit_Click(object sender, EventArgs e) => ExitCompletely();
         private void ExitMenuItem_Click(object sender, EventArgs e) => ExitCompletely();
 
-        /// <summary>Clamps the window to the current screen so the taller layout never hangs off a small display.</summary>
+        /// <summary>Clamps the window to the current screen so the initial layout never hangs off a small display.</summary>
         private void FitToScreen()
         {
             var area = Screen.FromControl(this).WorkingArea;
-            var chrome = Height - ClientSize.Height;
-            var maxClientHeight = Math.Max(600, area.Height - chrome - 12);
-            if (ClientSize.Height > maxClientHeight)
-                ClientSize = new Size(ClientSize.Width, maxClientHeight);
+            var chromeW = Width - ClientSize.Width;
+            var chromeH = Height - ClientSize.Height;
+            var maxClientWidth = Math.Max(400, area.Width - chromeW - 12);
+            var maxClientHeight = Math.Max(560, area.Height - chromeH - 12);
+            var newW = Math.Min(ClientSize.Width, maxClientWidth);
+            var newH = Math.Min(ClientSize.Height, maxClientHeight);
+            if (newW != ClientSize.Width || newH != ClientSize.Height)
+                ClientSize = new Size(newW, newH);
         }
 
         private void OnAutoCloseRequested()

@@ -142,7 +142,11 @@ namespace AetherPilot.Controls
 
         private void UpdateMetrics()
         {
-            _scale = (Width * 0.81f) / DockW;
+            // The nav spans ~81% of the window width, but never grows taller than its strip: once the window is
+            // wider than the default 420px client, the dock is capped by the control height and stays centred.
+            var scaleByWidth = (Width * 0.81f) / DockW;
+            var scaleByHeight = Math.Max(0.18f, (Height - 10f) / DockH);
+            _scale = Math.Min(scaleByWidth, scaleByHeight);
             if (_scale <= 0.001f)
                 _scale = 0.29f;
 

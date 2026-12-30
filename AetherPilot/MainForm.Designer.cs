@@ -53,7 +53,8 @@ namespace AetherPilot
 
             // ------------------------------------------------------------ page host
             PageHost = new Panel();
-            PageHost.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            // Bounds are managed explicitly in ApplyResponsiveLayout (no Anchor/Dock there to fight the resize handler).
+            PageHost.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             PageHost.BackColor = Theme.WindowBack;
             PageHost.Location = new Point(0, 80);
             PageHost.Name = "PageHost";
@@ -323,7 +324,7 @@ namespace AetherPilot
             LabelOptionsTitle.Text = "Launch Options";
 
             PageOptionsScroll = new Panel();
-            PageOptionsScroll.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            PageOptionsScroll.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             PageOptionsScroll.AutoScroll = true;
             PageOptionsScroll.BackColor = Theme.WindowBack;
             PageOptionsScroll.Location = new Point(0, 42);
@@ -507,6 +508,12 @@ namespace AetherPilot
             OptionsPage.Controls.Add(LabelOptionsTitle);
 
             // ------------------------------------------------------------ page 5 · more
+            PageMoreScroll = new Panel();
+            PageMoreScroll.AutoScroll = true;
+            PageMoreScroll.BackColor = Theme.WindowBack;
+            PageMoreScroll.Dock = DockStyle.Fill;
+            PageMoreScroll.Name = "PageMoreScroll";
+
             LabelMoreApp = new Label();
             LabelMoreApp.AutoSize = true;
             LabelMoreApp.BackColor = Color.Transparent;
@@ -611,15 +618,15 @@ namespace AetherPilot
             LabelMoreTip.Location = new Point(24, 488);
             LabelMoreTip.Name = "LabelMoreTip";
             LabelMoreTip.Size = new Size(372, 18);
-            LabelMoreTip.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             LabelMoreTip.Text = "AetherPilot · Open Source";
             LabelMoreTip.TextAlign = ContentAlignment.MiddleCenter;
 
-            MorePage.Controls.Add(LabelMoreTip);
-            MorePage.Controls.Add(CardMore);
-            MorePage.Controls.Add(CardPath);
-            MorePage.Controls.Add(LabelMoreTagline);
-            MorePage.Controls.Add(LabelMoreApp);
+            PageMoreScroll.Controls.Add(LabelMoreTip);
+            PageMoreScroll.Controls.Add(CardMore);
+            PageMoreScroll.Controls.Add(CardPath);
+            PageMoreScroll.Controls.Add(LabelMoreTagline);
+            PageMoreScroll.Controls.Add(LabelMoreApp);
+            MorePage.Controls.Add(PageMoreScroll);
 
             PageHost.Controls.Add(HomePage);
             PageHost.Controls.Add(PickupPage);
@@ -628,7 +635,7 @@ namespace AetherPilot
 
             // ------------------------------------------------------------ bottom navigation
             NavBar = new PillNavBar();
-            NavBar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            NavBar.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             NavBar.Location = new Point(0, 600);
             NavBar.Name = "NavBar";
             NavBar.Size = new Size(420, 92);
@@ -683,9 +690,10 @@ namespace AetherPilot
             Controls.Add(PageHost);
             Controls.Add(LabelBrandSub);
             Controls.Add(LabelBrand);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
+            FormBorderStyle = FormBorderStyle.Sizable;
             Icon = (Icon)resources.GetObject("$this.Icon");
-            MaximizeBox = false;
+            MaximizeBox = true;
+            MinimumSize = new Size(400, 620);
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "AetherPilot";
@@ -754,6 +762,7 @@ namespace AetherPilot
         private Panel PickupPage;
         private Panel OptionsPage;
         private Panel MorePage;
+        private Panel PageMoreScroll;
         private PillNavBar NavBar;
 
         private Label LabelFpsTarget;
