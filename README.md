@@ -1,6 +1,6 @@
 # AetherPilot
 
-原神帧率解锁 + 自动拾取一体化工具（.NET 8 WinForms）。一个 `AetherPilot.exe`，启动游戏时自动完成帧率解锁、内置自动拾取插件注入，并提供 HDR 强制开启、省电模式、移动端界面等开关。
+原神帧率解锁 + 自动拾取一体化工具（.NET 8 WinForms）。一个 `AetherPilot.exe`，启动游戏时自动完成帧率解锁、内置自动拾取插件注入，并提供 HDR 强制开启、省电模式、移动端界面等开关。界面采用墨黑 + 薄荷配色的单窗口五页签布局，底部为自绘「伸缩标签」导航。
 
 ![主界面](docs/preview-main.png)
 
@@ -8,7 +8,7 @@
 
 - **帧率解锁**：1–1000 FPS 任意设置（输入框 + 滑块），注入 `UnlockerStub.dll` 写帧率，兼容国服/国际服。
 - **自动拾取（内置插件）**：内嵌重建的 `Autopickup.dll`，启动游戏时释放到 `plugins\Autopickup\` 并自动注入；`config.ini` 修改后约 1 秒热生效，临时拉黑清单写入同目录 `Autopickup.black`。
-- **主页 7 个独立开关**（胶囊开关，改动即写入配置，与“设置”窗口共用同一份配置）：
+- **底部「伸缩标签」五入口导航**（首页 / 开关 / 拾取 / 选项 / 关于）：点按图标时黑色标签从图标右侧展开，其余图标与向下凹的底座以稍慢的弹簧让位，落点前减速并轻微回弹；旧选中项收圆为悬浮薄荷按键再沉回底座。支持鼠标、触屏与键盘（←/→/Home/End/1–5/Enter/Space），按住移出控件松手可取消，重复点选当前入口也有按压反馈。
   | 开关 | 配置字段 | 说明 |
   |---|---|---|
   | 解锁帧率 | `FpsUnlock` | 关掉后不注入 UnlockerStub，游戏保持原生帧率（下次启动生效） |
@@ -18,20 +18,22 @@
   | 使用移动端界面 | `UseMobileUI` | 同上 |
   | 自动关闭 | `AutoClose` | 游戏退出后自动退出本程序 |
   | 自动启动游戏 | `AutoStart` | 下次启动本程序时自动拉起游戏 |
-- **更多选项**（选项 → 设置）：启动参数（弹出窗口 / 全屏 / 无边框 / 独占 / 自定义分辨率 / 显示器）、进程优先级、启动时挂起加载、启动时最小化、第三方 DLL 注入列表等。
+- **开关页 7 个独立功能开关**（胶囊开关，改动即保存到 `aetherpilot.json`）以及 **选项页**：无边框 / 全屏 / 独占全屏 / 自定义分辨率 / 显示器、进程优先级、启动时最小化、挂起加载、第三方 DLL 注入列表等。\n- **关于页**：游戏路径显示与更改、关于窗口、GitHub 仓库、退出程序；游戏路径选择与关于窗口同样换用新主题。
 - **7 种界面语言**：简体中文、繁體中文、English、日本語、한국어、Русский、Español（随系统 UI 语言切换）。
 - 单文件发布，托盘最小化，自动请求管理员权限。
 
-设置窗口（自动拾取页签）：
-
-![设置界面](docs/preview-settings.png)
+| 首页 | 开关 | 拾取 |
+|---|---|---|
+| ![](docs/preview-main.png) | ![](docs/preview-switches.png) | ![](docs/preview-pickup.png) |
+| 选项 | 关于 | 切换动画（中间帧：旧标签收圆 + 新标签展开） |
+| ![](docs/preview-options.png) | ![](docs/preview-more.png) | ![](docs/preview-transition.png) |
 
 ## 使用
 
 1. 运行 `AetherPilot.exe`（会自动请求管理员权限；**不要**放在游戏目录里）。
-2. 首次运行在 选项 → 游戏路径 里指定游戏（通常会自动从注册表找到）。
-3. 在主界面调好目标帧率和各个开关，点 **启动游戏**。解锁器需保持运行（最小化到托盘即可）。
-4. 自动拾取配置：设置 → 自动拾取 → 打开 config.ini，或直接编辑 `plugins\Autopickup\config.ini`。
+2. 首次运行在底部 **关于** 页点 **更改路径** 指定游戏（通常会自动从注册表找到）。
+3. 在 **首页** 调好目标帧率并点 **启动游戏**；**开关** 页可随时切换各功能。解锁器需保持运行（最小化到托盘即可）。
+4. 自动拾取配置：**拾取** 页 → 打开 config.ini，或直接编辑 `plugins\Autopickup\config.ini`。
 
 运行环境：Windows 10/11 x64，[.NET Desktop Runtime 8.0](https://dotnet.microsoft.com/download/dotnet/8.0)。
 
@@ -61,7 +63,7 @@ plugins\Autopickup\
 
 ```bat
 build_all.bat            :: Release：Autopickup → UnlockerStub → dotnet publish → dist\AetherPilot.exe
-build_all.bat ReleaseMin :: 无第三方 DLL 注入页签的版本（自动拾取等内置功能保留）
+build_all.bat ReleaseMin :: 精简版（自动拾取等内置功能保留）
 ```
 
 分步：

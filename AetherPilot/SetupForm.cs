@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.Win32;
+using AetherPilot.Controls;
 using AetherPilot.Model;
 using AetherPilot.Resources;
 using AetherPilot.Service;
@@ -25,7 +26,7 @@ namespace AetherPilot
         {
             LabelCurrentPath.Text = string.Format(Strings.CurrentPathFormat, _config.GamePath);
             LabelResult.Text = Strings.Searching;
-            LabelResult.ForeColor = Color.Orange;
+            LabelResult.ForeColor = Theme.TextSecondary;
 
             _ = Task.Run(SearchGamePath, _cts.Token);
             _ = Task.Run(PollProcess, _cts.Token);
@@ -54,7 +55,7 @@ namespace AetherPilot
                 return;
 
             BeginInvoke(() => {
-                LabelResult.ForeColor = gamePaths.Count > 0 ? Color.Green : Color.Red;
+                LabelResult.ForeColor = gamePaths.Count > 0 ? Color.FromArgb(22, 140, 92) : Color.FromArgb(200, 70, 70);
                 LabelResult.Text = string.Format(Strings.FoundInstallationsFormat, gamePaths.Count);
                 ComboResult.Items.AddRange(gamePaths.ToArray<object>());
                 if (gamePaths.Count > 0)

@@ -15,8 +15,7 @@ namespace AetherPilot
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
-            {
+            if (disposing && (components != null)) {
                 components.Dispose();
             }
             base.Dispose(disposing);
@@ -31,371 +30,637 @@ namespace AetherPilot
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            OptionsMenuStrip = new MenuStrip();
-            optionsToolStripMenuItem = new ToolStripMenuItem();
-            SettingsMenuItem = new ToolStripMenuItem();
-            SetupMenuItem = new ToolStripMenuItem();
-            AboutMenuItem = new ToolStripMenuItem();
-            CardFps = new CardPanel();
+            var resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
+
+            // ------------------------------------------------------------ header
+            LabelBrand = new Label();
+            LabelBrandSub = new Label();
+            LabelBrand.AutoSize = true;
+            LabelBrand.BackColor = Color.Transparent;
+            LabelBrand.Font = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelBrand.ForeColor = Theme.TextPrimary;
+            LabelBrand.Location = new Point(24, 12);
+            LabelBrand.Name = "LabelBrand";
+            LabelBrand.Text = "AetherPilot";
+
+            LabelBrandSub.AutoSize = true;
+            LabelBrandSub.BackColor = Color.Transparent;
+            LabelBrandSub.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelBrandSub.ForeColor = Theme.TextSecondary;
+            LabelBrandSub.Location = new Point(27, 46);
+            LabelBrandSub.Name = "LabelBrandSub";
+            LabelBrandSub.Text = "FPS UNLOCK  ·  AUTO PICKUP";
+
+            // ------------------------------------------------------------ page host
+            PageHost = new Panel();
+            PageHost.BackColor = Theme.WindowBack;
+            PageHost.Location = new Point(0, 80);
+            PageHost.Name = "PageHost";
+            PageHost.Size = new Size(420, 468);
+
+            HomePage = new Panel { Name = "HomePage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill };
+            SwitchesPage = new Panel { Name = "SwitchesPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
+            PickupPage = new Panel { Name = "PickupPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
+            OptionsPage = new Panel { Name = "OptionsPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
+            MorePage = new Panel { Name = "MorePage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
+
+            // ------------------------------------------------------------ page 1 · home
             LabelFpsTarget = new Label();
-            InputFPS = new NumericUpDown();
-            SliderFPS = new TrackBar();
-            LabelSwitches = new Label();
-            CardToggles = new CardPanel();
-            LabelRowFpsUnlock = new Label();
-            ToggleFpsUnlock = new ToggleSwitch();
-            LabelRowAutoPickup = new Label();
-            ToggleAutoPickup = new ToggleSwitch();
-            LabelRowHdr = new Label();
-            ToggleHdr = new ToggleSwitch();
-            LabelRowPowerSave = new Label();
-            TogglePowerSave = new ToggleSwitch();
-            LabelRowMobileUi = new Label();
-            ToggleMobileUI = new ToggleSwitch();
-            LabelRowAutoClose = new Label();
-            ToggleAutoClose = new ToggleSwitch();
-            CBAutoStart = new Label();
-            ToggleAutoStart = new ToggleSwitch();
-            BtnStartGame = new Button();
-            LabelHint = new Label();
-            ToolTipMain = new ToolTip(components);
-            NotifyIconMain = new NotifyIcon(components);
-            ContextNotify = new ContextMenuStrip(components);
-            ExitMenuItem = new ToolStripMenuItem();
-            StartGameMenuItem = new ToolStripMenuItem();
-            OptionsMenuStrip.SuspendLayout();
-            CardFps.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)InputFPS).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)SliderFPS).BeginInit();
-            CardToggles.SuspendLayout();
-            ContextNotify.SuspendLayout();
-            SuspendLayout();
-            // 
-            // OptionsMenuStrip
-            // 
-            OptionsMenuStrip.Items.AddRange(new ToolStripItem[] { optionsToolStripMenuItem });
-            OptionsMenuStrip.Location = new Point(0, 0);
-            OptionsMenuStrip.Name = "OptionsMenuStrip";
-            OptionsMenuStrip.Size = new Size(348, 24);
-            OptionsMenuStrip.TabIndex = 0;
-            OptionsMenuStrip.Text = "menuStrip1";
-            // 
-            // optionsToolStripMenuItem
-            // 
-            optionsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { SettingsMenuItem, SetupMenuItem, AboutMenuItem });
-            optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
-            optionsToolStripMenuItem.Size = new Size(61, 20);
-            optionsToolStripMenuItem.Text = "Options";
-            // 
-            // SettingsMenuItem
-            // 
-            SettingsMenuItem.Name = "SettingsMenuItem";
-            SettingsMenuItem.Size = new Size(116, 22);
-            SettingsMenuItem.Text = "Settings";
-            SettingsMenuItem.Click += SettingsMenuItem_Click;
-            // 
-            // SetupMenuItem
-            // 
-            SetupMenuItem.Name = "SetupMenuItem";
-            SetupMenuItem.Size = new Size(116, 22);
-            SetupMenuItem.Text = "Setup";
-            SetupMenuItem.Click += SetupMenuItem_Click;
-            // 
-            // AboutMenuItem
-            // 
-            AboutMenuItem.Name = "AboutMenuItem";
-            AboutMenuItem.Size = new Size(116, 22);
-            AboutMenuItem.Text = "About";
-            AboutMenuItem.Click += AboutMenuItem_Click;
-            // 
-            // CardFps
-            // 
-            CardFps.Controls.Add(LabelFpsTarget);
-            CardFps.Controls.Add(InputFPS);
-            CardFps.Controls.Add(SliderFPS);
-            CardFps.Location = new Point(14, 32);
-            CardFps.Name = "CardFps";
-            CardFps.Size = new Size(320, 90);
-            CardFps.TabIndex = 1;
-            // 
-            // LabelFpsTarget
-            // 
             LabelFpsTarget.AutoSize = true;
             LabelFpsTarget.BackColor = Color.Transparent;
-            LabelFpsTarget.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            LabelFpsTarget.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelFpsTarget.Location = new Point(16, 12);
+            LabelFpsTarget.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelFpsTarget.ForeColor = Theme.TextSecondary;
+            LabelFpsTarget.Location = new Point(28, 10);
             LabelFpsTarget.Name = "LabelFpsTarget";
-            LabelFpsTarget.Size = new Size(73, 15);
-            LabelFpsTarget.TabIndex = 0;
             LabelFpsTarget.Text = "Target FPS";
-            // 
-            // InputFPS
-            // 
-            InputFPS.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            InputFPS.BorderStyle = BorderStyle.FixedSingle;
-            InputFPS.Location = new Point(226, 8);
+
+            CardFps = new CardPanel();
+            CardFps.Location = new Point(24, 36);
+            CardFps.Name = "CardFps";
+            CardFps.Size = new Size(372, 168);
+            CardFps.TabIndex = 1;
+
+            InputFPS = new NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)InputFPS).BeginInit();
+            InputFPS.BorderStyle = BorderStyle.None;
+            InputFPS.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            InputFPS.ForeColor = Theme.TextPrimary;
+            InputFPS.BackColor = Theme.CardBack;
+            InputFPS.Location = new Point(20, 48);
             InputFPS.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             InputFPS.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             InputFPS.Name = "InputFPS";
-            InputFPS.Size = new Size(78, 23);
+            InputFPS.Size = new Size(142, 48);
             InputFPS.TabIndex = 1;
-            InputFPS.TextAlign = HorizontalAlignment.Right;
+            InputFPS.TextAlign = HorizontalAlignment.Left;
             InputFPS.Value = new decimal(new int[] { 120, 0, 0, 0 });
-            // 
-            // SliderFPS
-            // 
-            SliderFPS.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            LabelUnit = new Label();
+            LabelUnit.AutoSize = true;
+            LabelUnit.BackColor = Color.Transparent;
+            LabelUnit.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelUnit.ForeColor = Theme.TextSecondary;
+            LabelUnit.Location = new Point(166, 69);
+            LabelUnit.Name = "LabelUnit";
+            LabelUnit.Text = "FPS";
+
+            SliderFPS = new TrackBar();
+            ((System.ComponentModel.ISupportInitialize)SliderFPS).BeginInit();
             SliderFPS.AutoSize = false;
-            SliderFPS.BackColor = Color.White;
-            SliderFPS.Location = new Point(10, 38);
+            SliderFPS.BackColor = Theme.CardBack;
+            SliderFPS.Location = new Point(16, 116);
             SliderFPS.Maximum = 1000;
             SliderFPS.Minimum = 1;
             SliderFPS.Name = "SliderFPS";
-            SliderFPS.Size = new Size(300, 28);
+            SliderFPS.Size = new Size(340, 32);
             SliderFPS.TabIndex = 2;
             SliderFPS.TickStyle = TickStyle.None;
             SliderFPS.Value = 120;
-            // 
-            // LabelSwitches
-            // 
-            LabelSwitches.AutoSize = true;
-            LabelSwitches.BackColor = Color.Transparent;
-            LabelSwitches.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            LabelSwitches.ForeColor = Color.FromArgb(120, 130, 145);
-            LabelSwitches.Location = new Point(18, 132);
-            LabelSwitches.Name = "LabelSwitches";
-            LabelSwitches.Size = new Size(55, 15);
-            LabelSwitches.TabIndex = 2;
-            LabelSwitches.Text = "Features";
-            // 
-            // CardToggles
-            // 
-            CardToggles.Location = new Point(14, 152);
-            CardToggles.Name = "CardToggles";
-            CardToggles.Size = new Size(320, 240);
-            CardToggles.TabIndex = 3;
-            CardToggles.Controls.Add(LabelRowFpsUnlock);
-            CardToggles.Controls.Add(ToggleFpsUnlock);
-            CardToggles.Controls.Add(LabelRowAutoPickup);
-            CardToggles.Controls.Add(ToggleAutoPickup);
-            CardToggles.Controls.Add(LabelRowHdr);
-            CardToggles.Controls.Add(ToggleHdr);
-            CardToggles.Controls.Add(LabelRowPowerSave);
-            CardToggles.Controls.Add(TogglePowerSave);
-            CardToggles.Controls.Add(LabelRowMobileUi);
-            CardToggles.Controls.Add(ToggleMobileUI);
-            CardToggles.Controls.Add(LabelRowAutoClose);
-            CardToggles.Controls.Add(ToggleAutoClose);
-            CardToggles.Controls.Add(CBAutoStart);
-            CardToggles.Controls.Add(ToggleAutoStart);
-            // 
-            // LabelRowFpsUnlock
-            // 
-            LabelRowFpsUnlock.AutoSize = true;
-            LabelRowFpsUnlock.BackColor = Color.Transparent;
-            LabelRowFpsUnlock.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelRowFpsUnlock.Location = new Point(16, 16);
-            LabelRowFpsUnlock.Name = "LabelRowFpsUnlock";
-            LabelRowFpsUnlock.Size = new Size(67, 15);
-            LabelRowFpsUnlock.TabIndex = 0;
-            LabelRowFpsUnlock.Text = "Unlock FPS";
-            // 
-            // ToggleFpsUnlock
-            // 
-            ToggleFpsUnlock.Location = new Point(262, 12);
-            ToggleFpsUnlock.Name = "ToggleFpsUnlock";
-            ToggleFpsUnlock.Size = new Size(42, 24);
-            ToggleFpsUnlock.TabIndex = 1;
-            // 
-            // LabelRowAutoPickup
-            // 
-            LabelRowAutoPickup.AutoSize = true;
-            LabelRowAutoPickup.BackColor = Color.Transparent;
-            LabelRowAutoPickup.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelRowAutoPickup.Location = new Point(16, 48);
-            LabelRowAutoPickup.Name = "LabelRowAutoPickup";
-            LabelRowAutoPickup.Size = new Size(69, 15);
-            LabelRowAutoPickup.TabIndex = 2;
-            LabelRowAutoPickup.Text = "Auto Pickup";
-            // 
-            // ToggleAutoPickup
-            // 
-            ToggleAutoPickup.Location = new Point(262, 44);
-            ToggleAutoPickup.Name = "ToggleAutoPickup";
-            ToggleAutoPickup.Size = new Size(42, 24);
-            ToggleAutoPickup.TabIndex = 3;
-            // 
-            // LabelRowHdr
-            // 
-            LabelRowHdr.AutoSize = true;
-            LabelRowHdr.BackColor = Color.Transparent;
-            LabelRowHdr.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelRowHdr.Location = new Point(16, 80);
-            LabelRowHdr.Name = "LabelRowHdr";
-            LabelRowHdr.Size = new Size(70, 15);
-            LabelRowHdr.TabIndex = 4;
-            LabelRowHdr.Text = "Enable HDR";
-            // 
-            // ToggleHdr
-            // 
-            ToggleHdr.Location = new Point(262, 76);
-            ToggleHdr.Name = "ToggleHdr";
-            ToggleHdr.Size = new Size(42, 24);
-            ToggleHdr.TabIndex = 5;
-            // 
-            // LabelRowPowerSave
-            // 
-            LabelRowPowerSave.AutoSize = true;
-            LabelRowPowerSave.BackColor = Color.Transparent;
-            LabelRowPowerSave.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelRowPowerSave.Location = new Point(16, 112);
-            LabelRowPowerSave.Name = "LabelRowPowerSave";
-            LabelRowPowerSave.Size = new Size(75, 15);
-            LabelRowPowerSave.TabIndex = 6;
-            LabelRowPowerSave.Text = "Power Saving";
-            // 
-            // TogglePowerSave
-            // 
-            TogglePowerSave.Location = new Point(262, 108);
-            TogglePowerSave.Name = "TogglePowerSave";
-            TogglePowerSave.Size = new Size(42, 24);
-            TogglePowerSave.TabIndex = 7;
-            // 
-            // LabelRowMobileUi
-            // 
-            LabelRowMobileUi.AutoSize = true;
-            LabelRowMobileUi.BackColor = Color.Transparent;
-            LabelRowMobileUi.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelRowMobileUi.Location = new Point(16, 144);
-            LabelRowMobileUi.Name = "LabelRowMobileUi";
-            LabelRowMobileUi.Size = new Size(65, 15);
-            LabelRowMobileUi.TabIndex = 8;
-            LabelRowMobileUi.Text = "Mobile UI";
-            // 
-            // ToggleMobileUI
-            // 
-            ToggleMobileUI.Location = new Point(262, 140);
-            ToggleMobileUI.Name = "ToggleMobileUI";
-            ToggleMobileUI.Size = new Size(42, 24);
-            ToggleMobileUI.TabIndex = 9;
-            // 
-            // LabelRowAutoClose
-            // 
-            LabelRowAutoClose.AutoSize = true;
-            LabelRowAutoClose.BackColor = Color.Transparent;
-            LabelRowAutoClose.ForeColor = Color.FromArgb(31, 41, 55);
-            LabelRowAutoClose.Location = new Point(16, 176);
-            LabelRowAutoClose.Name = "LabelRowAutoClose";
-            LabelRowAutoClose.Size = new Size(64, 15);
-            LabelRowAutoClose.TabIndex = 10;
-            LabelRowAutoClose.Text = "Auto Close";
-            // 
-            // ToggleAutoClose
-            // 
-            ToggleAutoClose.Location = new Point(262, 172);
-            ToggleAutoClose.Name = "ToggleAutoClose";
-            ToggleAutoClose.Size = new Size(42, 24);
-            ToggleAutoClose.TabIndex = 11;
-            // 
-            // CBAutoStart (row label; keeps the original control name so existing translations apply)
-            // 
-            CBAutoStart.AutoSize = true;
-            CBAutoStart.BackColor = Color.Transparent;
-            CBAutoStart.ForeColor = Color.FromArgb(31, 41, 55);
-            CBAutoStart.Location = new Point(16, 208);
-            CBAutoStart.Name = "CBAutoStart";
-            CBAutoStart.Size = new Size(161, 15);
-            CBAutoStart.TabIndex = 12;
-            CBAutoStart.Text = "Start Game Automatically";
-            ToolTipMain.SetToolTip(CBAutoStart, "This will take effect on subsequent launch");
-            // 
-            // ToggleAutoStart
-            // 
-            ToggleAutoStart.Location = new Point(262, 204);
-            ToggleAutoStart.Name = "ToggleAutoStart";
-            ToggleAutoStart.Size = new Size(42, 24);
-            ToggleAutoStart.TabIndex = 13;
-            // 
-            // BtnStartGame
-            // 
-            BtnStartGame.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            BtnStartGame.BackColor = Color.FromArgb(64, 122, 255);
+
+            CardFps.Controls.Add(LabelFpsTarget);
+            CardFps.Controls.Add(InputFPS);
+            CardFps.Controls.Add(LabelUnit);
+            CardFps.Controls.Add(SliderFPS);
+
+            CardStatus = new CardPanel();
+            CardStatus.Location = new Point(24, 220);
+            CardStatus.Name = "CardStatus";
+            CardStatus.Size = new Size(372, 92);
+
+            LabelStatusTitle = new Label();
+            LabelStatusTitle.AutoSize = true;
+            LabelStatusTitle.BackColor = Color.Transparent;
+            LabelStatusTitle.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelStatusTitle.ForeColor = Theme.TextSecondary;
+            LabelStatusTitle.Location = new Point(18, 14);
+            LabelStatusTitle.Name = "LabelStatusTitle";
+            LabelStatusTitle.Text = "Status";
+
+            LabelHomeStatus = new Label();
+            LabelHomeStatus.AutoSize = false;
+            LabelHomeStatus.BackColor = Color.Transparent;
+            LabelHomeStatus.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelHomeStatus.ForeColor = Theme.TextPrimary;
+            LabelHomeStatus.Location = new Point(18, 42);
+            LabelHomeStatus.Name = "LabelHomeStatus";
+            LabelHomeStatus.Size = new Size(336, 24);
+            LabelHomeStatus.Text = "—";
+
+            CardStatus.Controls.Add(LabelStatusTitle);
+            CardStatus.Controls.Add(LabelHomeStatus);
+
+            BtnStartGame = new PillButton();
+            BtnStartGame.Kind = PillButtonKind.Primary;
             BtnStartGame.Cursor = Cursors.Hand;
-            BtnStartGame.FlatAppearance.BorderSize = 0;
-            BtnStartGame.FlatAppearance.MouseDownBackColor = Color.FromArgb(38, 90, 214);
-            BtnStartGame.FlatAppearance.MouseOverBackColor = Color.FromArgb(46, 104, 240);
-            BtnStartGame.FlatStyle = FlatStyle.Flat;
-            BtnStartGame.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            BtnStartGame.ForeColor = Color.White;
-            BtnStartGame.Location = new Point(14, 404);
+            BtnStartGame.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnStartGame.Location = new Point(24, 330);
             BtnStartGame.Name = "BtnStartGame";
-            BtnStartGame.Size = new Size(320, 42);
+            BtnStartGame.Size = new Size(372, 56);
             BtnStartGame.TabIndex = 4;
             BtnStartGame.Text = "Start Game";
-            BtnStartGame.UseVisualStyleBackColor = false;
             BtnStartGame.Click += BtnStartGame_Click;
-            // 
-            // LabelHint
-            // 
-            LabelHint.AutoSize = false;
-            LabelHint.BackColor = Color.Transparent;
-            LabelHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            LabelHint.ForeColor = Color.FromArgb(120, 130, 145);
-            LabelHint.Location = new Point(14, 452);
-            LabelHint.Name = "LabelHint";
-            LabelHint.Size = new Size(320, 16);
-            LabelHint.TabIndex = 5;
-            LabelHint.Text = "More options: Options → Settings";
-            LabelHint.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // NotifyIconMain
-            // 
+
+            LabelHomeTip = new Label();
+            LabelHomeTip.AutoSize = false;
+            LabelHomeTip.BackColor = Color.Transparent;
+            LabelHomeTip.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelHomeTip.ForeColor = Theme.TextSecondary;
+            LabelHomeTip.Location = new Point(24, 396);
+            LabelHomeTip.Name = "LabelHomeTip";
+            LabelHomeTip.Size = new Size(372, 18);
+            LabelHomeTip.Text = "The unlocker minimizes to tray after launch";
+            LabelHomeTip.TextAlign = ContentAlignment.MiddleCenter;
+
+            HomePage.Controls.Add(LabelHomeTip);
+            HomePage.Controls.Add(BtnStartGame);
+            HomePage.Controls.Add(CardStatus);
+            HomePage.Controls.Add(CardFps);
+            HomePage.Controls.Add(LabelFpsTarget);
+
+            // ------------------------------------------------------------ page 2 · switches
+            LabelSwitches = new Label();
+            LabelSwitches.AutoSize = true;
+            LabelSwitches.BackColor = Color.Transparent;
+            LabelSwitches.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelSwitches.ForeColor = Theme.TextPrimary;
+            LabelSwitches.Location = new Point(28, 10);
+            LabelSwitches.Name = "LabelSwitches";
+            LabelSwitches.Text = "Features";
+
+            CardToggles = new CardPanel();
+            CardToggles.Location = new Point(24, 44);
+            CardToggles.Name = "CardToggles";
+            CardToggles.Size = new Size(372, 288);
+
+            LabelRowFpsUnlock = new Label();
+            ToggleFpsUnlock = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowFpsUnlock, ToggleFpsUnlock, 0, "Unlock FPS");
+
+            LabelRowAutoPickup = new Label();
+            ToggleAutoPickup = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowAutoPickup, ToggleAutoPickup, 1, "Auto Pickup");
+
+            LabelRowHdr = new Label();
+            ToggleHdr = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowHdr, ToggleHdr, 2, "Enable HDR");
+
+            LabelRowPowerSave = new Label();
+            TogglePowerSave = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowPowerSave, TogglePowerSave, 3, "Power Saving");
+
+            LabelRowMobileUi = new Label();
+            ToggleMobileUI = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowMobileUi, ToggleMobileUI, 4, "Mobile UI");
+
+            LabelRowAutoClose = new Label();
+            ToggleAutoClose = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowAutoClose, ToggleAutoClose, 5, "Auto Close");
+
+            CBAutoStart = new Label();
+            ToggleAutoStart = new ToggleSwitch();
+            AddToggleRow(CardToggles, CBAutoStart, ToggleAutoStart, 6, "Start Game Automatically");
+
+            AddSeparators(CardToggles, 7, 40, 8, 18, 356);
+
+            LabelSwitchesHint = new Label();
+            LabelSwitchesHint.AutoSize = true;
+            LabelSwitchesHint.BackColor = Color.Transparent;
+            LabelSwitchesHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelSwitchesHint.ForeColor = Theme.TextSecondary;
+            LabelSwitchesHint.Location = new Point(28, 344);
+            LabelSwitchesHint.Name = "LabelSwitchesHint";
+            LabelSwitchesHint.Text = "Changes are saved immediately";
+
+            SwitchesPage.Controls.Add(LabelSwitchesHint);
+            SwitchesPage.Controls.Add(CardToggles);
+            SwitchesPage.Controls.Add(LabelSwitches);
+
+            // ------------------------------------------------------------ page 3 · pickup
+            LabelPickupTitle = new Label();
+            LabelPickupTitle.AutoSize = true;
+            LabelPickupTitle.BackColor = Color.Transparent;
+            LabelPickupTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelPickupTitle.ForeColor = Theme.TextPrimary;
+            LabelPickupTitle.Location = new Point(28, 10);
+            LabelPickupTitle.Name = "LabelPickupTitle";
+            LabelPickupTitle.Text = "Auto Pickup";
+
+            CardPickup = new CardPanel();
+            CardPickup.Location = new Point(24, 44);
+            CardPickup.Name = "CardPickup";
+            CardPickup.Size = new Size(372, 240);
+
+            LabelPickupEnable = new Label();
+            LabelPickupEnable.AutoSize = true;
+            LabelPickupEnable.BackColor = Color.Transparent;
+            LabelPickupEnable.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelPickupEnable.ForeColor = Theme.TextPrimary;
+            LabelPickupEnable.Location = new Point(18, 20);
+            LabelPickupEnable.Name = "LabelPickupEnable";
+            LabelPickupEnable.Text = "Enable Auto Pickup";
+
+            TogglePickupPage = new ToggleSwitch();
+            TogglePickupPage.Location = new Point(308, 16);
+            TogglePickupPage.Name = "TogglePickupPage";
+            TogglePickupPage.Size = new Size(46, 24);
+            TogglePickupPage.TabIndex = 1;
+
+            LabelPickupNote2 = new Label();
+            LabelPickupNote2.AutoSize = false;
+            LabelPickupNote2.BackColor = Color.Transparent;
+            LabelPickupNote2.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelPickupNote2.ForeColor = Theme.TextSecondary;
+            LabelPickupNote2.Location = new Point(18, 72);
+            LabelPickupNote2.Name = "LabelPickupNote2";
+            LabelPickupNote2.Size = new Size(336, 130);
+            LabelPickupNote2.Text = "Built-in plugin: picks up drops, relics and collectibles automatically.\r\nConfig: plugins\\Autopickup\\config.ini (changes apply within about 1 second).\r\nTemporarily blacklisted items are written to Autopickup.black in the same folder.";
+
+            BtnOpenPickupConfig = new PillButton();
+            BtnOpenPickupConfig.Kind = PillButtonKind.Dark;
+            BtnOpenPickupConfig.Cursor = Cursors.Hand;
+            BtnOpenPickupConfig.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnOpenPickupConfig.Location = new Point(16, 178);
+            BtnOpenPickupConfig.Name = "BtnOpenPickupConfig";
+            BtnOpenPickupConfig.Size = new Size(340, 46);
+            BtnOpenPickupConfig.TabIndex = 3;
+            BtnOpenPickupConfig.Text = "Open config.ini";
+            BtnOpenPickupConfig.Click += BtnOpenPickupConfig_Click;
+
+            CardPickup.Controls.Add(BtnOpenPickupConfig);
+            CardPickup.Controls.Add(LabelPickupNote2);
+            CardPickup.Controls.Add(TogglePickupPage);
+            CardPickup.Controls.Add(LabelPickupEnable);
+            CardPickup.Controls.Add(new Panel {
+                Name = "PickupSeparator", BackColor = Theme.Divider, Location = new Point(16, 56), Size = new Size(340, 1)
+            });
+
+            PickupPage.Controls.Add(CardPickup);
+            PickupPage.Controls.Add(LabelPickupTitle);
+
+            // ------------------------------------------------------------ page 4 · options
+            LabelOptionsTitle = new Label();
+            LabelOptionsTitle.AutoSize = true;
+            LabelOptionsTitle.BackColor = Color.Transparent;
+            LabelOptionsTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelOptionsTitle.ForeColor = Theme.TextPrimary;
+            LabelOptionsTitle.Location = new Point(28, 10);
+            LabelOptionsTitle.Name = "LabelOptionsTitle";
+            LabelOptionsTitle.Text = "Launch Options";
+
+            PageOptionsScroll = new Panel();
+            PageOptionsScroll.AutoScroll = true;
+            PageOptionsScroll.BackColor = Theme.WindowBack;
+            PageOptionsScroll.Location = new Point(0, 42);
+            PageOptionsScroll.Name = "PageOptionsScroll";
+            PageOptionsScroll.Size = new Size(420, 426);
+
+            // display card
+            OptCardDisplay = new CardPanel();
+            OptCardDisplay.Location = new Point(24, 4);
+            OptCardDisplay.Name = "OptCardDisplay";
+            OptCardDisplay.Size = new Size(364, 252);
+
+            LabelRowBorderless = new Label();
+            ToggleBorderless = new ToggleSwitch();
+            AddToggleRow(OptCardDisplay, LabelRowBorderless, ToggleBorderless, 0, "Borderless Window");
+
+            LabelRowFullscreen = new Label();
+            ToggleFullscreen = new ToggleSwitch();
+            AddToggleRow(OptCardDisplay, LabelRowFullscreen, ToggleFullscreen, 1, "Fullscreen");
+
+            LabelRowExclusive = new Label();
+            ToggleExclusive = new ToggleSwitch();
+            AddToggleRow(OptCardDisplay, LabelRowExclusive, ToggleExclusive, 2, "Exclusive Fullscreen");
+
+            LabelRowCustomRes = new Label();
+            ToggleCustomRes = new ToggleSwitch();
+            AddToggleRow(OptCardDisplay, LabelRowCustomRes, ToggleCustomRes, 3, "Custom Resolution");
+
+            // row 4: resolution x × y
+            LabelRowResolution = MakeRowLabel("LabelRowResolution", "Resolution", 18, 8 + 4 * 40 + 12);
+            OptCardDisplay.Controls.Add(LabelRowResolution);
+            InputResX = new NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)InputResX).BeginInit();
+            InputResX.BorderStyle = BorderStyle.FixedSingle;
+            InputResX.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputResX.Location = new Point(178, 8 + 4 * 40 + 4);
+            InputResX.Maximum = new decimal(new int[] { 7680, 0, 0, 0 });
+            InputResX.Minimum = new decimal(new int[] { 200, 0, 0, 0 });
+            InputResX.Name = "InputResX";
+            InputResX.Size = new Size(66, 26);
+            InputResX.TabIndex = 5;
+            InputResX.Value = new decimal(new int[] { 1920, 0, 0, 0 });
+            LabelX = new Label();
+            LabelX.AutoSize = true;
+            LabelX.BackColor = Color.Transparent;
+            LabelX.ForeColor = Theme.TextSecondary;
+            LabelX.Location = new Point(247, 8 + 4 * 40 + 8);
+            LabelX.Name = "LabelX";
+            LabelX.Text = "×";
+            InputResY = new NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)InputResY).BeginInit();
+            InputResY.BorderStyle = BorderStyle.FixedSingle;
+            InputResY.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputResY.Location = new Point(264, 8 + 4 * 40 + 4);
+            InputResY.Maximum = new decimal(new int[] { 4320, 0, 0, 0 });
+            InputResY.Minimum = new decimal(new int[] { 200, 0, 0, 0 });
+            InputResY.Name = "InputResY";
+            InputResY.Size = new Size(66, 26);
+            InputResY.TabIndex = 7;
+            InputResY.Value = new decimal(new int[] { 1080, 0, 0, 0 });
+            OptCardDisplay.Controls.Add(InputResX);
+            OptCardDisplay.Controls.Add(LabelX);
+            OptCardDisplay.Controls.Add(InputResY);
+
+            // row 5: monitor
+            LabelRowMonitor = MakeRowLabel("LabelRowMonitor", "Monitor", 18, 8 + 5 * 40 + 12);
+            OptCardDisplay.Controls.Add(LabelRowMonitor);
+            InputMonitorNum = new NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)InputMonitorNum).BeginInit();
+            InputMonitorNum.BorderStyle = BorderStyle.FixedSingle;
+            InputMonitorNum.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputMonitorNum.Location = new Point(196, 8 + 5 * 40 + 4);
+            InputMonitorNum.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            InputMonitorNum.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
+            InputMonitorNum.Name = "InputMonitorNum";
+            InputMonitorNum.Size = new Size(66, 26);
+            InputMonitorNum.TabIndex = 9;
+            InputMonitorNum.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            OptCardDisplay.Controls.Add(InputMonitorNum);
+            AddSeparators(OptCardDisplay, 6, 40, 8, 16, 332);
+
+            // performance card
+            OptCardPerf = new CardPanel();
+            OptCardPerf.Location = new Point(24, 268);
+            OptCardPerf.Name = "OptCardPerf";
+            OptCardPerf.Size = new Size(364, 136);
+
+            LabelRowPriority = MakeRowLabel("LabelRowPriority", "Game Process Priority", 18, 8 + 12);
+            ComboPriority = new ComboBox();
+            ComboPriority.DropDownStyle = ComboBoxStyle.DropDownList;
+            ComboPriority.FlatStyle = FlatStyle.Flat;
+            ComboPriority.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            ComboPriority.ForeColor = Theme.TextPrimary;
+            ComboPriority.BackColor = Theme.CardBack;
+            ComboPriority.Items.AddRange(new object[] { "Realtime", "High", "Above Normal", "Normal", "Below Normal", "Low" });
+            ComboPriority.Location = new Point(196, 8 + 2);
+            ComboPriority.Name = "ComboPriority";
+            ComboPriority.Size = new Size(150, 26);
+            ComboPriority.TabIndex = 1;
+            ComboPriority.SelectedIndex = 3;
+
+            LabelRowStartMinimized = new Label();
+            ToggleStartMinimized = new ToggleSwitch();
+            AddToggleRow(OptCardPerf, LabelRowStartMinimized, ToggleStartMinimized, 1, "Start Minimized");
+
+            LabelRowSuspendLoad = new Label();
+            ToggleSuspendLoad = new ToggleSwitch();
+            AddToggleRow(OptCardPerf, LabelRowSuspendLoad, ToggleSuspendLoad, 2, "Suspend Load");
+            AddSeparators(OptCardPerf, 3, 40, 8, 16, 332);
+
+            OptCardPerf.Controls.Add(LabelRowPriority);
+            OptCardPerf.Controls.Add(ComboPriority);
+
+            // dll card
+            OptCardDll = new CardPanel();
+            OptCardDll.Location = new Point(24, 416);
+            OptCardDll.Name = "OptCardDll";
+            OptCardDll.Size = new Size(364, 236);
+
+            LabelDllOrder = new Label();
+            LabelDllOrder.AutoSize = false;
+            LabelDllOrder.BackColor = Color.Transparent;
+            LabelDllOrder.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelDllOrder.ForeColor = Theme.TextSecondary;
+            LabelDllOrder.Location = new Point(16, 12);
+            LabelDllOrder.Name = "LabelDllOrder";
+            LabelDllOrder.Size = new Size(332, 32);
+            LabelDllOrder.Text = "DLLs will be injected in the order of this list";
+
+            ListBoxDlls = new ListBox();
+            ListBoxDlls.BorderStyle = BorderStyle.FixedSingle;
+            ListBoxDlls.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            ListBoxDlls.ForeColor = Theme.TextPrimary;
+            ListBoxDlls.BackColor = Theme.CardBack;
+            ListBoxDlls.IntegralHeight = false;
+            ListBoxDlls.Location = new Point(16, 50);
+            ListBoxDlls.Name = "ListBoxDlls";
+            ListBoxDlls.Size = new Size(200, 158);
+            ListBoxDlls.TabIndex = 1;
+            ListBoxDlls.Format += ListBoxDlls_Format;
+            ListBoxDlls.MouseMove += ListBoxDlls_MouseMove;
+
+            BtnAddDll = new PillButton();
+            BtnAddDll.Kind = PillButtonKind.Ghost;
+            BtnAddDll.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnAddDll.Location = new Point(228, 50);
+            BtnAddDll.Name = "BtnAddDll";
+            BtnAddDll.Size = new Size(120, 38);
+            BtnAddDll.TabIndex = 2;
+            BtnAddDll.Text = "Add";
+            BtnAddDll.Click += BtnAddDll_Click;
+
+            BtnRemoveDll = new PillButton();
+            BtnRemoveDll.Kind = PillButtonKind.Ghost;
+            BtnRemoveDll.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnRemoveDll.Location = new Point(228, 96);
+            BtnRemoveDll.Name = "BtnRemoveDll";
+            BtnRemoveDll.Size = new Size(120, 38);
+            BtnRemoveDll.TabIndex = 3;
+            BtnRemoveDll.Text = "Remove";
+            BtnRemoveDll.Click += BtnRemoveDll_Click;
+
+            OptCardDll.Controls.Add(BtnRemoveDll);
+            OptCardDll.Controls.Add(BtnAddDll);
+            OptCardDll.Controls.Add(ListBoxDlls);
+            OptCardDll.Controls.Add(LabelDllOrder);
+
+            PageOptionsScroll.Controls.Add(OptCardDll);
+            PageOptionsScroll.Controls.Add(OptCardPerf);
+            PageOptionsScroll.Controls.Add(OptCardDisplay);
+
+            OptionsPage.Controls.Add(PageOptionsScroll);
+            OptionsPage.Controls.Add(LabelOptionsTitle);
+
+            // ------------------------------------------------------------ page 5 · more
+            LabelMoreApp = new Label();
+            LabelMoreApp.AutoSize = true;
+            LabelMoreApp.BackColor = Color.Transparent;
+            LabelMoreApp.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelMoreApp.ForeColor = Theme.TextPrimary;
+            LabelMoreApp.Location = new Point(28, 6);
+            LabelMoreApp.Name = "LabelMoreApp";
+            LabelMoreApp.Text = "AetherPilot";
+
+            LabelMoreTagline = new Label();
+            LabelMoreTagline.AutoSize = true;
+            LabelMoreTagline.BackColor = Color.Transparent;
+            LabelMoreTagline.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelMoreTagline.ForeColor = Theme.TextSecondary;
+            LabelMoreTagline.Location = new Point(30, 42);
+            LabelMoreTagline.Name = "LabelMoreTagline";
+            LabelMoreTagline.Text = "FPS unlock · Auto pickup";
+
+            CardPath = new CardPanel();
+            CardPath.Location = new Point(24, 72);
+            CardPath.Name = "CardPath";
+            CardPath.Size = new Size(372, 112);
+
+            LabelPathTitle = new Label();
+            LabelPathTitle.AutoSize = true;
+            LabelPathTitle.BackColor = Color.Transparent;
+            LabelPathTitle.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelPathTitle.ForeColor = Theme.TextSecondary;
+            LabelPathTitle.Location = new Point(18, 12);
+            LabelPathTitle.Name = "LabelPathTitle";
+            LabelPathTitle.Text = "Game path";
+
+            LabelPathValue = new Label();
+            LabelPathValue.AutoSize = false;
+            LabelPathValue.AutoEllipsis = true;
+            LabelPathValue.BackColor = Color.Transparent;
+            LabelPathValue.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelPathValue.ForeColor = Theme.TextPrimary;
+            LabelPathValue.Location = new Point(18, 34);
+            LabelPathValue.Name = "LabelPathValue";
+            LabelPathValue.Size = new Size(336, 22);
+            LabelPathValue.Text = "—";
+
+            BtnSetup = new PillButton();
+            BtnSetup.Kind = PillButtonKind.Ghost;
+            BtnSetup.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnSetup.Location = new Point(18, 64);
+            BtnSetup.Name = "BtnSetup";
+            BtnSetup.Size = new Size(140, 34);
+            BtnSetup.TabIndex = 2;
+            BtnSetup.Text = "Change path";
+            BtnSetup.Click += BtnSetup_Click;
+
+            CardPath.Controls.Add(BtnSetup);
+            CardPath.Controls.Add(LabelPathValue);
+            CardPath.Controls.Add(LabelPathTitle);
+
+            CardMore = new CardPanel();
+            CardMore.Location = new Point(24, 200);
+            CardMore.Name = "CardMore";
+            CardMore.Size = new Size(372, 188);
+
+            BtnAbout = new PillButton();
+            BtnAbout.Kind = PillButtonKind.Ghost;
+            BtnAbout.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnAbout.Location = new Point(16, 14);
+            BtnAbout.Name = "BtnAbout";
+            BtnAbout.Size = new Size(340, 44);
+            BtnAbout.TabIndex = 0;
+            BtnAbout.Text = "About AetherPilot";
+            BtnAbout.Click += BtnAbout_Click;
+
+            BtnRepo = new PillButton();
+            BtnRepo.Kind = PillButtonKind.Ghost;
+            BtnRepo.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnRepo.Location = new Point(16, 68);
+            BtnRepo.Name = "BtnRepo";
+            BtnRepo.Size = new Size(340, 44);
+            BtnRepo.TabIndex = 1;
+            BtnRepo.Text = "GitHub Repository";
+            BtnRepo.Click += BtnRepo_Click;
+
+            BtnExit = new PillButton();
+            BtnExit.Kind = PillButtonKind.Dark;
+            BtnExit.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnExit.Location = new Point(16, 122);
+            BtnExit.Name = "BtnExit";
+            BtnExit.Size = new Size(340, 44);
+            BtnExit.TabIndex = 2;
+            BtnExit.Text = "Exit";
+            BtnExit.Click += BtnExit_Click;
+
+            CardMore.Controls.Add(BtnExit);
+            CardMore.Controls.Add(BtnRepo);
+            CardMore.Controls.Add(BtnAbout);
+
+            LabelMoreTip = new Label();
+            LabelMoreTip.AutoSize = false;
+            LabelMoreTip.BackColor = Color.Transparent;
+            LabelMoreTip.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelMoreTip.ForeColor = Theme.TextSecondary;
+            LabelMoreTip.Location = new Point(24, 404);
+            LabelMoreTip.Name = "LabelMoreTip";
+            LabelMoreTip.Size = new Size(372, 18);
+            LabelMoreTip.Text = "AetherPilot · Open Source";
+            LabelMoreTip.TextAlign = ContentAlignment.MiddleCenter;
+
+            MorePage.Controls.Add(LabelMoreTip);
+            MorePage.Controls.Add(CardMore);
+            MorePage.Controls.Add(CardPath);
+            MorePage.Controls.Add(LabelMoreTagline);
+            MorePage.Controls.Add(LabelMoreApp);
+
+            PageHost.Controls.Add(HomePage);
+            PageHost.Controls.Add(SwitchesPage);
+            PageHost.Controls.Add(PickupPage);
+            PageHost.Controls.Add(OptionsPage);
+            PageHost.Controls.Add(MorePage);
+
+            // ------------------------------------------------------------ bottom navigation
+            NavBar = new PillNavBar();
+            NavBar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            NavBar.Location = new Point(0, 556);
+            NavBar.Name = "NavBar";
+            NavBar.Size = new Size(420, 92);
+            NavBar.TabIndex = 20;
+            NavBar.SelectedIndexChanged += NavBar_SelectedIndexChanged;
+
+            // ------------------------------------------------------------ tray
+            ToolTipMain = new ToolTip(components);
+            ToolTipMain.AutoPopDelay = 6000;
+            ToolTipMain.InitialDelay = 450;
+            ToolTipMain.ReshowDelay = 300;
+            ToolTipMain.SetToolTip(CBAutoStart, "This will take effect on subsequent launch");
+            ToolTipMain.SetToolTip(ToggleSuspendLoad, "Starts the game suspended so DLLs load before it runs; uncheck if the game crashes");
+            ToolTipMain.SetToolTip(TogglePickupPage, "Loads the built-in Autopickup plugin into the game when launching it");
+
+            NotifyIconMain = new NotifyIcon(components);
             NotifyIconMain.BalloonTipIcon = ToolTipIcon.Info;
             NotifyIconMain.BalloonTipText = "Minimized to tray";
             NotifyIconMain.BalloonTipTitle = "AetherPilot";
-            NotifyIconMain.ContextMenuStrip = ContextNotify;
             NotifyIconMain.Icon = (Icon)resources.GetObject("NotifyIconMain.Icon");
             NotifyIconMain.Text = "AetherPilot";
             NotifyIconMain.Visible = true;
             NotifyIconMain.DoubleClick += NotifyIconMain_DoubleClick;
-            // 
-            // ContextNotify
-            // 
-            ContextNotify.Items.AddRange(new ToolStripItem[] { StartGameMenuItem, ExitMenuItem });
-            ContextNotify.Name = "ContextNotify";
-            ContextNotify.Size = new Size(181, 70);
-            // 
-            // ExitMenuItem
-            // 
-            ExitMenuItem.Name = "ExitMenuItem";
-            ExitMenuItem.Size = new Size(180, 22);
-            ExitMenuItem.Text = "Exit";
-            ExitMenuItem.Click += ExitMenuItem_Click;
-            // 
-            // StartGameMenuItem
-            // 
+
+            ContextNotify = new ContextMenuStrip(components);
+            ExitMenuItem = new ToolStripMenuItem();
+            StartGameMenuItem = new ToolStripMenuItem();
             StartGameMenuItem.Name = "StartGameMenuItem";
             StartGameMenuItem.Size = new Size(180, 22);
             StartGameMenuItem.Text = "Start Game";
             StartGameMenuItem.Click += StartGameMenuItem_Click;
-            // 
-            // MainForm
-            // 
+            ExitMenuItem.Name = "ExitMenuItem";
+            ExitMenuItem.Size = new Size(180, 22);
+            ExitMenuItem.Text = "Exit";
+            ExitMenuItem.Click += ExitMenuItem_Click;
+            ContextNotify.Items.AddRange(new ToolStripItem[] { StartGameMenuItem, ExitMenuItem });
+            ContextNotify.Name = "ContextNotify";
+            ContextNotify.Size = new Size(181, 70);
+            NotifyIconMain.ContextMenuStrip = ContextNotify;
+
+            DllAddDialog = new OpenFileDialog();
+            DllAddDialog.Filter = "DLL (*.dll)|*.dll|All files (*.*)|*.*";
+            DllAddDialog.Multiselect = true;
+            DllAddDialog.RestoreDirectory = true;
+
+            // ------------------------------------------------------------ form
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(243, 246, 251);
-            ClientSize = new Size(348, 476);
-            Controls.Add(LabelHint);
-            Controls.Add(BtnStartGame);
-            Controls.Add(CardToggles);
-            Controls.Add(LabelSwitches);
-            Controls.Add(CardFps);
-            Controls.Add(OptionsMenuStrip);
+            BackColor = Theme.WindowBack;
+            ClientSize = new Size(420, 660);
+            Controls.Add(NavBar);
+            Controls.Add(PageHost);
+            Controls.Add(LabelBrandSub);
+            Controls.Add(LabelBrand);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             Icon = (Icon)resources.GetObject("$this.Icon");
-            MainMenuStrip = OptionsMenuStrip;
             MaximizeBox = false;
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
@@ -403,42 +668,85 @@ namespace AetherPilot
             FormClosing += MainForm_FormClosing;
             Load += MainForm_Load;
             Resize += MainForm_Resize;
-            OptionsMenuStrip.ResumeLayout(false);
-            OptionsMenuStrip.PerformLayout();
-            CardFps.ResumeLayout(false);
-            CardFps.PerformLayout();
+
             ((System.ComponentModel.ISupportInitialize)InputFPS).EndInit();
             ((System.ComponentModel.ISupportInitialize)SliderFPS).EndInit();
-            CardToggles.ResumeLayout(false);
-            CardToggles.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)InputResX).EndInit();
+            ((System.ComponentModel.ISupportInitialize)InputResY).EndInit();
+            ((System.ComponentModel.ISupportInitialize)InputMonitorNum).EndInit();
             ContextNotify.ResumeLayout(false);
-            ResumeLayout(false);
-            PerformLayout();
+        }
 
-            // thin dividers between the toggle rows
-            for (var i = 0; i < 6; i++) {
+        private static Label MakeRowLabel(string name, string text, int x, int y)
+        {
+            return new Label {
+                Name = name,
+                Text = text,
+                AutoSize = true,
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0),
+                ForeColor = Theme.TextPrimary,
+                Location = new Point(x, y)
+            };
+        }
+
+        private static void AddToggleRow(CardPanel card, Label label, ToggleSwitch toggle, int row, string text)
+        {
+            var top = 8 + row * 40;
+            label.AutoSize = true;
+            label.BackColor = Color.Transparent;
+            label.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label.ForeColor = Theme.TextPrimary;
+            label.Location = new Point(18, top + 12);
+            label.Name = label.Name;
+            label.Text = text;
+
+            toggle.Location = new Point(card.Width - 18 - toggle.Width, top + 8);
+            toggle.Name = toggle.Name;
+            toggle.Size = new Size(46, 24);
+            toggle.TabIndex = row + 1;
+
+            card.Controls.Add(label);
+            card.Controls.Add(toggle);
+        }
+
+        private static void AddSeparators(CardPanel card, int count, int rowHeight, int firstRowTop, int x, int width)
+        {
+            for (var i = 1; i < count; i++) {
                 var separator = new Panel {
-                    Name = "ToggleSeparator" + i,
-                    BackColor = Color.FromArgb(236, 240, 246),
-                    Location = new Point(16, 8 + (i + 1) * 32),
-                    Size = new Size(288, 1)
+                    Name = "RowSeparator" + i,
+                    BackColor = Theme.Divider,
+                    Location = new Point(x, firstRowTop + i * rowHeight),
+                    Size = new Size(width, 1)
                 };
-                CardToggles.Controls.Add(separator);
+                card.Controls.Add(separator);
                 separator.BringToFront();
             }
         }
 
         #endregion
 
-        private MenuStrip OptionsMenuStrip;
-        private ToolStripMenuItem optionsToolStripMenuItem;
-        private ToolStripMenuItem SettingsMenuItem;
-        private ToolStripMenuItem SetupMenuItem;
-        private ToolStripMenuItem AboutMenuItem;
-        private CardPanel CardFps;
+        private Label LabelBrand;
+        private Label LabelBrandSub;
+        private Panel PageHost;
+        private Panel HomePage;
+        private Panel SwitchesPage;
+        private Panel PickupPage;
+        private Panel OptionsPage;
+        private Panel MorePage;
+        private PillNavBar NavBar;
+
         private Label LabelFpsTarget;
+        private CardPanel CardFps;
         private NumericUpDown InputFPS;
+        private Label LabelUnit;
         private TrackBar SliderFPS;
+        private CardPanel CardStatus;
+        private Label LabelStatusTitle;
+        private Label LabelHomeStatus;
+        private PillButton BtnStartGame;
+        private Label LabelHomeTip;
+
         private Label LabelSwitches;
         private CardPanel CardToggles;
         private Label LabelRowFpsUnlock;
@@ -455,8 +763,58 @@ namespace AetherPilot
         private ToggleSwitch ToggleAutoClose;
         private Label CBAutoStart;
         private ToggleSwitch ToggleAutoStart;
-        private Button BtnStartGame;
-        private Label LabelHint;
+        private Label LabelSwitchesHint;
+
+        private Label LabelPickupTitle;
+        private CardPanel CardPickup;
+        private Label LabelPickupEnable;
+        private ToggleSwitch TogglePickupPage;
+        private Label LabelPickupNote2;
+        private PillButton BtnOpenPickupConfig;
+
+        private Label LabelOptionsTitle;
+        private Panel PageOptionsScroll;
+        private CardPanel OptCardDisplay;
+        private Label LabelRowBorderless;
+        private ToggleSwitch ToggleBorderless;
+        private Label LabelRowFullscreen;
+        private ToggleSwitch ToggleFullscreen;
+        private Label LabelRowExclusive;
+        private ToggleSwitch ToggleExclusive;
+        private Label LabelRowCustomRes;
+        private ToggleSwitch ToggleCustomRes;
+        private Label LabelRowResolution;
+        private NumericUpDown InputResX;
+        private Label LabelX;
+        private NumericUpDown InputResY;
+        private Label LabelRowMonitor;
+        private NumericUpDown InputMonitorNum;
+        private CardPanel OptCardPerf;
+        private Label LabelRowPriority;
+        private ComboBox ComboPriority;
+        private Label LabelRowStartMinimized;
+        private ToggleSwitch ToggleStartMinimized;
+        private Label LabelRowSuspendLoad;
+        private ToggleSwitch ToggleSuspendLoad;
+        private CardPanel OptCardDll;
+        private Label LabelDllOrder;
+        private ListBox ListBoxDlls;
+        private PillButton BtnAddDll;
+        private PillButton BtnRemoveDll;
+        private OpenFileDialog DllAddDialog;
+
+        private Label LabelMoreApp;
+        private Label LabelMoreTagline;
+        private CardPanel CardPath;
+        private Label LabelPathTitle;
+        private Label LabelPathValue;
+        private PillButton BtnSetup;
+        private CardPanel CardMore;
+        private PillButton BtnAbout;
+        private PillButton BtnRepo;
+        private PillButton BtnExit;
+        private Label LabelMoreTip;
+
         private ToolTip ToolTipMain;
         private NotifyIcon NotifyIconMain;
         private ContextMenuStrip ContextNotify;

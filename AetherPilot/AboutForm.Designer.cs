@@ -1,3 +1,5 @@
+using AetherPilot.Controls;
+
 namespace AetherPilot
 {
     partial class AboutForm
@@ -36,7 +38,9 @@ namespace AetherPilot
             // 
             // LabelTitle
             // 
-            LabelTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelTitle.BackColor = Color.Transparent;
+            LabelTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelTitle.ForeColor = Theme.TextPrimary;
             LabelTitle.Location = new Point(12, 9);
             LabelTitle.Name = "LabelTitle";
             LabelTitle.Size = new Size(400, 36);
@@ -46,7 +50,9 @@ namespace AetherPilot
             // 
             // LabelDescription
             // 
-            LabelDescription.Location = new Point(12, 45);
+            LabelDescription.BackColor = Color.Transparent;
+            LabelDescription.ForeColor = Theme.TextSecondary;
+            LabelDescription.Location = new Point(12, 55);
             LabelDescription.Name = "LabelDescription";
             LabelDescription.Size = new Size(400, 20);
             LabelDescription.TabIndex = 1;
@@ -56,7 +62,11 @@ namespace AetherPilot
             // LinkLabelSource
             // 
             LinkLabelSource.LinkArea = new LinkArea(8, 46);
-            LinkLabelSource.Location = new Point(12, 65);
+            LinkLabelSource.BackColor = Color.Transparent;
+            LinkLabelSource.LinkColor = Color.FromArgb(20, 130, 88);
+            LinkLabelSource.ActiveLinkColor = Theme.Ink;
+            LinkLabelSource.VisitedLinkColor = Color.FromArgb(20, 130, 88);
+            LinkLabelSource.Location = new Point(12, 80);
             LinkLabelSource.Name = "LinkLabelSource";
             LinkLabelSource.Size = new Size(400, 20);
             LinkLabelSource.TabIndex = 2;
@@ -69,7 +79,12 @@ namespace AetherPilot
             // LinkLabelIssues
             // 
             LinkLabelIssues.LinkArea = new LinkArea(84, 53);
-            LinkLabelIssues.Location = new Point(12, 85);
+            LinkLabelIssues.BackColor = Color.Transparent;
+            LinkLabelIssues.ForeColor = Theme.TextSecondary;
+            LinkLabelIssues.LinkColor = Color.FromArgb(20, 130, 88);
+            LinkLabelIssues.ActiveLinkColor = Theme.Ink;
+            LinkLabelIssues.VisitedLinkColor = Color.FromArgb(20, 130, 88);
+            LinkLabelIssues.Location = new Point(12, 102);
             LinkLabelIssues.Name = "LinkLabelIssues";
             LinkLabelIssues.Size = new Size(400, 80);
             LinkLabelIssues.TabIndex = 3;
@@ -83,7 +98,8 @@ namespace AetherPilot
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(424, 177);
+            BackColor = Theme.WindowBack;
+            ClientSize = new Size(424, 196);
             Controls.Add(LinkLabelIssues);
             Controls.Add(LinkLabelSource);
             Controls.Add(LabelDescription);

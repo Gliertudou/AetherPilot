@@ -1,3 +1,5 @@
+using AetherPilot.Controls;
+
 namespace AetherPilot
 {
     partial class SetupForm
@@ -32,8 +34,8 @@ namespace AetherPilot
             LabelSelect = new Label();
             ComboResult = new ComboBox();
             LabelHint = new Label();
-            BtnBrowse = new Button();
-            BtnConfirm = new Button();
+            BtnBrowse = new PillButton();
+            BtnConfirm = new PillButton();
             LabelCurrentPath = new Label();
             BrowseDialog = new OpenFileDialog();
             SuspendLayout();
@@ -41,6 +43,8 @@ namespace AetherPilot
             // LabelResult
             // 
             LabelResult.AutoSize = true;
+            LabelResult.BackColor = Color.Transparent;
+            LabelResult.ForeColor = Theme.TextPrimary;
             LabelResult.Location = new Point(12, 48);
             LabelResult.Name = "LabelResult";
             LabelResult.Size = new Size(67, 15);
@@ -50,6 +54,8 @@ namespace AetherPilot
             // LabelSelect
             // 
             LabelSelect.AutoSize = true;
+            LabelSelect.BackColor = Color.Transparent;
+            LabelSelect.ForeColor = Theme.TextPrimary;
             LabelSelect.Location = new Point(12, 63);
             LabelSelect.Name = "LabelSelect";
             LabelSelect.Size = new Size(38, 15);
@@ -59,6 +65,7 @@ namespace AetherPilot
             // ComboResult
             // 
             ComboResult.FormattingEnabled = true;
+            ComboResult.FlatStyle = FlatStyle.Flat;
             ComboResult.Location = new Point(12, 81);
             ComboResult.Name = "ComboResult";
             ComboResult.Size = new Size(435, 23);
@@ -67,6 +74,9 @@ namespace AetherPilot
             // LabelHint
             // 
             LabelHint.AutoSize = true;
+            LabelHint.ForeColor = Theme.TextSecondary;
+            LabelHint.BackColor = Color.Transparent;
+            LabelHint.ForeColor = Theme.TextPrimary;
             LabelHint.Location = new Point(12, 117);
             LabelHint.Name = "LabelHint";
             LabelHint.Size = new Size(359, 45);
@@ -75,9 +85,10 @@ namespace AetherPilot
             // 
             // BtnBrowse
             // 
-            BtnBrowse.Location = new Point(12, 176);
+            BtnBrowse.Kind = PillButtonKind.Ghost;
+            BtnBrowse.Location = new Point(12, 170);
             BtnBrowse.Name = "BtnBrowse";
-            BtnBrowse.Size = new Size(75, 23);
+            BtnBrowse.Size = new Size(96, 34);
             BtnBrowse.TabIndex = 4;
             BtnBrowse.Text = "Browse";
             BtnBrowse.UseVisualStyleBackColor = true;
@@ -85,9 +96,10 @@ namespace AetherPilot
             // 
             // BtnConfirm
             // 
-            BtnConfirm.Location = new Point(372, 176);
+            BtnConfirm.Kind = PillButtonKind.Primary;
+            BtnConfirm.Location = new Point(351, 170);
             BtnConfirm.Name = "BtnConfirm";
-            BtnConfirm.Size = new Size(75, 23);
+            BtnConfirm.Size = new Size(96, 34);
             BtnConfirm.TabIndex = 5;
             BtnConfirm.Text = "Confirm";
             BtnConfirm.UseVisualStyleBackColor = true;
@@ -95,6 +107,7 @@ namespace AetherPilot
             // 
             // LabelCurrentPath
             // 
+            LabelCurrentPath.ForeColor = Theme.TextSecondary;
             LabelCurrentPath.Location = new Point(12, 9);
             LabelCurrentPath.Name = "LabelCurrentPath";
             LabelCurrentPath.Size = new Size(435, 39);
@@ -111,7 +124,8 @@ namespace AetherPilot
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(459, 211);
+            BackColor = Theme.WindowBack;
+            ClientSize = new Size(459, 216);
             Controls.Add(LabelCurrentPath);
             Controls.Add(BtnConfirm);
             Controls.Add(BtnBrowse);
@@ -137,8 +151,8 @@ namespace AetherPilot
         private Label LabelSelect;
         private ComboBox ComboResult;
         private Label LabelHint;
-        private Button BtnBrowse;
-        private Button BtnConfirm;
+        private PillButton BtnBrowse;
+        private PillButton BtnConfirm;
         private Label LabelCurrentPath;
         private OpenFileDialog BrowseDialog;
     }

@@ -68,5 +68,20 @@ namespace AetherPilot.Resources
 
         /// <summary>{0}: error</summary>
         public static string AutoPickupConfigOpenFailedFormat => Get();
+
+        // bottom navigation
+        public static string NavHome => Get();
+        public static string NavSwitches => Get();
+        public static string NavPickup => Get();
+        public static string NavOptions => Get();
+        public static string NavMore => Get();
+
+        // home page status summary
+        public static string StatusFpsUnlock => Get();
+        public static string StatusAutoPickup => Get();
+        public static string StatusHdr => Get();
+        public static string StatusOn => Get();
+        public static string StatusOff => Get();
+        public static string PathNotSet => Get();
     }
 }
