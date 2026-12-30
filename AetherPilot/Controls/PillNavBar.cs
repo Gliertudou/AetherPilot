@@ -6,19 +6,19 @@ namespace AetherPilot.Controls
     /// <summary>
     /// "伸缩标签" bottom navigation — WinForms/GDI+ port of the reference Canvas 2D source (37-nav-label / effect.js, style 01).
     /// Strict monochrome: white dock, charcoal-to-black pill label with white symbol + name, dark grey resting symbols.
-    ///  · Five entries with the reference geometric line glyphs (house, compass, bubble, bookmark, person).
-    ///  · The selected slot widens (186 → 378 design units) while the four neighbours shrink; total width is constant.
+    ///  · Four entries with reference geometric line glyphs (house, bookmark, compass, person).
+    ///  · The selected slot widens while the other three shrink; total width is constant.
     ///  · The pill is a clip window: the label is revealed out of the pill right of the icon as the pill grows.
     ///  · Travel uses the reference smoothstep timing (0.194 s + 0.032 s per slot) and lands with a damped
     ///    ring wave (sin(13h)·e^(-5.6h)) that wobbles the icon and breathes the pill; tapping again gives a 59 ms
     ///    pulse plus the reference focus halo.
     ///  · Press selects the icon under the visible pointer (hit test uses the live slot widths); releasing farther
     ///    than 148 design units or outside the control cancels and travels back to the committed entry.
-    ///  · Mouse, touch (promoted to mouse) and keyboard (←/→/↑/↓ wrap, Home/End, 1–5, Enter/Space, Esc) all work.
+    ///  · Mouse, touch (promoted to mouse) and keyboard (←/→/↑/↓ wrap, Home/End, 1–4, Enter/Space, Esc) all work.
     /// </summary>
     internal sealed class PillNavBar : Control
     {
-        private const int ItemCount = 5;
+        private const int ItemCount = 4;
 
         // reference design units (stage 1440×1080, dock 1166×228 at the centre)
         private const float DockW = 1166f;
@@ -47,7 +47,9 @@ namespace AetherPilot.Controls
             public int Dir;
         }
 
-        private readonly string[] _labels = { "Home", "Switches", "Pickup", "Options", "More" };
+        private readonly string[] _labels = { "Home", "Pickup", "Options", "More" };
+        // entry → reference glyph id: 0 house, 3 bookmark, 1 compass, 4 person
+        private static readonly int[] GlyphIds = { 0, 3, 1, 4 };
         private readonly float[] _textWidthDesign = new float[ItemCount];
         private readonly float[] _pillBase = new float[ItemCount];     // pill width at rest for each entry
         private readonly float[] _slotSelected = new float[ItemCount]; // slot width when that entry is selected
@@ -95,7 +97,7 @@ namespace AetherPilot.Controls
             UpdateMetrics();
         }
 
-        /// <summary>Currently committed entry (0..4). Setting it travels there and raises <see cref="SelectedIndexChanged"/>.</summary>
+        /// <summary>Currently committed entry (0..3). Setting it travels there and raises <see cref="SelectedIndexChanged"/>.</summary>
         public int SelectedIndex
         {
             get => _current;
@@ -156,7 +158,7 @@ namespace AetherPilot.Controls
                 _textWidthDesign[i] = px / _scale;
                 // 69: label starts 69 units right of the icon; min 351 mirrors the reference 2-character label
                 var basePill = Math.Max(351f, 69f + _textWidthDesign[i] + 22f);
-                _pillBase[i] = Math.Min(basePill, InnerW - 4f * 132f - 27f);
+                _pillBase[i] = Math.Min(basePill, InnerW - (ItemCount - 1f) * 132f - 27f);
                 _slotSelected[i] = _pillBase[i] + 27f;
             }
             _layoutReady = true;
@@ -425,10 +427,6 @@ namespace AetherPilot.Controls
                 case Keys.NumPad4:
                     Select(3);
                     break;
-                case Keys.D5:
-                case Keys.NumPad5:
-                    Select(4);
-                    break;
                 default:
                     handled = false;
                     break;
@@ -527,7 +525,7 @@ namespace AetherPilot.Controls
                 var px = lefts[j] + widths[j] / 2f - 82f * _weights[j];
                 var py = -7f * wobble;
                 var size = 96f + 4f * _weights[j] + 6f * wobble;
-                DrawGlyph(g, j, px, py, size, IconRest, _weights[j], _hit, wobble, _time);
+                DrawGlyph(g, GlyphIds[j % GlyphIds.Length], px, py, size, IconRest, _weights[j], _hit, wobble, _time);
             }
 
             // 4) clipped pass: pill gradient again + white symbols (label is drawn below in a screen-space clip)
@@ -540,7 +538,7 @@ namespace AetherPilot.Controls
                     var px = lefts[j] + widths[j] / 2f - 82f * _weights[j];
                     var py = -7f * wobble;
                     var size = 96f + 4f * _weights[j] + 6f * wobble;
-                    DrawGlyph(g, j, px, py, size, TextWhite, _weights[j], _hit, wobble, _time);
+                    DrawGlyph(g, GlyphIds[j % GlyphIds.Length], px, py, size, TextWhite, _weights[j], _hit, wobble, _time);
                 }
                 g.Restore(saved);
             }

@@ -59,25 +59,31 @@ namespace AetherPilot
             PageHost.Size = new Size(420, 468);
 
             HomePage = new Panel { Name = "HomePage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill };
-            SwitchesPage = new Panel { Name = "SwitchesPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
             PickupPage = new Panel { Name = "PickupPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
             OptionsPage = new Panel { Name = "OptionsPage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
             MorePage = new Panel { Name = "MorePage", BackColor = Theme.WindowBack, Dock = DockStyle.Fill, Visible = false };
 
-            // ------------------------------------------------------------ page 1 · home
+            // ------------------------------------------------------------ page 1 · home (target FPS + feature switches, merged & scrollable)
+            PageHomeScroll = new Panel();
+            PageHomeScroll.AutoScroll = true;
+            PageHomeScroll.BackColor = Theme.WindowBack;
+            PageHomeScroll.Location = new Point(0, 0);
+            PageHomeScroll.Name = "PageHomeScroll";
+            PageHomeScroll.Size = new Size(420, 468);
+
             LabelFpsTarget = new Label();
             LabelFpsTarget.AutoSize = true;
             LabelFpsTarget.BackColor = Color.Transparent;
             LabelFpsTarget.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             LabelFpsTarget.ForeColor = Theme.TextSecondary;
-            LabelFpsTarget.Location = new Point(28, 10);
+            LabelFpsTarget.Location = new Point(28, 8);
             LabelFpsTarget.Name = "LabelFpsTarget";
             LabelFpsTarget.Text = "Target FPS";
 
             CardFps = new CardPanel();
-            CardFps.Location = new Point(24, 36);
+            CardFps.Location = new Point(24, 34);
             CardFps.Name = "CardFps";
-            CardFps.Size = new Size(372, 168);
+            CardFps.Size = new Size(372, 194);
             CardFps.TabIndex = 1;
 
             InputFPS = new NumericUpDown();
@@ -86,7 +92,7 @@ namespace AetherPilot
             InputFPS.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
             InputFPS.ForeColor = Theme.TextPrimary;
             InputFPS.BackColor = Theme.CardBack;
-            InputFPS.Location = new Point(20, 48);
+            InputFPS.Location = new Point(20, 12);
             InputFPS.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             InputFPS.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             InputFPS.Name = "InputFPS";
@@ -100,21 +106,17 @@ namespace AetherPilot
             LabelUnit.BackColor = Color.Transparent;
             LabelUnit.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
             LabelUnit.ForeColor = Theme.TextSecondary;
-            LabelUnit.Location = new Point(166, 69);
+            LabelUnit.Location = new Point(166, 33);
             LabelUnit.Name = "LabelUnit";
             LabelUnit.Text = "FPS";
 
-            SliderFPS = new TrackBar();
-            ((System.ComponentModel.ISupportInitialize)SliderFPS).BeginInit();
-            SliderFPS.AutoSize = false;
-            SliderFPS.BackColor = Theme.CardBack;
-            SliderFPS.Location = new Point(16, 116);
+            SliderFPS = new ElasticSlider();
+            SliderFPS.Location = new Point(8, 80);
             SliderFPS.Maximum = 1000;
             SliderFPS.Minimum = 1;
             SliderFPS.Name = "SliderFPS";
-            SliderFPS.Size = new Size(340, 32);
+            SliderFPS.Size = new Size(356, 110);
             SliderFPS.TabIndex = 2;
-            SliderFPS.TickStyle = TickStyle.None;
             SliderFPS.Value = 120;
 
             CardFps.Controls.Add(LabelFpsTarget);
@@ -123,16 +125,16 @@ namespace AetherPilot
             CardFps.Controls.Add(SliderFPS);
 
             CardStatus = new CardPanel();
-            CardStatus.Location = new Point(24, 220);
+            CardStatus.Location = new Point(24, 240);
             CardStatus.Name = "CardStatus";
-            CardStatus.Size = new Size(372, 92);
+            CardStatus.Size = new Size(372, 84);
 
             LabelStatusTitle = new Label();
             LabelStatusTitle.AutoSize = true;
             LabelStatusTitle.BackColor = Color.Transparent;
             LabelStatusTitle.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             LabelStatusTitle.ForeColor = Theme.TextSecondary;
-            LabelStatusTitle.Location = new Point(18, 14);
+            LabelStatusTitle.Location = new Point(18, 10);
             LabelStatusTitle.Name = "LabelStatusTitle";
             LabelStatusTitle.Text = "Status";
 
@@ -141,9 +143,9 @@ namespace AetherPilot
             LabelHomeStatus.BackColor = Color.Transparent;
             LabelHomeStatus.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             LabelHomeStatus.ForeColor = Theme.TextPrimary;
-            LabelHomeStatus.Location = new Point(18, 42);
+            LabelHomeStatus.Location = new Point(18, 36);
             LabelHomeStatus.Name = "LabelHomeStatus";
-            LabelHomeStatus.Size = new Size(336, 24);
+            LabelHomeStatus.Size = new Size(336, 26);
             LabelHomeStatus.Text = "—";
 
             CardStatus.Controls.Add(LabelStatusTitle);
@@ -153,9 +155,9 @@ namespace AetherPilot
             BtnStartGame.Kind = PillButtonKind.Primary;
             BtnStartGame.Cursor = Cursors.Hand;
             BtnStartGame.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            BtnStartGame.Location = new Point(24, 330);
+            BtnStartGame.Location = new Point(24, 338);
             BtnStartGame.Name = "BtnStartGame";
-            BtnStartGame.Size = new Size(372, 56);
+            BtnStartGame.Size = new Size(372, 52);
             BtnStartGame.TabIndex = 4;
             BtnStartGame.Text = "Start Game";
             BtnStartGame.Click += BtnStartGame_Click;
@@ -171,24 +173,18 @@ namespace AetherPilot
             LabelHomeTip.Text = "The unlocker minimizes to tray after launch";
             LabelHomeTip.TextAlign = ContentAlignment.MiddleCenter;
 
-            HomePage.Controls.Add(LabelHomeTip);
-            HomePage.Controls.Add(BtnStartGame);
-            HomePage.Controls.Add(CardStatus);
-            HomePage.Controls.Add(CardFps);
-            HomePage.Controls.Add(LabelFpsTarget);
-
-            // ------------------------------------------------------------ page 2 · switches
+            // feature switches (formerly the separate "switches" page) live in the same scroll view
             LabelSwitches = new Label();
             LabelSwitches.AutoSize = true;
             LabelSwitches.BackColor = Color.Transparent;
             LabelSwitches.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             LabelSwitches.ForeColor = Theme.TextPrimary;
-            LabelSwitches.Location = new Point(28, 10);
+            LabelSwitches.Location = new Point(28, 430);
             LabelSwitches.Name = "LabelSwitches";
             LabelSwitches.Text = "Features";
 
             CardToggles = new CardPanel();
-            CardToggles.Location = new Point(24, 44);
+            CardToggles.Location = new Point(24, 464);
             CardToggles.Name = "CardToggles";
             CardToggles.Size = new Size(372, 288);
 
@@ -241,14 +237,19 @@ namespace AetherPilot
             LabelSwitchesHint.BackColor = Color.Transparent;
             LabelSwitchesHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             LabelSwitchesHint.ForeColor = Theme.TextSecondary;
-            LabelSwitchesHint.Location = new Point(28, 344);
+            LabelSwitchesHint.Location = new Point(28, 764);
             LabelSwitchesHint.Name = "LabelSwitchesHint";
             LabelSwitchesHint.Text = "Changes are saved immediately";
 
-            SwitchesPage.Controls.Add(LabelSwitchesHint);
-            SwitchesPage.Controls.Add(CardToggles);
-            SwitchesPage.Controls.Add(LabelSwitches);
-
+            PageHomeScroll.Controls.Add(LabelSwitchesHint);
+            PageHomeScroll.Controls.Add(CardToggles);
+            PageHomeScroll.Controls.Add(LabelSwitches);
+            PageHomeScroll.Controls.Add(LabelHomeTip);
+            PageHomeScroll.Controls.Add(BtnStartGame);
+            PageHomeScroll.Controls.Add(CardStatus);
+            PageHomeScroll.Controls.Add(CardFps);
+            PageHomeScroll.Controls.Add(LabelFpsTarget);
+            HomePage.Controls.Add(PageHomeScroll);
             // ------------------------------------------------------------ page 3 · pickup
             LabelPickupTitle = new Label();
             LabelPickupTitle.AutoSize = true;
@@ -611,7 +612,6 @@ namespace AetherPilot
             MorePage.Controls.Add(LabelMoreApp);
 
             PageHost.Controls.Add(HomePage);
-            PageHost.Controls.Add(SwitchesPage);
             PageHost.Controls.Add(PickupPage);
             PageHost.Controls.Add(OptionsPage);
             PageHost.Controls.Add(MorePage);
@@ -684,7 +684,6 @@ namespace AetherPilot
             Resize += MainForm_Resize;
 
             ((System.ComponentModel.ISupportInitialize)InputFPS).EndInit();
-            ((System.ComponentModel.ISupportInitialize)SliderFPS).EndInit();
             ((System.ComponentModel.ISupportInitialize)InputResX).EndInit();
             ((System.ComponentModel.ISupportInitialize)InputResY).EndInit();
             ((System.ComponentModel.ISupportInitialize)InputMonitorNum).EndInit();
@@ -744,7 +743,7 @@ namespace AetherPilot
         private Label LabelBrandSub;
         private Panel PageHost;
         private Panel HomePage;
-        private Panel SwitchesPage;
+        private Panel PageHomeScroll;
         private Panel PickupPage;
         private Panel OptionsPage;
         private Panel MorePage;
@@ -754,7 +753,7 @@ namespace AetherPilot
         private CardPanel CardFps;
         private NumericUpDown InputFPS;
         private Label LabelUnit;
-        private TrackBar SliderFPS;
+        private ElasticSlider SliderFPS;
         private CardPanel CardStatus;
         private Label LabelStatusTitle;
         private Label LabelHomeStatus;

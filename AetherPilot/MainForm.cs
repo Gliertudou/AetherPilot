@@ -37,10 +37,10 @@ namespace AetherPilot
             _hdrService = hdrService;
             _processService.AutoCloseRequested += () => BeginInvoke(Application.Exit);
 
-            _pages = new[] { HomePage, SwitchesPage, PickupPage, OptionsPage, MorePage };
+            _pages = new[] { HomePage, PickupPage, OptionsPage, MorePage };
 
             NavBar.SetLabels(new[] {
-                Strings.NavHome, Strings.NavSwitches, Strings.NavPickup, Strings.NavOptions, Strings.NavMore
+                Strings.NavHome, Strings.NavPickup, Strings.NavOptions, Strings.NavMore
             });
 
             WireOptionsWheel();
@@ -60,12 +60,15 @@ namespace AetherPilot
         {
             _initializing = true;
             InputFPS.DataBindings.Add(nameof(NumericUpDown.Value), _config, nameof(Config.FPSTarget), true, DataSourceUpdateMode.OnPropertyChanged);
-            SliderFPS.DataBindings.Add(nameof(TrackBar.Value), _config, nameof(Config.FPSTarget), true, DataSourceUpdateMode.OnPropertyChanged);
+            SliderFPS.DataBindings.Add(nameof(ElasticSlider.Value), _config, nameof(Config.FPSTarget), true, DataSourceUpdateMode.OnPropertyChanged);
 
-            // page 2 + page 3: independent feature switches, saved the moment they change
+            // home page: independent feature switches, saved the moment they change.
+            // Auto Pickup is owned by the single config binding on ToggleAutoPickup; the mirror switch
+            // on the pickup page only reflects / forwards through the guarded handler below (a second
+            // DataBinding to the same property fought with the first and corrupted the OFF state).
             BindToggle(ToggleFpsUnlock, nameof(Config.FpsUnlock));
             BindToggle(ToggleAutoPickup, nameof(Config.AutoPickup));
-            BindToggle(TogglePickupPage, nameof(Config.AutoPickup));
+            TogglePickupPage.CheckedChanged += TogglePickupPage_CheckedChanged;
             BindToggle(ToggleHdr, nameof(Config.UseHDR));
             BindToggle(TogglePowerSave, nameof(Config.UsePowerSave));
             BindToggle(ToggleMobileUI, nameof(Config.UseMobileUI));
@@ -99,21 +102,42 @@ namespace AetherPilot
         /// <summary>Forwards mouse-wheel input from the option rows/cards to the scrolling options panel.</summary>
         private void WireOptionsWheel()
         {
-            void Attach(Control control)
+            void Attach(Control control, Panel scroll)
             {
                 control.MouseWheel += (_, e) => {
-                    var bar = PageOptionsScroll.VerticalScroll;
+                    var bar = scroll.VerticalScroll;
                     if (!bar.Visible)
                         return;
                     var y = Math.Clamp(bar.Value - e.Delta, bar.Minimum, bar.Maximum);
-                    PageOptionsScroll.AutoScrollPosition = new Point(0, y);
+                    scroll.AutoScrollPosition = new Point(0, y);
                 };
                 foreach (Control child in control.Controls)
-                    Attach(child);
+                    Attach(child, scroll);
             }
 
-            foreach (Control child in PageOptionsScroll.Controls)
-                Attach(child);
+            foreach (var scroll in new[] { PageHomeScroll, PageOptionsScroll })
+                foreach (Control child in scroll.Controls)
+                    Attach(child, scroll);
+        }
+
+        /// <summary>Mirror switch on the pickup page: forwards to the owning ToggleAutoPickup instead of binding separately.</summary>
+        private void TogglePickupPage_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (_initializing || _syncing)
+                return;
+
+            _syncing = true;
+            try {
+                if (ToggleAutoPickup.Checked != TogglePickupPage.Checked)
+                    ToggleAutoPickup.Checked = TogglePickupPage.Checked;
+                _config.AutoPickup = TogglePickupPage.Checked;
+            }
+            finally {
+                _syncing = false;
+            }
+
+            _configService.Save();
+            UpdateStatusSummary();
         }
 
         private void BindToggle(CheckBox toggle, string propertyName)
@@ -223,7 +247,7 @@ namespace AetherPilot
             ShowPage(NavBar.SelectedIndex);
         }
 
-        /// <summary>Switches the visible page (0 home · 1 switches · 2 pickup · 3 options · 4 more).</summary>
+        /// <summary>Switches the visible page (0 home · 1 pickup · 2 options · 3 more).</summary>
         public void ShowPage(int index)
         {
             if (index < 0 || index >= _pages.Length)
