@@ -195,30 +195,44 @@ namespace AetherPilot
             LabelRowFpsUnlock = new Label();
             ToggleFpsUnlock = new ToggleSwitch();
             AddToggleRow(CardToggles, LabelRowFpsUnlock, ToggleFpsUnlock, 0, "Unlock FPS");
+            LabelRowFpsUnlock.Name = "LabelRowFpsUnlock";
+            ToggleFpsUnlock.Name = "ToggleFpsUnlock";
 
             LabelRowAutoPickup = new Label();
             ToggleAutoPickup = new ToggleSwitch();
             AddToggleRow(CardToggles, LabelRowAutoPickup, ToggleAutoPickup, 1, "Auto Pickup");
+            LabelRowAutoPickup.Name = "LabelRowAutoPickup";
+            ToggleAutoPickup.Name = "ToggleAutoPickup";
 
             LabelRowHdr = new Label();
             ToggleHdr = new ToggleSwitch();
             AddToggleRow(CardToggles, LabelRowHdr, ToggleHdr, 2, "Enable HDR");
+            LabelRowHdr.Name = "LabelRowHdr";
+            ToggleHdr.Name = "ToggleHdr";
 
             LabelRowPowerSave = new Label();
             TogglePowerSave = new ToggleSwitch();
             AddToggleRow(CardToggles, LabelRowPowerSave, TogglePowerSave, 3, "Power Saving");
+            LabelRowPowerSave.Name = "LabelRowPowerSave";
+            TogglePowerSave.Name = "TogglePowerSave";
 
             LabelRowMobileUi = new Label();
             ToggleMobileUI = new ToggleSwitch();
             AddToggleRow(CardToggles, LabelRowMobileUi, ToggleMobileUI, 4, "Mobile UI");
+            LabelRowMobileUi.Name = "LabelRowMobileUi";
+            ToggleMobileUI.Name = "ToggleMobileUI";
 
             LabelRowAutoClose = new Label();
             ToggleAutoClose = new ToggleSwitch();
             AddToggleRow(CardToggles, LabelRowAutoClose, ToggleAutoClose, 5, "Auto Close");
+            LabelRowAutoClose.Name = "LabelRowAutoClose";
+            ToggleAutoClose.Name = "ToggleAutoClose";
 
             CBAutoStart = new Label();
             ToggleAutoStart = new ToggleSwitch();
             AddToggleRow(CardToggles, CBAutoStart, ToggleAutoStart, 6, "Start Game Automatically");
+            CBAutoStart.Name = "CBAutoStart";
+            ToggleAutoStart.Name = "ToggleAutoStart";
 
             AddSeparators(CardToggles, 7, 40, 8, 18, 356);
 
@@ -698,11 +712,11 @@ namespace AetherPilot
             label.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             label.ForeColor = Theme.TextPrimary;
             label.Location = new Point(18, top + 12);
-            label.Name = label.Name;
+            // Name is assigned by the caller (or stays empty); field names are used by Localizer
             label.Text = text;
 
             toggle.Location = new Point(card.Width - 18 - toggle.Width, top + 8);
-            toggle.Name = toggle.Name;
+            // Name is assigned by the caller so Controls.Find / accessibility can see it
             toggle.Size = new Size(46, 24);
             toggle.TabIndex = row + 1;
 
