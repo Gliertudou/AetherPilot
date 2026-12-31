@@ -54,6 +54,12 @@ namespace AetherPilot.Service
             Config.CustomResX = Math.Clamp(Config.CustomResX, 200, 7680);
             Config.CustomResY = Math.Clamp(Config.CustomResY, 200, 4320);
             Config.MonitorNum = Math.Clamp(Config.MonitorNum, 1, 100);
+            Config.RenderScalePercent = Math.Clamp(Config.RenderScalePercent, 10, 300);
+            Config.FovValue = Math.Clamp(Config.FovValue, 20, 120);
+            Config.CustomTitle ??= "AetherPilot";
+            Config.CustomTitle = Config.CustomTitle.Trim();
+            if (Config.CustomTitle.Length > 96)
+                Config.CustomTitle = Config.CustomTitle[..96];
             Config.GamePath ??= "";
             Config.AdditionalCommandLine ??= "";
             Config.DllList ??= new();

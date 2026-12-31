@@ -112,5 +112,15 @@ namespace AetherPilot.Utility
 
         public static string LastErrorText()
             => $"({Marshal.GetLastPInvokeError()}){Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}";
+
+        public static string GetWindowText(IntPtr hWnd)
+        {
+            if (hWnd == IntPtr.Zero)
+                return string.Empty;
+            var length = Native.GetWindowTextLength(hWnd);
+            var sb = new StringBuilder(Math.Max(256, length + 1));
+            Native.GetWindowText(hWnd, sb, sb.Capacity);
+            return sb.ToString();
+        }
     }
 }

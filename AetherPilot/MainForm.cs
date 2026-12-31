@@ -33,6 +33,8 @@ namespace AetherPilot
         private readonly ProcessService _processService;
         private readonly HdrService _hdrService;
         private readonly Panel[] _pages;
+        private readonly Panel[] _pageScrolls;
+        private readonly Dictionary<Panel, SmoothScrollState> _scrollStates = new();
 
         private Point _windowLocation;
         private Size _windowSize;
@@ -62,6 +64,7 @@ namespace AetherPilot
             _processService.BetterGiLaunchFailed += OnBetterGiLaunchFailed;
 
             _pages = new[] { HomePage, PickupPage, OptionsPage, MorePage };
+            _pageScrolls = new[] { PageHomeScroll, PagePickupScroll, PageOptionsScroll, PageMoreScroll };
 
             NavBar.SetLabels(new[] {
                 Strings.NavHome, Strings.NavPickup, Strings.NavOptions, Strings.NavMore
@@ -121,6 +124,16 @@ namespace AetherPilot
             InputResY.ValueChanged += OptionValueChanged;
             InputMonitorNum.ValueChanged += OptionValueChanged;
             ComboPriority.SelectedIndexChanged += OptionValueChanged;
+
+            // options: in-game tweaks (injected stub features + custom window title)
+            TogglePreventPopup.CheckedChanged += GameTweakToggle_CheckedChanged;
+            ToggleDisableVSync.CheckedChanged += GameTweakToggle_CheckedChanged;
+            ToggleRenderScale.CheckedChanged += GameTweakToggle_CheckedChanged;
+            ToggleFov.CheckedChanged += GameTweakToggle_CheckedChanged;
+            ToggleCustomTitle.CheckedChanged += GameTweakToggle_CheckedChanged;
+            InputRenderScale.ValueChanged += GameTweakValue_Changed;
+            InputFov.ValueChanged += GameTweakValue_Changed;
+            InputCustomTitle.TextChanged += GameTweakTitle_Changed;
 
             SyncTogglesFromConfig();
             RefreshDllList();
@@ -184,25 +197,184 @@ namespace AetherPilot
         }
 
 
-        /// <summary>Forwards mouse-wheel input from the option rows/cards to the scrolling options panel.</summary>
+        /// <summary>
+        /// Routes mouse-wheel input from every control on each page to an animated scroller, so the page glides
+        /// towards the new offset instead of jumping a whole notch in one frame. Inner lists and text areas keep
+        /// their own wheel handling; only the page background scrolls smoothly.
+        /// </summary>
         private void WireOptionsWheel()
         {
-            void Attach(Control control, Panel scroll)
-            {
-                control.MouseWheel += (_, e) => {
-                    var bar = scroll.VerticalScroll;
-                    if (!bar.Visible)
-                        return;
-                    var y = Math.Clamp(bar.Value - e.Delta, bar.Minimum, bar.Maximum);
-                    scroll.AutoScrollPosition = new Point(0, y);
-                };
-                foreach (Control child in control.Controls)
-                    Attach(child, scroll);
+            foreach (var scroll in _pageScrolls) {
+                var state = new SmoothScrollState(scroll);
+                _scrollStates[scroll] = state;
+
+                void Attach(Control control)
+                {
+                    control.MouseWheel += (_, e) => ForwardWheel(state, control, e);
+                    foreach (Control child in control.Controls)
+                        Attach(child);
+                }
+
+                foreach (Control child in scroll.Controls)
+                    Attach(child);
             }
 
-            foreach (var scroll in new[] { PageHomeScroll, PageOptionsScroll, PagePickupScroll, PageMoreScroll })
-                foreach (Control child in scroll.Controls)
-                    Attach(child, scroll);
+            PageHost.MouseWheel += (_, e) => ForwardWheelToCurrentPage(e);
+            MouseWheel += (_, e) => ForwardWheelToCurrentPage(e);
+        }
+
+        private void ForwardWheelToCurrentPage(MouseEventArgs e)
+        {
+            if (_currentPage < 0 || _currentPage >= _pageScrolls.Length)
+                return;
+            if (_scrollStates.TryGetValue(_pageScrolls[_currentPage], out var state))
+                ForwardWheel(state, null, e);
+        }
+
+        private void ForwardWheel(SmoothScrollState state, Control? source, MouseEventArgs e)
+        {
+            if (e.Delta == 0)
+                return;
+
+            // An inner scrolling control (list box, owner-drawn text area) consumes its own wheel input.
+            if (IsInnerScrolling(source, e)) {
+                if (e is HandledMouseEventArgs handledInner)
+                    handledInner.Handled = true;
+                return;
+            }
+
+            if (!state.CanScroll)
+                return;
+
+            // Positive wheel delta means scroll up = smaller offset; a notch is 100 logical pixels.
+            state.AddWheel(-e.Delta / 120.0 * S(100));
+            if (e is HandledMouseEventArgs handled)
+                handled.Handled = true;
+        }
+
+        private static bool IsInnerScrolling(Control? source, MouseEventArgs e)
+        {
+            if (e is HandledMouseEventArgs { Handled: true })
+                return true;
+            for (var control = source; control != null; control = control.Parent) {
+                if (control is MonochromeTextArea area)
+                    return area.CanScroll;
+                if (control is ListBox listBox) {
+                    var visibleRows = Math.Max(1, listBox.ClientSize.Height / Math.Max(1, listBox.ItemHeight));
+                    return listBox.Items.Count > visibleRows;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Critically damped wheel glide for one AutoScroll panel.</summary>
+        private sealed class SmoothScrollState : IDisposable
+        {
+            private const double TimeConstantSeconds = 0.055;
+            private const double StopThreshold = 0.45;
+            private const int TimerIntervalMs = 15;
+
+            private readonly System.Windows.Forms.Timer _timer = new() { Interval = TimerIntervalMs };
+            private readonly Panel _panel;
+            private double _current;
+            private double _target;
+            private int _applied;
+            private long _lastTimestamp;
+
+            public SmoothScrollState(Panel panel)
+            {
+                _panel = panel;
+                _timer.Tick += (_, _) => Tick();
+            }
+
+            public bool CanScroll
+            {
+                get {
+                    if (!_panel.IsHandleCreated || !_panel.Visible || _panel.ClientSize.Height <= 0)
+                        return false;
+                    var bar = _panel.VerticalScroll;
+                    return bar.Visible && MaxOffset() > 0;
+                }
+            }
+
+            public void AddWheel(double pixels)
+            {
+                var max = MaxOffset();
+                if (max <= 0)
+                    return;
+
+                var actual = -_panel.AutoScrollPosition.Y;
+                if (_timer.Enabled) {
+                    // A scrollbar drag during the glide: adopt the user's position before continuing.
+                    if (Math.Abs(actual - _applied) > 1) {
+                        _current = actual;
+                        _target = actual;
+                    }
+                }
+                else {
+                    _current = actual;
+                    _target = actual;
+                    _applied = actual;
+                }
+
+                _target = Math.Clamp(_target + pixels, 0, max);
+                _lastTimestamp = Stopwatch.GetTimestamp();
+                if (!_timer.Enabled)
+                    _timer.Start();
+            }
+
+            public void Stop() => _timer.Stop();
+
+            public void Dispose()
+            {
+                _timer.Stop();
+                _timer.Dispose();
+            }
+
+            private int MaxOffset()
+            {
+                var bar = _panel.VerticalScroll;
+                if (!bar.Visible)
+                    return 0;
+                return Math.Max(0, bar.Maximum - bar.LargeChange + 1);
+            }
+
+            private void Tick()
+            {
+                var now = Stopwatch.GetTimestamp();
+                var dt = Math.Clamp((now - _lastTimestamp) / (double)Stopwatch.Frequency, 0.001, 0.05);
+                _lastTimestamp = now;
+
+                var max = MaxOffset();
+                if (max <= 0) {
+                    _timer.Stop();
+                    return;
+                }
+
+                _target = Math.Clamp(_target, 0, max);
+                var diff = _target - _current;
+                if (Math.Abs(diff) < StopThreshold) {
+                    _current = _target;
+                    Apply();
+                    _timer.Stop();
+                    return;
+                }
+
+                var response = 1 - Math.Exp(-dt / TimeConstantSeconds);
+                _current += diff * response;
+                Apply();
+            }
+
+            private void Apply()
+            {
+                var offset = (int)Math.Round(_current);
+                if (offset == _applied)
+                    return;
+                _panel.AutoScrollPosition = new Point(0, offset);
+                _applied = -_panel.AutoScrollPosition.Y;
+                if (Math.Abs(_applied - offset) > 1)
+                    _current = _target = _applied;
+            }
         }
 
         /// <summary>Mirror switch on the pickup page: forwards to the owning ToggleAutoPickup instead of binding separately.</summary>
@@ -311,6 +483,50 @@ namespace AetherPilot
             ToggleExclusive.Enabled = _config is { Fullscreen: true, PopupWindow: false };
         }
 
+        private void GameTweakToggle_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (_initializing || _syncing)
+                return;
+
+            _config.PreventFpsPopup = TogglePreventPopup.Checked;
+            _config.DisableVSync = ToggleDisableVSync.Checked;
+            _config.RenderScaleEnabled = ToggleRenderScale.Checked;
+            _config.FovEnabled = ToggleFov.Checked;
+            _config.CustomTitleEnabled = ToggleCustomTitle.Checked;
+
+            UpdateGameTweakState();
+            _configService.Save();
+            UpdateStatusSummary();
+        }
+
+        private void GameTweakValue_Changed(object? sender, EventArgs e)
+        {
+            if (_initializing || _syncing)
+                return;
+
+            _config.RenderScalePercent = Math.Clamp((int)InputRenderScale.Value, 10, 300);
+            _config.FovValue = Math.Clamp((int)InputFov.Value, 20, 120);
+            _configService.Save();
+        }
+
+        private void GameTweakTitle_Changed(object? sender, EventArgs e)
+        {
+            if (_initializing || _syncing)
+                return;
+
+            _config.CustomTitle = InputCustomTitle.Text.Length > 96
+                ? InputCustomTitle.Text[..96]
+                : InputCustomTitle.Text;
+            _configService.Save();
+        }
+
+        private void UpdateGameTweakState()
+        {
+            InputRenderScale.Enabled = _config.RenderScaleEnabled;
+            InputFov.Enabled = _config.FovEnabled;
+            InputCustomTitle.Enabled = _config.CustomTitleEnabled;
+        }
+
         /// <summary>Re-reads every switch from the config (keeps the duplicated toggles consistent across pages).</summary>
         private void SyncTogglesFromConfig()
         {
@@ -333,6 +549,14 @@ namespace AetherPilot
                 ToggleCustomRes.Checked = _config.UseCustomRes;
                 ToggleStartMinimized.Checked = _config.StartMinimized;
                 ToggleSuspendLoad.Checked = _config.SuspendLoad;
+                TogglePreventPopup.Checked = _config.PreventFpsPopup;
+                ToggleDisableVSync.Checked = _config.DisableVSync;
+                ToggleRenderScale.Checked = _config.RenderScaleEnabled;
+                InputRenderScale.Value = Math.Clamp(_config.RenderScalePercent, 10, 300);
+                ToggleFov.Checked = _config.FovEnabled;
+                InputFov.Value = Math.Clamp(_config.FovValue, 20, 120);
+                ToggleCustomTitle.Checked = _config.CustomTitleEnabled;
+                InputCustomTitle.Text = _config.CustomTitle;
                 InputResX.Value = Math.Clamp(_config.CustomResX, 200, 7680);
                 InputResY.Value = Math.Clamp(_config.CustomResY, 200, 4320);
                 InputMonitorNum.Value = Math.Clamp(_config.MonitorNum, 1, 99);
@@ -342,6 +566,7 @@ namespace AetherPilot
                 _initializing = false;
             }
             UpdateLaunchState();
+            UpdateGameTweakState();
         }
 
         // ---------------------------------------------------------------- navigation
@@ -359,6 +584,8 @@ namespace AetherPilot
             if (_currentPage == index)
                 return;
 
+            foreach (var state in _scrollStates.Values)
+                state.Stop();
             _currentPage = index;
             for (var i = 0; i < _pages.Length; i++)
                 _pages[i].Visible = i == index;
@@ -420,6 +647,14 @@ namespace AetherPilot
             NotifyIconMain.Visible = false;
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            foreach (var state in _scrollStates.Values)
+                state.Dispose();
+            _scrollStates.Clear();
+            base.OnFormClosed(e);
+        }
+
         private void MainForm_Resize(object sender, EventArgs e)
         {
             if (WindowState == FormWindowState.Minimized) {
@@ -446,6 +681,8 @@ namespace AetherPilot
                 return;
 
             _layingOut = true;
+            foreach (var state in _scrollStates.Values)
+                state.Stop();
             SuspendLayout();
             try {
                 var top = S(80);
@@ -755,12 +992,21 @@ namespace AetherPilot
             LayoutToggleCard(OptCardPerf);
             ComboPriority.Left = Math.Max(S(130), OptCardPerf.Width - S(18) - ComboPriority.Width);
 
+            OptCardGame.Left = left;
+            OptCardGame.Width = cardW;
+            LayoutToggleCard(OptCardGame);
+            InputRenderScale.Left = OptCardGame.Width - S(26) - InputRenderScale.Width;
+            InputFov.Left = OptCardGame.Width - S(26) - InputFov.Width;
+            InputCustomTitle.Left = S(18);
+            InputCustomTitle.Width = Math.Max(S(100), OptCardGame.Width - S(36));
+
             OptCardDll.Left = left;
             OptCardDll.Width = cardW;
             LabelDllOrder.Width = Math.Max(S(80), OptCardDll.Width - S(32));
             BtnAddDll.Left = Math.Max(S(70), OptCardDll.Width - S(16) - BtnAddDll.Width);
             BtnRemoveDll.Left = BtnAddDll.Left;
             ListBoxDlls.Width = Math.Max(S(60), BtnAddDll.Left - S(28));
+            PageOptionsScroll.AutoScrollMinSize = new Size(0, OptCardDll.Bottom + S(24));
         }
 
         private void LayoutMorePage(int pageWidth)

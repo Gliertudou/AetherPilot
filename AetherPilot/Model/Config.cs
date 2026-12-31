@@ -25,6 +25,24 @@ namespace AetherPilot.Model
         /// <summary>Start BetterGI 3 seconds after the game starts and kill it when the game exits. Default off.</summary>
         public bool LinkBetterGi { get; set; }
 
+        /// <summary>Clamp the frame-rate value reported to the game so high FPS does not trigger the detection popup.</summary>
+        public bool PreventFpsPopup { get; set; } = true;
+
+        /// <summary>Keep Unity's VSync count at 0 while the game runs.</summary>
+        public bool DisableVSync { get; set; } = true;
+
+        /// <summary>Override the internal render resolution scale (RenderScalePercent, 10-300).</summary>
+        public bool RenderScaleEnabled { get; set; }
+        public int RenderScalePercent { get; set; } = 100;
+
+        /// <summary>Override the camera field of view (FovValue, 20-120 degrees).</summary>
+        public bool FovEnabled { get; set; }
+        public int FovValue { get; set; } = 45;
+
+        /// <summary>Replace the Unity game window title while the game is running.</summary>
+        public bool CustomTitleEnabled { get; set; }
+        public string CustomTitle { get; set; } = "AetherPilot";
+
         public int FPSTarget { get; set; } = 120;
         public int CustomResX { get; set; } = 1920;
         public int CustomResY { get; set; } = 1080;

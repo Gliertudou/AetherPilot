@@ -1523,4 +1523,43 @@
   <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
     <value>Запускает BetterGI через 3 секунды после старта игры и закрывает его при выходе из игры</value>
   </data>
+  <data name="LabelRowCustomTitle.Text" xml:space="preserve">
+    <value>Своё название окна</value>
+  </data>
+  <data name="LabelRowCustomTitle.ToolTip" xml:space="preserve">
+    <value>Заменяет заголовок окна игры; после отключения возвращается исходный.</value>
+  </data>
+  <data name="LabelRowCustomTitleText.Text" xml:space="preserve">
+    <value>Текст заголовка окна</value>
+  </data>
+  <data name="LabelRowDisableVSync.Text" xml:space="preserve">
+    <value>Отключить вертикальную синхронизацию</value>
+  </data>
+  <data name="LabelRowDisableVSync.ToolTip" xml:space="preserve">
+    <value>Поддерживает число вертикальной синхронизации Unity равным 0 во время игры.</value>
+  </data>
+  <data name="LabelRowFov.Text" xml:space="preserve">
+    <value>Изменение FOV / широкий угол</value>
+  </data>
+  <data name="LabelRowFov.ToolTip" xml:space="preserve">
+    <value>Переопределяет угол обзора камеры (при прицеливании сохраняется обычное приближение).</value>
+  </data>
+  <data name="LabelRowFovValue.Text" xml:space="preserve">
+    <value>Значение FOV (градусы)</value>
+  </data>
+  <data name="LabelRowPreventPopup.Text" xml:space="preserve">
+    <value>Защита от окна обнаружения FPS</value>
+  </data>
+  <data name="LabelRowPreventPopup.ToolTip" xml:space="preserve">
+    <value>Приводит сообщаемую игре частоту кадров к 60/45/30, предотвращая окно обнаружения высокого FPS.</value>
+  </data>
+  <data name="LabelRowRenderScale.Text" xml:space="preserve">
+    <value>Настройка масштаба рендера</value>
+  </data>
+  <data name="LabelRowRenderScale.ToolTip" xml:space="preserve">
+    <value>Переопределяет внутренний масштаб разрешения рендера; меньшие значения повышают производительность.</value>
+  </data>
+  <data name="LabelRowRenderScaleValue.Text" xml:space="preserve">
+    <value>Масштаб рендера (%)</value>
+  </data>
 </root>

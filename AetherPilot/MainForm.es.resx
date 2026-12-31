@@ -1523,4 +1523,43 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
     <value>Inicia BetterGI 3 segundos después de iniciar el juego y lo cierra al salir del juego</value>
   </data>
+  <data name="LabelRowCustomTitle.Text" xml:space="preserve">
+    <value>Título de ventana personalizado</value>
+  </data>
+  <data name="LabelRowCustomTitle.ToolTip" xml:space="preserve">
+    <value>Reemplaza el título de la ventana del juego; al desactivarlo se restaura el original.</value>
+  </data>
+  <data name="LabelRowCustomTitleText.Text" xml:space="preserve">
+    <value>Texto del título de la ventana</value>
+  </data>
+  <data name="LabelRowDisableVSync.Text" xml:space="preserve">
+    <value>Desactivar VSync</value>
+  </data>
+  <data name="LabelRowDisableVSync.ToolTip" xml:space="preserve">
+    <value>Mantiene el recuento de VSync de Unity en 0 mientras se ejecuta el juego.</value>
+  </data>
+  <data name="LabelRowFov.Text" xml:space="preserve">
+    <value>Modificar FOV / gran angular</value>
+  </data>
+  <data name="LabelRowFov.ToolTip" xml:space="preserve">
+    <value>Sustituye el campo de visión de la cámara (al apuntar se mantiene el zoom normal).</value>
+  </data>
+  <data name="LabelRowFovValue.Text" xml:space="preserve">
+    <value>Valor de FOV (grados)</value>
+  </data>
+  <data name="LabelRowPreventPopup.Text" xml:space="preserve">
+    <value>Evitar aviso de detección de FPS</value>
+  </data>
+  <data name="LabelRowPreventPopup.ToolTip" xml:space="preserve">
+    <value>Limita la tasa de fotogramas informada al juego a 60/45/30 para evitar el aviso de detección por FPS alto.</value>
+  </data>
+  <data name="LabelRowRenderScale.Text" xml:space="preserve">
+    <value>Escala de renderizado</value>
+  </data>
+  <data name="LabelRowRenderScale.ToolTip" xml:space="preserve">
+    <value>Sustituye la escala interna de resolución de renderizado; valores menores mejoran el rendimiento.</value>
+  </data>
+  <data name="LabelRowRenderScaleValue.Text" xml:space="preserve">
+    <value>Escala de renderizado (%)</value>
+  </data>
 </root>

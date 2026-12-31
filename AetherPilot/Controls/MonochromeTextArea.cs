@@ -177,6 +177,7 @@ namespace AetherPilot.Controls
         }
 
         private bool ScrollVisible => TotalLines() > VisibleLines();
+        internal bool CanScroll => ScrollVisible;
 
         private int MaxFirstLine()
             => Math.Max(0, TotalLines() - VisibleLines());
@@ -241,8 +242,11 @@ namespace AetherPilot.Controls
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
-            if (Enabled && ScrollVisible)
+            if (Enabled && ScrollVisible) {
                 HandleMouseWheel(e.Delta);
+                if (e is HandledMouseEventArgs handled)
+                    handled.Handled = true;
+            }
             base.OnMouseWheel(e);
         }
 

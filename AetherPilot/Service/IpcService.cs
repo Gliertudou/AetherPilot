@@ -29,6 +29,13 @@ namespace AetherPilot.Service
         private const long FramerateOffset = 4;   // int32
         private const long PowerSaveOffset = 8;   // bool
         private const long UseMobileUIOffset = 9; // bool
+        private const long PreventPopupOffset = 10;       // bool
+        private const long DisableVSyncOffset = 11;       // bool
+        private const long RenderScaleEnabledOffset = 12; // bool
+        private const long FovEnabledOffset = 13;         // bool
+        private const long AvailableMaskOffset = 14;      // uint8, written by the stub
+        private const long RenderScaleOffset = 16;        // float (0.10 - 3.00)
+        private const long FovOffset = 20;                // float (20 - 120)
 
         private readonly object _lock = new();
         private MemoryMappedFile? _sharedMemory;
@@ -72,6 +79,22 @@ namespace AetherPilot.Service
                 _accessor.Write(FramerateOffset, config.FPSTarget);
                 _accessor.Write(PowerSaveOffset, config.UsePowerSave);
                 _accessor.Write(UseMobileUIOffset, config.UseMobileUI);
+                _accessor.Write(PreventPopupOffset, config.PreventFpsPopup);
+                _accessor.Write(DisableVSyncOffset, config.DisableVSync);
+                _accessor.Write(RenderScaleEnabledOffset, config.RenderScaleEnabled);
+                _accessor.Write(FovEnabledOffset, config.FovEnabled);
+                _accessor.Write(RenderScaleOffset, Math.Clamp(config.RenderScalePercent, 10, 300) / 100f);
+                _accessor.Write(FovOffset, (float)Math.Clamp(config.FovValue, 20, 120));
+            }
+        }
+
+        /// <summary>Feature availability reported by the stub (bit 0 popup guard, 1 vsync, 2 render scale, 3 FOV).</summary>
+        public int AvailableFeatures
+        {
+            get
+            {
+                lock (_lock)
+                    return _accessor == null ? 0 : _accessor.ReadByte(AvailableMaskOffset);
             }
         }
 

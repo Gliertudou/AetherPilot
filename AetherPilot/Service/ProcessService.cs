@@ -29,6 +29,10 @@ namespace AetherPilot.Service
         private IntPtr _gameHandle = IntPtr.Zero;
         private int _gamePid;
         private int _observedGamePid;
+        private IntPtr _titleWindow = IntPtr.Zero;
+        private string _originalGameTitle = "";
+        private bool _customTitleApplied;
+        private long _lastTitlePollTick;
 
         /// <summary>Raised on a background thread when the tracked game exits and AutoClose is on (the app then shuts down completely).</summary>
         public event Action? AutoCloseRequested;
@@ -151,21 +155,20 @@ namespace AetherPilot.Service
                     // Link BetterGI for this game session (no-op when disabled or already linked)
                     _betterGiLink.OnGameStarted(gamePid);
 
-                    // FpsUnlock off: leave the game at its native frame rate (the stub is never loaded)
-                    if (_config.FpsUnlock && await AttachAsync(process, token)) {
-                        while (!process.HasExited && !token.IsCancellationRequested) {
+                    // FpsUnlock off: leave the game at its native frame rate (the stub is never loaded).
+                    // Even when the stub is not attached, keep polling so the custom window title still works.
+                    var attached = _config.FpsUnlock && await AttachAsync(process, token);
+                    while (!process.HasExited && !token.IsCancellationRequested) {
+                        if (attached)
                             _ipcService.Update();
-                            await Task.Delay(62, token);
-                        }
-                    }
-                    else {
-                        // don't retry against the same process, wait for the next one
-                        await process.WaitForExitAsync(token);
+                        UpdateGameWindowTitle(process);
+                        await Task.Delay(attached ? 62 : 250, token);
                     }
 
                     // Close the linked BetterGI immediately when the game exits
                     _betterGiLink.OnGameExited(gamePid);
                     _ipcService.OnGameExit();
+                    ResetGameWindowTitleState();
 
                     var trackedPid = _gamePid != 0 ? _gamePid : _observedGamePid;
                     if (_config.AutoClose && gamePid == trackedPid) {
@@ -192,6 +195,56 @@ namespace AetherPilot.Service
             }
 
             return await Task.Run(() => _ipcService.Attach(window, process), token);
+        }
+
+        /// <summary>
+        /// Applies (or restores) the custom game window title. Polled because the game may reset its title
+        /// after loading screens or focus changes. Runs on the background poll thread.
+        /// </summary>
+        private void UpdateGameWindowTitle(Process process)
+        {
+            if (_config.CustomTitleEnabled) {
+                var now = Environment.TickCount64;
+                if (now - _lastTitlePollTick < 400)
+                    return;
+                _lastTitlePollTick = now;
+
+                var hwnd = ProcessUtils.FindUnityWindow(process.Id);
+                if (hwnd == IntPtr.Zero)
+                    return;
+
+                if (_titleWindow != hwnd) {
+                    _titleWindow = hwnd;
+                    _originalGameTitle = ProcessUtils.GetWindowText(hwnd);
+                    _customTitleApplied = false;
+                }
+
+                var desired = string.IsNullOrWhiteSpace(_config.CustomTitle) ? "AetherPilot" : _config.CustomTitle.Trim();
+                if (desired.Length > 96)
+                    desired = desired[..96];
+                if (!string.Equals(ProcessUtils.GetWindowText(hwnd), desired, StringComparison.Ordinal))
+                    Native.SetWindowText(hwnd, desired);
+                _customTitleApplied = true;
+            }
+            else if (_customTitleApplied) {
+                RestoreGameWindowTitle();
+            }
+        }
+
+        private void RestoreGameWindowTitle()
+        {
+            if (_customTitleApplied && _titleWindow != IntPtr.Zero && Native.IsWindow(_titleWindow)) {
+                Native.SetWindowText(_titleWindow, string.IsNullOrEmpty(_originalGameTitle) ? "Genshin Impact" : _originalGameTitle);
+            }
+            ResetGameWindowTitleState();
+        }
+
+        private void ResetGameWindowTitleState()
+        {
+            _titleWindow = IntPtr.Zero;
+            _originalGameTitle = "";
+            _customTitleApplied = false;
+            _lastTitlePollTick = 0;
         }
 
         private string BuildCommandLine()
@@ -221,6 +274,7 @@ namespace AetherPilot.Service
         public void Dispose()
         {
             _cts.Cancel();
+            RestoreGameWindowTitle();
             _betterGiLink.Dispose();
             if (_gameHandle != IntPtr.Zero) {
                 Native.CloseHandle(_gameHandle);

@@ -4068,4 +4068,43 @@
   <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
     <value>Launches BetterGI 3 seconds after the game starts; closes it when the game exits</value>
   </data>
+  <data name="LabelRowCustomTitle.Text" xml:space="preserve">
+    <value>Custom Window Title</value>
+  </data>
+  <data name="LabelRowCustomTitle.ToolTip" xml:space="preserve">
+    <value>Replaces the game window title; the original title is restored when switched off.</value>
+  </data>
+  <data name="LabelRowCustomTitleText.Text" xml:space="preserve">
+    <value>Window Title Text</value>
+  </data>
+  <data name="LabelRowDisableVSync.Text" xml:space="preserve">
+    <value>Disable VSync</value>
+  </data>
+  <data name="LabelRowDisableVSync.ToolTip" xml:space="preserve">
+    <value>Keeps Unity&apos;s VSync count at 0 while the game is running.</value>
+  </data>
+  <data name="LabelRowFov.Text" xml:space="preserve">
+    <value>FOV / Wide Angle Override</value>
+  </data>
+  <data name="LabelRowFov.ToolTip" xml:space="preserve">
+    <value>Overrides the camera field of view (aiming keeps its normal zoom).</value>
+  </data>
+  <data name="LabelRowFovValue.Text" xml:space="preserve">
+    <value>FOV Value (degrees)</value>
+  </data>
+  <data name="LabelRowPreventPopup.Text" xml:space="preserve">
+    <value>Prevent FPS Detection Popup</value>
+  </data>
+  <data name="LabelRowPreventPopup.ToolTip" xml:space="preserve">
+    <value>Clamps the frame rate reported to the game to 60/45/30, avoiding the high-FPS detection popup.</value>
+  </data>
+  <data name="LabelRowRenderScale.Text" xml:space="preserve">
+    <value>Render Scale</value>
+  </data>
+  <data name="LabelRowRenderScale.ToolTip" xml:space="preserve">
+    <value>Overrides the internal render resolution scale; lower values improve performance.</value>
+  </data>
+  <data name="LabelRowRenderScaleValue.Text" xml:space="preserve">
+    <value>Render Scale (%)</value>
+  </data>
 </root>

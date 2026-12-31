@@ -1523,4 +1523,43 @@
   <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
     <value>ゲーム起動の 3 秒後に BetterGI を起動し、ゲーム終了時にすぐ閉じます</value>
   </data>
+  <data name="LabelRowCustomTitle.Text" xml:space="preserve">
+    <value>ウィンドウタイトルをカスタマイズ</value>
+  </data>
+  <data name="LabelRowCustomTitle.ToolTip" xml:space="preserve">
+    <value>ゲームウィンドウのタイトルを変更します。オフにすると元に戻ります。</value>
+  </data>
+  <data name="LabelRowCustomTitleText.Text" xml:space="preserve">
+    <value>タイトル文字列</value>
+  </data>
+  <data name="LabelRowDisableVSync.Text" xml:space="preserve">
+    <value>VSyncを無効化</value>
+  </data>
+  <data name="LabelRowDisableVSync.ToolTip" xml:space="preserve">
+    <value>ゲーム実行中、Unity の VSync カウントを 0 に保ちます。</value>
+  </data>
+  <data name="LabelRowFov.Text" xml:space="preserve">
+    <value>FOV / 広角変更</value>
+  </data>
+  <data name="LabelRowFov.ToolTip" xml:space="preserve">
+    <value>カメラの視野角を上書きします（エイム時は通常のズームを維持）。</value>
+  </data>
+  <data name="LabelRowFovValue.Text" xml:space="preserve">
+    <value>FOV値（度）</value>
+  </data>
+  <data name="LabelRowPreventPopup.Text" xml:space="preserve">
+    <value>FPS検出ポップアップを防止</value>
+  </data>
+  <data name="LabelRowPreventPopup.ToolTip" xml:space="preserve">
+    <value>ゲームに報告するフレームレートを 60/45/30 に丸め、高 FPS による検出ポップアップを防ぎます。</value>
+  </data>
+  <data name="LabelRowRenderScale.Text" xml:space="preserve">
+    <value>レンダースケール調整</value>
+  </data>
+  <data name="LabelRowRenderScale.ToolTip" xml:space="preserve">
+    <value>内部レンダリング解像度の倍率を上書きします。値が低いほど軽くなります。</value>
+  </data>
+  <data name="LabelRowRenderScaleValue.Text" xml:space="preserve">
+    <value>レンダースケール（%）</value>
+  </data>
 </root>

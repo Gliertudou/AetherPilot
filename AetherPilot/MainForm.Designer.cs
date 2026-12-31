@@ -668,9 +668,83 @@ namespace AetherPilot
             OptCardPerf.Controls.Add(LabelRowPriority);
             OptCardPerf.Controls.Add(ComboPriority);
 
+            // in-game tweaks card (formerly FocalorsLauncher plugin features)
+            OptCardGame = new CardPanel();
+            OptCardGame.Location = new Point(24, 416);
+            OptCardGame.Name = "OptCardGame";
+            OptCardGame.Size = new Size(364, 356);
+
+            LabelRowPreventPopup = new Label();
+            TogglePreventPopup = new ToggleSwitch();
+            AddToggleRow(OptCardGame, LabelRowPreventPopup, TogglePreventPopup, 0, "Prevent FPS Detection Popup");
+            LabelRowPreventPopup.Name = "LabelRowPreventPopup";
+            TogglePreventPopup.Name = "TogglePreventPopup";
+
+            LabelRowDisableVSync = new Label();
+            ToggleDisableVSync = new ToggleSwitch();
+            AddToggleRow(OptCardGame, LabelRowDisableVSync, ToggleDisableVSync, 1, "Disable VSync");
+            LabelRowDisableVSync.Name = "LabelRowDisableVSync";
+            ToggleDisableVSync.Name = "ToggleDisableVSync";
+
+            LabelRowRenderScale = new Label();
+            ToggleRenderScale = new ToggleSwitch();
+            AddToggleRow(OptCardGame, LabelRowRenderScale, ToggleRenderScale, 2, "Render Scale");
+            LabelRowRenderScale.Name = "LabelRowRenderScale";
+            ToggleRenderScale.Name = "ToggleRenderScale";
+
+            LabelRowRenderScaleValue = MakeRowLabel("LabelRowRenderScaleValue", "Render Scale (%)", 18, 8 + 3 * 40 + 12);
+            OptCardGame.Controls.Add(LabelRowRenderScaleValue);
+            InputRenderScale = new NumberStepper();
+            InputRenderScale.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputRenderScale.Location = new Point(252, 8 + 3 * 40 + 4);
+            InputRenderScale.Minimum = new decimal(new int[] { 10, 0, 0, 0 });
+            InputRenderScale.Maximum = new decimal(new int[] { 300, 0, 0, 0 });
+            InputRenderScale.Name = "InputRenderScale";
+            InputRenderScale.Size = new Size(86, 32);
+            InputRenderScale.TabIndex = 4;
+            InputRenderScale.Value = new decimal(new int[] { 100, 0, 0, 0 });
+            OptCardGame.Controls.Add(InputRenderScale);
+
+            LabelRowFov = new Label();
+            ToggleFov = new ToggleSwitch();
+            AddToggleRow(OptCardGame, LabelRowFov, ToggleFov, 4, "FOV / Wide Angle Override");
+            LabelRowFov.Name = "LabelRowFov";
+            ToggleFov.Name = "ToggleFov";
+
+            LabelRowFovValue = MakeRowLabel("LabelRowFovValue", "FOV Value (degrees)", 18, 8 + 5 * 40 + 12);
+            OptCardGame.Controls.Add(LabelRowFovValue);
+            InputFov = new NumberStepper();
+            InputFov.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputFov.Location = new Point(252, 8 + 5 * 40 + 4);
+            InputFov.Minimum = new decimal(new int[] { 20, 0, 0, 0 });
+            InputFov.Maximum = new decimal(new int[] { 120, 0, 0, 0 });
+            InputFov.Name = "InputFov";
+            InputFov.Size = new Size(86, 32);
+            InputFov.TabIndex = 7;
+            InputFov.Value = new decimal(new int[] { 45, 0, 0, 0 });
+            OptCardGame.Controls.Add(InputFov);
+
+            LabelRowCustomTitle = new Label();
+            ToggleCustomTitle = new ToggleSwitch();
+            AddToggleRow(OptCardGame, LabelRowCustomTitle, ToggleCustomTitle, 6, "Custom Window Title");
+            LabelRowCustomTitle.Name = "LabelRowCustomTitle";
+            ToggleCustomTitle.Name = "ToggleCustomTitle";
+
+            LabelRowCustomTitleText = MakeRowLabel("LabelRowCustomTitleText", "Window Title Text", 18, 8 + 7 * 40 + 8);
+            OptCardGame.Controls.Add(LabelRowCustomTitleText);
+            InputCustomTitle = new MonochromeTextBox();
+            InputCustomTitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            InputCustomTitle.Location = new Point(18, 8 + 7 * 40 + 28);
+            InputCustomTitle.MaxLength = 96;
+            InputCustomTitle.Name = "InputCustomTitle";
+            InputCustomTitle.Size = new Size(328, 28);
+            InputCustomTitle.TabIndex = 10;
+            InputCustomTitle.Text = "AetherPilot";
+            OptCardGame.Controls.Add(InputCustomTitle);
+
             // dll card
             OptCardDll = new CardPanel();
-            OptCardDll.Location = new Point(24, 416);
+            OptCardDll.Location = new Point(24, 794);
             OptCardDll.Name = "OptCardDll";
             OptCardDll.Size = new Size(364, 236);
 
@@ -723,6 +797,7 @@ namespace AetherPilot
             OptCardDll.Controls.Add(LabelDllOrder);
 
             PageOptionsScroll.Controls.Add(OptCardDll);
+            PageOptionsScroll.Controls.Add(OptCardGame);
             PageOptionsScroll.Controls.Add(OptCardPerf);
             PageOptionsScroll.Controls.Add(OptCardDisplay);
 
@@ -1070,6 +1145,23 @@ namespace AetherPilot
         private ToggleSwitch ToggleStartMinimized;
         private Label LabelRowSuspendLoad;
         private ToggleSwitch ToggleSuspendLoad;
+        private CardPanel OptCardGame;
+        private Label LabelRowPreventPopup;
+        private ToggleSwitch TogglePreventPopup;
+        private Label LabelRowDisableVSync;
+        private ToggleSwitch ToggleDisableVSync;
+        private Label LabelRowRenderScale;
+        private ToggleSwitch ToggleRenderScale;
+        private Label LabelRowRenderScaleValue;
+        private NumberStepper InputRenderScale;
+        private Label LabelRowFov;
+        private ToggleSwitch ToggleFov;
+        private Label LabelRowFovValue;
+        private NumberStepper InputFov;
+        private Label LabelRowCustomTitle;
+        private ToggleSwitch ToggleCustomTitle;
+        private Label LabelRowCustomTitleText;
+        private MonochromeTextBox InputCustomTitle;
         private CardPanel OptCardDll;
         private Label LabelDllOrder;
         private ListBox ListBoxDlls;

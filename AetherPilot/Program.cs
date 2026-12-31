@@ -12,7 +12,7 @@ namespace AetherPilot
         private const string EventName = "B2ABB8F2-E6B2-4E31-8A11-15F969ADF755";
 
         /// <summary>Shown as major.minor.build in the about box.</summary>
-        public const int Version = 31100;
+        public const int Version = 31201;
 
         [STAThread]
         private static int Main(string[] args)

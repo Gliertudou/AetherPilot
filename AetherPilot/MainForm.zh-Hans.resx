@@ -1523,4 +1523,43 @@
   <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
     <value>游戏启动 3 秒后自动启动 BetterGI，游戏关闭时立即关闭 BetterGI</value>
   </data>
+  <data name="LabelRowCustomTitle.Text" xml:space="preserve">
+    <value>自定义窗口标题</value>
+  </data>
+  <data name="LabelRowCustomTitle.ToolTip" xml:space="preserve">
+    <value>替换游戏窗口标题，关闭开关后恢复原标题。</value>
+  </data>
+  <data name="LabelRowCustomTitleText.Text" xml:space="preserve">
+    <value>窗口标题文字</value>
+  </data>
+  <data name="LabelRowDisableVSync.Text" xml:space="preserve">
+    <value>禁用垂直同步</value>
+  </data>
+  <data name="LabelRowDisableVSync.ToolTip" xml:space="preserve">
+    <value>游戏运行时将 Unity 垂直同步次数保持为 0。</value>
+  </data>
+  <data name="LabelRowFov.Text" xml:space="preserve">
+    <value>FOV / 广角修改</value>
+  </data>
+  <data name="LabelRowFov.ToolTip" xml:space="preserve">
+    <value>覆盖相机视野角度，瞄准时保持正常缩放。</value>
+  </data>
+  <data name="LabelRowFovValue.Text" xml:space="preserve">
+    <value>FOV 数值（度）</value>
+  </data>
+  <data name="LabelRowPreventPopup.Text" xml:space="preserve">
+    <value>解帧防弹窗</value>
+  </data>
+  <data name="LabelRowPreventPopup.ToolTip" xml:space="preserve">
+    <value>将上报给游戏的帧率归一到 60/45/30，避免高帧率触发检测弹窗。</value>
+  </data>
+  <data name="LabelRowRenderScale.Text" xml:space="preserve">
+    <value>渲染精度调节</value>
+  </data>
+  <data name="LabelRowRenderScale.ToolTip" xml:space="preserve">
+    <value>覆盖内部渲染分辨率比例，数值越低越省性能。</value>
+  </data>
+  <data name="LabelRowRenderScaleValue.Text" xml:space="preserve">
+    <value>渲染精度（%）</value>
+  </data>
 </root>
