@@ -261,4 +261,7 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
   <data name="PickupListsWhitelistOnHint" xml:space="preserve">
     <value>Whitelist mode enabled · click "Save Lists" to apply</value>
   </data>
+  <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
+    <value>Failed to launch BetterGI: {0}. Make sure BetterGI is installed and has been run at least once so the bettergi:// protocol is registered.</value>
+  </data>
 </root>

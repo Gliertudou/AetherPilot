@@ -183,7 +183,7 @@ namespace AetherPilot
             CardToggles = new CardPanel();
             CardToggles.Location = new Point(24, 464);
             CardToggles.Name = "CardToggles";
-            CardToggles.Size = new Size(372, 288);
+            CardToggles.Size = new Size(372, 328);
 
             LabelRowFpsUnlock = new Label();
             ToggleFpsUnlock = new ToggleSwitch();
@@ -227,14 +227,20 @@ namespace AetherPilot
             CBAutoStart.Name = "CBAutoStart";
             ToggleAutoStart.Name = "ToggleAutoStart";
 
-            AddSeparators(CardToggles, 7, 40, 8, 18, 356);
+            LabelRowBetterGi = new Label();
+            ToggleBetterGiLink = new ToggleSwitch();
+            AddToggleRow(CardToggles, LabelRowBetterGi, ToggleBetterGiLink, 7, "Link BetterGI");
+            LabelRowBetterGi.Name = "LabelRowBetterGi";
+            ToggleBetterGiLink.Name = "ToggleBetterGiLink";
+
+            AddSeparators(CardToggles, 8, 40, 8, 18, 356);
 
             LabelSwitchesHint = new Label();
             LabelSwitchesHint.AutoSize = true;
             LabelSwitchesHint.BackColor = Color.Transparent;
             LabelSwitchesHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             LabelSwitchesHint.ForeColor = Theme.TextSecondary;
-            LabelSwitchesHint.Location = new Point(28, 764);
+            LabelSwitchesHint.Location = new Point(28, 804);
             LabelSwitchesHint.Name = "LabelSwitchesHint";
             LabelSwitchesHint.Text = "Changes are saved immediately";
 
@@ -866,6 +872,7 @@ namespace AetherPilot
             ToolTipMain.SetToolTip(CBAutoStart, "This will take effect on subsequent launch");
             ToolTipMain.SetToolTip(ToggleSuspendLoad, "Starts the game suspended so DLLs load before it runs; uncheck if the game crashes");
             ToolTipMain.SetToolTip(TogglePickupPage, "Loads the built-in Autopickup plugin into the game when launching it");
+            ToolTipMain.SetToolTip(LabelRowBetterGi, "Launches BetterGI 3 seconds after the game starts and closes it when the game exits");
 
             NotifyIconMain = new NotifyIcon(components);
             NotifyIconMain.BalloonTipIcon = ToolTipIcon.Info;
@@ -1007,6 +1014,8 @@ namespace AetherPilot
         private ToggleSwitch ToggleAutoClose;
         private Label CBAutoStart;
         private ToggleSwitch ToggleAutoStart;
+        private Label LabelRowBetterGi;
+        private ToggleSwitch ToggleBetterGiLink;
         private Label LabelSwitchesHint;
 
         private Label LabelPickupTitle;

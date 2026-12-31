@@ -1517,4 +1517,10 @@
   <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
     <value>一時的な除外リストをクリア</value>
   </data>
+  <data name="LabelRowBetterGi.Text" xml:space="preserve">
+    <value>BetterGI 連動起動</value>
+  </data>
+  <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
+    <value>ゲーム起動の 3 秒後に BetterGI を起動し、ゲーム終了時にすぐ閉じます</value>
+  </data>
 </root>

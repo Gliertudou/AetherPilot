@@ -22,6 +22,9 @@ namespace AetherPilot.Model
         /// <summary>Built-in Auto Pickup plugin: inject plugins\Autopickup\Autopickup.dll together with the fps stub. Default on.</summary>
         public bool AutoPickup { get; set; } = true;
 
+        /// <summary>Start BetterGI 3 seconds after the game starts and kill it when the game exits. Default off.</summary>
+        public bool LinkBetterGi { get; set; }
+
         public int FPSTarget { get; set; } = 120;
         public int CustomResX { get; set; } = 1920;
         public int CustomResY { get; set; } = 1080;

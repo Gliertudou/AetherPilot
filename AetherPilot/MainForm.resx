@@ -4062,4 +4062,10 @@
   <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
     <value>Clear Temporary Blacklist</value>
   </data>
+  <data name="LabelRowBetterGi.Text" xml:space="preserve">
+    <value>Link BetterGI</value>
+  </data>
+  <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
+    <value>Launches BetterGI 3 seconds after the game starts; closes it when the game exits</value>
+  </data>
 </root>

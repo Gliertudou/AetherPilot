@@ -59,6 +59,7 @@ namespace AetherPilot
             _processService = processService;
             _hdrService = hdrService;
             _processService.AutoCloseRequested += OnAutoCloseRequested;
+            _processService.BetterGiLaunchFailed += OnBetterGiLaunchFailed;
 
             _pages = new[] { HomePage, PickupPage, OptionsPage, MorePage };
 
@@ -103,6 +104,7 @@ namespace AetherPilot
             ToggleMobileUI.CheckedChanged += FeatureToggle_CheckedChanged;
             ToggleAutoClose.CheckedChanged += FeatureToggle_CheckedChanged;
             ToggleAutoStart.CheckedChanged += FeatureToggle_CheckedChanged;
+            ToggleBetterGiLink.CheckedChanged += FeatureToggle_CheckedChanged;
 
             // pickup lists: draft state is saved explicitly with the Save Lists button
             ToggleWhitelistMode.CheckedChanged += ListsDraft_Changed;
@@ -249,6 +251,7 @@ namespace AetherPilot
             _config.UseMobileUI = ToggleMobileUI.Checked;
             _config.AutoClose = ToggleAutoClose.Checked;
             _config.AutoStart = ToggleAutoStart.Checked;
+            _config.LinkBetterGi = ToggleBetterGiLink.Checked;
 
             _configService.Save();
 
@@ -323,6 +326,7 @@ namespace AetherPilot
                 ToggleMobileUI.Checked = _config.UseMobileUI;
                 ToggleAutoClose.Checked = _config.AutoClose;
                 ToggleAutoStart.Checked = _config.AutoStart;
+                ToggleBetterGiLink.Checked = _config.LinkBetterGi;
                 ToggleBorderless.Checked = _config.PopupWindow;
                 ToggleFullscreen.Checked = _config.Fullscreen;
                 ToggleExclusive.Checked = _config.IsExclusiveFullscreen;
@@ -842,6 +846,34 @@ namespace AetherPilot
                 ClientSize = new Size(newW, newH);
         }
 
+        private void OnBetterGiLaunchFailed(string error)
+        {
+            if (_exiting || IsDisposed)
+                return;
+
+            void ShowBalloon()
+            {
+                if (_exiting || IsDisposed)
+                    return;
+                try {
+                    NotifyIconMain.Visible = true;
+                    NotifyIconMain.ShowBalloonTip(4000, Strings.AppName,
+                        string.Format(Strings.BetterGiLaunchFailedFormat, error), ToolTipIcon.Warning);
+                }
+                catch {
+                    // best effort notification only
+                }
+            }
+
+            try {
+                if (IsHandleCreated)
+                    BeginInvoke(new Action(ShowBalloon));
+            }
+            catch (InvalidOperationException) {
+                // form already closing or disposed
+            }
+        }
+
         private void OnAutoCloseRequested()
         {
             if (_exiting || IsDisposed)
@@ -876,6 +908,7 @@ namespace AetherPilot
                 return;
             _exiting = true;
 
+            try { _processService.CloseLinkedBetterGi(); } catch { /* best effort */ }
             try { _configService.Save(); } catch { /* best effort */ }
             try {
                 NotifyIconMain.Visible = false;

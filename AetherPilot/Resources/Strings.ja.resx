@@ -261,4 +261,7 @@
   <data name="PickupListsWhitelistOnHint" xml:space="preserve">
     <value>ホワイトリストモードをオンにしました · 「リストを保存」で反映されます</value>
   </data>
+  <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
+    <value>BetterGI を起動できませんでした：{0}。BetterGI がインストールされ、一度以上起動して bettergi:// プロトコルが登録されているか確認してください。</value>
+  </data>
 </root>

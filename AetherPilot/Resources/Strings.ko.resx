@@ -261,4 +261,7 @@
   <data name="PickupListsWhitelistOnHint" xml:space="preserve">
     <value>화이트리스트 모드 켜짐 · "목록 저장"을 눌러야 적용됩니다</value>
   </data>
+  <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
+    <value>BetterGI를 실행하지 못했습니다: {0}. BetterGI가 설치되어 있고 한 번 이상 실행되어 bettergi:// 프로토콜이 등록되었는지 확인하세요.</value>
+  </data>
 </root>

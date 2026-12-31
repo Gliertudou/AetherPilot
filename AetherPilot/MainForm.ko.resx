@@ -1517,4 +1517,10 @@
   <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
     <value>임시 차단 목록 비우기</value>
   </data>
+  <data name="LabelRowBetterGi.Text" xml:space="preserve">
+    <value>BetterGI 연동 실행</value>
+  </data>
+  <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
+    <value>게임 시작 3초 후 BetterGI를 실행하고, 게임이 종료되면 즉시 닫습니다</value>
+  </data>
 </root>

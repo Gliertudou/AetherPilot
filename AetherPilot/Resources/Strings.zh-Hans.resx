@@ -261,4 +261,7 @@
   <data name="PickupListsWhitelistOnHint" xml:space="preserve">
     <value>已开启白名单模式 · 点击“保存名单”后生效</value>
   </data>
+  <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
+    <value>无法启动 BetterGI：{0}。请确认已安装 BetterGI，并至少运行过一次以注册 bettergi:// 协议。</value>
+  </data>
 </root>

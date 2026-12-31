@@ -261,4 +261,7 @@
   <data name="PickupListsWhitelistOnHint" xml:space="preserve">
     <value>Режим белого списка включён · нажмите «Сохранить списки», чтобы применить</value>
   </data>
+  <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
+    <value>Не удалось запустить BetterGI: {0}. Убедитесь, что BetterGI установлен и хотя бы раз запускался, чтобы зарегистрировать протокол bettergi://.</value>
+  </data>
 </root>

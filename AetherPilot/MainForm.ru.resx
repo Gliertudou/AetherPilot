@@ -1517,4 +1517,10 @@
   <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
     <value>Очистить временный чёрный список</value>
   </data>
+  <data name="LabelRowBetterGi.Text" xml:space="preserve">
+    <value>Связать с BetterGI</value>
+  </data>
+  <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
+    <value>Запускает BetterGI через 3 секунды после старта игры и закрывает его при выходе из игры</value>
+  </data>
 </root>

@@ -24,6 +24,7 @@ namespace AetherPilot.Service
         private readonly Config _config;
         private readonly IpcService _ipcService;
         private readonly HdrService _hdrService;
+        private readonly BetterGiLinkService _betterGiLink;
 
         private IntPtr _gameHandle = IntPtr.Zero;
         private int _gamePid;
@@ -32,11 +33,15 @@ namespace AetherPilot.Service
         /// <summary>Raised on a background thread when the tracked game exits and AutoClose is on (the app then shuts down completely).</summary>
         public event Action? AutoCloseRequested;
 
+        /// <summary>Raised on a background thread when the BetterGI link could not start BetterGI.</summary>
+        public event Action<string>? BetterGiLaunchFailed;
+
         public ProcessService(ConfigService configService, IpcService ipcService, HdrService hdrService)
         {
             _config = configService.Config;
             _ipcService = ipcService;
             _hdrService = hdrService;
+            _betterGiLink = new BetterGiLinkService(_config, error => BetterGiLaunchFailed?.Invoke(error));
 
             _ = Task.Run(UnlockerPoll, _cts.Token);
         }
@@ -93,6 +98,7 @@ namespace AetherPilot.Service
             _gameHandle = pi.hProcess;
 
             Native.CloseHandle(pi.hThread);
+            _betterGiLink.OnGameStarted(_gamePid);
             return true;
         }
 
@@ -126,13 +132,24 @@ namespace AetherPilot.Service
                     await Task.Delay(1000, token);
 
                     using var process = FindGameProcess();
-                    if (process == null)
+                    if (process == null) {
+                        // The game may have exited before the first poll (e.g. right after StartGame).
+                        // If we launched it ourselves and its handle is still alive, keep the pending link session.
+                        var launchedGameAlive = _gameHandle != IntPtr.Zero
+                            && Native.GetExitCodeProcess(_gameHandle, out var launchedExitCode)
+                            && launchedExitCode == Native.STILL_ACTIVE;
+                        if (!launchedGameAlive)
+                            _betterGiLink.OnGameExited();
                         continue;
+                    }
 
                     // also track a game started outside the unlocker (launcher / already running), so AutoClose covers it too
                     var gamePid = process.Id;
                     if (_gamePid == 0 && _observedGamePid != gamePid)
                         _observedGamePid = gamePid;
+
+                    // Link BetterGI for this game session (no-op when disabled or already linked)
+                    _betterGiLink.OnGameStarted(gamePid);
 
                     // FpsUnlock off: leave the game at its native frame rate (the stub is never loaded)
                     if (_config.FpsUnlock && await AttachAsync(process, token)) {
@@ -146,6 +163,8 @@ namespace AetherPilot.Service
                         await process.WaitForExitAsync(token);
                     }
 
+                    // Close the linked BetterGI immediately when the game exits
+                    _betterGiLink.OnGameExited(gamePid);
                     _ipcService.OnGameExit();
 
                     var trackedPid = _gamePid != 0 ? _gamePid : _observedGamePid;
@@ -196,9 +215,13 @@ namespace AetherPilot.Service
         private static void ShowError(string message)
             => MessageBox.Show(message, Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
 
+        /// <summary>Immediately cancels any pending BetterGI launch and closes a BetterGI started for the current game.</summary>
+        public void CloseLinkedBetterGi() => _betterGiLink.OnAppExit();
+
         public void Dispose()
         {
             _cts.Cancel();
+            _betterGiLink.Dispose();
             if (_gameHandle != IntPtr.Zero) {
                 Native.CloseHandle(_gameHandle);
                 _gameHandle = IntPtr.Zero;

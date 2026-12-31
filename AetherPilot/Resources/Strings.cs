@@ -124,5 +124,8 @@ namespace AetherPilot.Resources
 
         /// <summary>{0}: error</summary>
         public static string PickupTempBlacklistReadFailedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string BetterGiLaunchFailedFormat => Get();
     }
 }

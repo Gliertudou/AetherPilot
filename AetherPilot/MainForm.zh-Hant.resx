@@ -1517,4 +1517,10 @@
   <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
     <value>清空暫存封鎖清單</value>
   </data>
+  <data name="LabelRowBetterGi.Text" xml:space="preserve">
+    <value>聯動啟動 BetterGI</value>
+  </data>
+  <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
+    <value>遊戲啟動 3 秒後自動啟動 BetterGI，遊戲關閉時立即關閉 BetterGI</value>
+  </data>
 </root>

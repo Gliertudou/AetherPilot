@@ -261,4 +261,7 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="PickupListsWhitelistOnHint" xml:space="preserve">
     <value>Modo lista blanca activado · pulsa «Guardar listas» para aplicar</value>
   </data>
+  <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
+    <value>No se pudo iniciar BetterGI: {0}. Asegúrate de que BetterGI esté instalado y se haya ejecutado al menos una vez para registrar el protocolo bettergi://.</value>
+  </data>
 </root>

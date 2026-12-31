@@ -1517,4 +1517,10 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
     <value>Vaciar lista negra temporal</value>
   </data>
+  <data name="LabelRowBetterGi.Text" xml:space="preserve">
+    <value>Vincular BetterGI</value>
+  </data>
+  <data name="LabelRowBetterGi.ToolTip" xml:space="preserve">
+    <value>Inicia BetterGI 3 segundos después de iniciar el juego y lo cierra al salir del juego</value>
+  </data>
 </root>
