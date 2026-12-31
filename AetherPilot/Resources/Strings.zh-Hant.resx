@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -242,5 +242,23 @@
   </data>
   <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
     <value>已清空 · 目前 {0} 項</value>
+  </data>
+  <data name="PickupListsPresetSwitchedFormat" xml:space="preserve">
+    <value>已切換到黑名單預設 {0} · 點擊「儲存名單」後生效</value>
+  </data>
+  <data name="PickupListsErrorNoPermission" xml:space="preserve">
+    <value>沒有寫入權限，請檢查檔案是否唯讀，或被安全軟體攔截。</value>
+  </data>
+  <data name="PickupListsWhitelistOffHint" xml:space="preserve">
+    <value>已關閉白名單模式 · 點擊「儲存名單」後生效</value>
+  </data>
+  <data name="PickupListsErrorIoFormat" xml:space="preserve">
+    <value>寫入檔案時發生錯誤：{0}</value>
+  </data>
+  <data name="PickupListsErrorFileInUse" xml:space="preserve">
+    <value>設定檔正被其他程式占用，請關閉占用它的程式後重試。</value>
+  </data>
+  <data name="PickupListsWhitelistOnHint" xml:space="preserve">
+    <value>已開啟白名單模式 · 點擊「儲存名單」後生效</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -242,5 +242,23 @@
   </data>
   <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
     <value>Очищено · теперь {0}</value>
+  </data>
+  <data name="PickupListsPresetSwitchedFormat" xml:space="preserve">
+    <value>Выбран пресет чёрного списка {0} · нажмите «Сохранить списки», чтобы применить</value>
+  </data>
+  <data name="PickupListsErrorNoPermission" xml:space="preserve">
+    <value>Нет прав на запись. Проверьте, не установлен ли для файла атрибут «только чтение» и не блокирует ли его антивирус.</value>
+  </data>
+  <data name="PickupListsWhitelistOffHint" xml:space="preserve">
+    <value>Режим белого списка выключен · нажмите «Сохранить списки», чтобы применить</value>
+  </data>
+  <data name="PickupListsErrorIoFormat" xml:space="preserve">
+    <value>Не удалось записать файл: {0}</value>
+  </data>
+  <data name="PickupListsErrorFileInUse" xml:space="preserve">
+    <value>Файл конфигурации занят другой программой. Закройте её и повторите попытку.</value>
+  </data>
+  <data name="PickupListsWhitelistOnHint" xml:space="preserve">
+    <value>Режим белого списка включён · нажмите «Сохранить списки», чтобы применить</value>
   </data>
 </root>

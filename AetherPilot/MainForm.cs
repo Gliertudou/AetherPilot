@@ -13,6 +13,19 @@ namespace AetherPilot
         private const string RepoUrl = "https://github.com/Gliertudou/AetherPilot";
         private const int NavBarHeight = 92;
         private const int MaxContentWidth = 720;
+
+        /// <summary>Test hook: when set, responsive layout uses this DPI instead of the monitor's runtime DPI.</summary>
+        internal static int LayoutDpiOverride = 0;
+
+        private float LayoutScale
+        {
+            get {
+                var dpi = LayoutDpiOverride > 0 ? LayoutDpiOverride : DeviceDpi;
+                return dpi > 0 ? dpi / 96f : 1f;
+            }
+        }
+
+        private int S(float logicalPx) => (int)Math.Round(logicalPx * LayoutScale);
         private bool _layingOut;
 
         private readonly ConfigService _configService;
@@ -78,6 +91,7 @@ namespace AetherPilot
 
             // home: target FPS — the big number field and the elastic slider
             InputFPS.ValueChanged += InputFPS_ValueChanged;
+            InputFPS.PreviewChanged += InputFPS_PreviewChanged;
             SliderFPS.ValueChanged += SliderFPS_ValueChanged;
 
             // home: independent feature switches, saved the moment they change
@@ -125,6 +139,29 @@ namespace AetherPilot
                 _syncing = false;
             }
             _configService.Save();
+        }
+
+        /// <summary>Lets the elastic slider and its badge follow typed digits before Enter/focus loss commits the value.</summary>
+        private void InputFPS_PreviewChanged(object? sender, EventArgs e)
+        {
+            if (_initializing)
+                return;
+            int target;
+            if (!InputFPS.IsEditing)
+                target = Math.Clamp((int)InputFPS.Value, ConfigService.MinFps, ConfigService.MaxFps);
+            else if (InputFPS.PreviewValue is decimal preview)
+                target = Math.Clamp((int)preview, ConfigService.MinFps, ConfigService.MaxFps);
+            else
+                return;
+
+            _syncing = true;
+            try {
+                if (SliderFPS.Value != target)
+                    SliderFPS.Value = target;
+            }
+            finally {
+                _syncing = false;
+            }
         }
 
         private void SliderFPS_ValueChanged(object? sender, EventArgs e)
@@ -407,8 +444,10 @@ namespace AetherPilot
             _layingOut = true;
             SuspendLayout();
             try {
-                PageHost.Bounds = new Rectangle(0, 80, width, Math.Max(180, height - 80 - NavBarHeight));
-                NavBar.Bounds = new Rectangle(0, Math.Max(0, height - NavBarHeight), width, NavBarHeight);
+                var top = S(80);
+                var navHeight = S(NavBarHeight);
+                PageHost.Bounds = new Rectangle(0, top, width, Math.Max(S(180), height - top - navHeight));
+                NavBar.Bounds = new Rectangle(0, Math.Max(0, height - navHeight), width, navHeight);
 
                 LayoutHomePage(width);
                 LayoutPickupPage(width);
@@ -421,18 +460,18 @@ namespace AetherPilot
             }
         }
 
-        private static int ContentCardWidth(int pageWidth)
-            => Math.Clamp(pageWidth - 48, 280, MaxContentWidth);
+        private int ContentCardWidth(int pageWidth)
+            => Math.Clamp(pageWidth - S(48), S(280), S(MaxContentWidth));
 
-        private static void LayoutToggleCard(CardPanel card)
+        private void LayoutToggleCard(CardPanel card)
         {
             foreach (Control child in card.Controls) {
                 if (child is ToggleSwitch toggle) {
-                    toggle.Left = card.Width - 18 - toggle.Width;
+                    toggle.Left = card.Width - S(18) - toggle.Width;
                 }
                 else if (child.Name != null && child.Name.StartsWith("RowSeparator", StringComparison.Ordinal)) {
-                    child.Left = 16;
-                    child.Width = Math.Max(0, card.Width - 32);
+                    child.Left = S(16);
+                    child.Width = Math.Max(0, card.Width - S(32));
                 }
             }
         }
@@ -441,17 +480,17 @@ namespace AetherPilot
         {
             var cardW = ContentCardWidth(pageWidth);
             var left = (pageWidth - cardW) / 2;
-            var labelLeft = left + 4;
+            var labelLeft = left + S(4);
 
             LabelFpsTarget.Left = labelLeft;
             CardFps.Left = left;
             CardFps.Width = cardW;
-            SliderFPS.Left = 8;
-            SliderFPS.Width = Math.Max(80, cardW - 16);
+            SliderFPS.Left = S(8);
+            SliderFPS.Width = Math.Max(S(80), cardW - S(16));
 
             CardStatus.Left = left;
             CardStatus.Width = cardW;
-            LabelHomeStatus.Width = Math.Max(60, cardW - 36);
+            LabelHomeStatus.Width = Math.Max(S(60), cardW - S(36));
 
             BtnStartGame.Left = left;
             BtnStartGame.Width = cardW;
@@ -470,51 +509,51 @@ namespace AetherPilot
             var cardW = ContentCardWidth(pageWidth);
             var left = (pageWidth - cardW) / 2;
 
-            LabelPickupTitle.Left = left + 4;
+            LabelPickupTitle.Left = left + S(4);
             CardPickup.Left = left;
             CardPickup.Width = cardW;
-            TogglePickupPage.Left = CardPickup.Width - 18 - TogglePickupPage.Width;
-            LabelPickupNote2.Width = Math.Max(60, CardPickup.Width - 36);
+            TogglePickupPage.Left = CardPickup.Width - S(18) - TogglePickupPage.Width;
+            LabelPickupNote2.Width = Math.Max(S(60), CardPickup.Width - S(36));
             if (CardPickup.Controls["PickupSeparator"] is Control sep) {
-                sep.Left = 16;
-                sep.Width = Math.Max(0, CardPickup.Width - 32);
+                sep.Left = S(16);
+                sep.Width = Math.Max(0, CardPickup.Width - S(32));
             }
-            BtnOpenPickupConfig.Left = 16;
-            BtnOpenPickupConfig.Width = Math.Max(80, CardPickup.Width - 32);
+            BtnOpenPickupConfig.Left = S(16);
+            BtnOpenPickupConfig.Width = Math.Max(S(80), CardPickup.Width - S(32));
 
-            LabelPickupListsTitle.Left = left + 4;
+            LabelPickupListsTitle.Left = left + S(4);
             CardPickupLists.Left = left;
             CardPickupLists.Width = cardW;
-            ToggleWhitelistMode.Left = CardPickupLists.Width - 18 - ToggleWhitelistMode.Width;
-            LabelWhitelistModeHint.Width = Math.Max(60, CardPickupLists.Width - 36);
+            ToggleWhitelistMode.Left = CardPickupLists.Width - S(18) - ToggleWhitelistMode.Width;
+            LabelWhitelistModeHint.Width = Math.Max(S(60), CardPickupLists.Width - S(36));
             if (CardPickupLists.Controls["PickupListsSeparator"] is Control listSep) {
-                listSep.Left = 16;
-                listSep.Width = Math.Max(0, CardPickupLists.Width - 32);
+                listSep.Left = S(16);
+                listSep.Width = Math.Max(0, CardPickupLists.Width - S(32));
             }
             // Preset buttons 1·2·3 pinned to the right edge, right-to-left.
-            var preset3 = CardPickupLists.Width - 18 - BtnPreset3.Width;
-            var preset2 = preset3 - 6 - BtnPreset2.Width;
-            var preset1 = preset2 - 6 - BtnPreset1.Width;
+            var preset3 = CardPickupLists.Width - S(18) - BtnPreset3.Width;
+            var preset2 = preset3 - S(6) - BtnPreset2.Width;
+            var preset1 = preset2 - S(6) - BtnPreset1.Width;
             BtnPreset1.Left = preset1;
             BtnPreset2.Left = preset2;
             BtnPreset3.Left = preset3;
             foreach (var box in new[] { TextBoxBlacklist, TextBoxWhitelist }) {
-                box.Left = 18;
-                box.Width = Math.Max(80, CardPickupLists.Width - 36);
+                box.Left = S(18);
+                box.Width = Math.Max(S(80), CardPickupLists.Width - S(36));
             }
-            BtnSaveLists.Left = 18;
-            BtnSaveLists.Width = Math.Max(80, CardPickupLists.Width - 36);
-            LabelListsStatus.Left = 18;
-            LabelListsStatus.Width = Math.Max(80, CardPickupLists.Width - 36);
+            BtnSaveLists.Left = S(18);
+            BtnSaveLists.Width = Math.Max(S(80), CardPickupLists.Width - S(36));
+            LabelListsStatus.Left = S(18);
+            LabelListsStatus.Width = Math.Max(S(80), CardPickupLists.Width - S(36));
             if (CardPickupLists.Controls["PickupBlackSeparator"] is Control blackSep) {
-                blackSep.Left = 16;
-                blackSep.Width = Math.Max(0, CardPickupLists.Width - 32);
+                blackSep.Left = S(16);
+                blackSep.Width = Math.Max(0, CardPickupLists.Width - S(32));
             }
-            LabelTempBlacklistHint.Width = Math.Max(60, CardPickupLists.Width - 36);
-            BtnClearTempBlacklist.Left = 18;
-            BtnClearTempBlacklist.Width = Math.Max(80, CardPickupLists.Width - 36);
-            LabelTempBlacklistStatus.Left = 18;
-            LabelTempBlacklistStatus.Width = Math.Max(80, CardPickupLists.Width - 36);
+            LabelTempBlacklistHint.Width = Math.Max(S(60), CardPickupLists.Width - S(36));
+            BtnClearTempBlacklist.Left = S(18);
+            BtnClearTempBlacklist.Width = Math.Max(S(80), CardPickupLists.Width - S(36));
+            LabelTempBlacklistStatus.Left = S(18);
+            LabelTempBlacklistStatus.Width = Math.Max(S(80), CardPickupLists.Width - S(36));
         }
 
         // ---------------------------------------------------------------- auto pickup lists
@@ -561,6 +600,8 @@ namespace AetherPilot
                 _loadingLists = false;
             }
             UpdatePresetButtonStyles();
+            _listsDirty = true;
+            LabelListsStatus.Text = string.Format(Strings.PickupListsPresetSwitchedFormat, target + 1);
         }
 
         private void UpdatePresetButtonStyles()
@@ -582,6 +623,13 @@ namespace AetherPilot
         {
             if (_loadingLists)
                 return;
+            if (ReferenceEquals(sender, ToggleWhitelistMode)) {
+                _listsDirty = true;
+                LabelListsStatus.Text = ToggleWhitelistMode.Checked
+                    ? Strings.PickupListsWhitelistOnHint
+                    : Strings.PickupListsWhitelistOffHint;
+                return;
+            }
             MarkListsDirty();
         }
 
@@ -685,56 +733,56 @@ namespace AetherPilot
             var cardW = ContentCardWidth(pageWidth);
             var left = (pageWidth - cardW) / 2;
 
-            LabelOptionsTitle.Left = left + 4;
-            var optionsHeight = Math.Max(60, PageHost.Height - 42);
-            PageOptionsScroll.Bounds = new Rectangle(0, 42, pageWidth, optionsHeight);
+            LabelOptionsTitle.Left = left + S(4);
+            var optionsHeight = Math.Max(S(60), PageHost.Height - S(42));
+            PageOptionsScroll.Bounds = new Rectangle(0, S(42), pageWidth, optionsHeight);
 
             OptCardDisplay.Left = left;
             OptCardDisplay.Width = cardW;
             LayoutToggleCard(OptCardDisplay);
             // Keep the resolution steppers pinned to the right edge without letting "×" overlap either box.
-            InputResY.Left = OptCardDisplay.Width - 26 - InputResY.Width;
-            LabelX.Left = InputResY.Left - LabelX.Width - 2;
-            InputResX.Left = LabelX.Left - 4 - InputResX.Width;
-            InputMonitorNum.Left = OptCardDisplay.Width - 26 - InputMonitorNum.Width;
+            InputResY.Left = OptCardDisplay.Width - S(26) - InputResY.Width;
+            LabelX.Left = InputResY.Left - LabelX.Width - S(2);
+            InputResX.Left = LabelX.Left - S(4) - InputResX.Width;
+            InputMonitorNum.Left = OptCardDisplay.Width - S(26) - InputMonitorNum.Width;
 
             OptCardPerf.Left = left;
             OptCardPerf.Width = cardW;
             LayoutToggleCard(OptCardPerf);
-            ComboPriority.Left = Math.Max(130, OptCardPerf.Width - 18 - ComboPriority.Width);
+            ComboPriority.Left = Math.Max(S(130), OptCardPerf.Width - S(18) - ComboPriority.Width);
 
             OptCardDll.Left = left;
             OptCardDll.Width = cardW;
-            LabelDllOrder.Width = Math.Max(80, OptCardDll.Width - 32);
-            BtnAddDll.Left = Math.Max(70, OptCardDll.Width - 16 - BtnAddDll.Width);
+            LabelDllOrder.Width = Math.Max(S(80), OptCardDll.Width - S(32));
+            BtnAddDll.Left = Math.Max(S(70), OptCardDll.Width - S(16) - BtnAddDll.Width);
             BtnRemoveDll.Left = BtnAddDll.Left;
-            ListBoxDlls.Width = Math.Max(60, BtnAddDll.Left - 28);
+            ListBoxDlls.Width = Math.Max(S(60), BtnAddDll.Left - S(28));
         }
 
         private void LayoutMorePage(int pageWidth)
         {
             var cardW = ContentCardWidth(pageWidth);
             var left = (pageWidth - cardW) / 2;
-            var labelLeft = left + 4;
+            var labelLeft = left + S(4);
 
             LabelMoreApp.Left = labelLeft;
-            LabelMoreTagline.Left = labelLeft + 2;
+            LabelMoreTagline.Left = labelLeft + S(2);
 
             CardPath.Left = left;
             CardPath.Width = cardW;
-            LabelPathValue.Width = Math.Max(60, CardPath.Width - 36);
+            LabelPathValue.Width = Math.Max(S(60), CardPath.Width - S(36));
 
             CardMore.Left = left;
             CardMore.Width = cardW;
             foreach (var button in new[] { BtnAbout, BtnRepo, BtnExit }) {
-                button.Left = 16;
-                button.Width = Math.Max(80, CardMore.Width - 32);
+                button.Left = S(16);
+                button.Width = Math.Max(S(80), CardMore.Width - S(32));
             }
 
             LabelMoreTip.Left = left;
             LabelMoreTip.Width = cardW;
             // Keep the footer near the bottom of tall windows; shorter windows scroll to it.
-            LabelMoreTip.Top = Math.Max(488, PageHost.Height - 30);
+            LabelMoreTip.Top = Math.Max(S(488), PageHost.Height - S(30));
         }
 
         // ---------------------------------------------------------------- actions
@@ -786,8 +834,8 @@ namespace AetherPilot
             var area = Screen.FromControl(this).WorkingArea;
             var chromeW = Width - ClientSize.Width;
             var chromeH = Height - ClientSize.Height;
-            var maxClientWidth = Math.Max(400, area.Width - chromeW - 12);
-            var maxClientHeight = Math.Max(560, area.Height - chromeH - 12);
+            var maxClientWidth = Math.Max(S(400), area.Width - chromeW - S(12));
+            var maxClientHeight = Math.Max(S(560), area.Height - chromeH - S(12));
             var newW = Math.Min(ClientSize.Width, maxClientWidth);
             var newH = Math.Min(ClientSize.Height, maxClientHeight);
             if (newW != ClientSize.Width || newH != ClientSize.Height)

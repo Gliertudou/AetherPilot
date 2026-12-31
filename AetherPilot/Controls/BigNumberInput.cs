@@ -20,6 +20,7 @@ namespace AetherPilot.Controls
         private bool _hover;
 
         public event EventHandler? ValueChanged;
+        public event EventHandler? PreviewChanged;
 
         public BigNumberInput()
         {
@@ -31,6 +32,20 @@ namespace AetherPilot.Controls
             AccessibleRole = AccessibleRole.SpinButton;
             Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
             Size = new Size(142, 48);
+        }
+
+        public bool IsEditing => _editing;
+
+        /// <summary>Value currently represented by the editable text (clamped), or null when the text is empty/invalid.</summary>
+        public decimal? PreviewValue
+        {
+            get {
+                if (!_editing)
+                    return _value;
+                if (decimal.TryParse(_editText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
+                    return Math.Clamp(parsed, _minimum, _maximum);
+                return null;
+            }
         }
 
         [DefaultValue(typeof(decimal), "0")]
@@ -112,6 +127,7 @@ namespace AetherPilot.Controls
                 SetValueCore(parsed, raiseEvent: true);
             else
                 Invalidate();
+            PreviewChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void CancelEdit()
@@ -119,6 +135,7 @@ namespace AetherPilot.Controls
             _editing = false;
             _editText = "";
             Invalidate();
+            PreviewChanged?.Invoke(this, EventArgs.Empty);
         }
 
         // ---------------------------------------------------------------- mouse
@@ -207,6 +224,7 @@ namespace AetherPilot.Controls
                     if (_editText.Length > 0)
                         _editText = _editText[..^1];
                     Invalidate();
+                    PreviewChanged?.Invoke(this, EventArgs.Empty);
                     e.Handled = e.SuppressKeyPress = true;
                     break;
             }
@@ -221,6 +239,7 @@ namespace AetherPilot.Controls
                 if (_editText.Length < 4)
                     _editText += e.KeyChar;
                 Invalidate();
+                PreviewChanged?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;
             }
             else if (e.KeyChar == '\b') {

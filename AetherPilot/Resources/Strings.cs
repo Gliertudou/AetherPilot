@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Resources;
 using System.Runtime.CompilerServices;
 
@@ -88,6 +88,16 @@ namespace AetherPilot.Resources
         public static string PickupListsHint => Get();
         public static string PickupListsUnsaved => Get();
         public static string PickupListsSaved => Get();
+
+        /// <summary>Status shown after switching the active blacklist preset. {0}: 1..3</summary>
+        public static string PickupListsPresetSwitchedFormat => Get();
+        public static string PickupListsWhitelistOnHint => Get();
+        public static string PickupListsWhitelistOffHint => Get();
+        public static string PickupListsErrorNoPermission => Get();
+        public static string PickupListsErrorFileInUse => Get();
+
+        /// <summary>{0}: raw system message</summary>
+        public static string PickupListsErrorIoFormat => Get();
 
         /// <summary>{0}: error</summary>
         public static string PickupListsSaveFailedFormat => Get();

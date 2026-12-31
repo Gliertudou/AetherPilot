@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -242,5 +242,23 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   </data>
   <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
     <value>Lista vaciada · {0} elemento(s) ahora</value>
+  </data>
+  <data name="PickupListsPresetSwitchedFormat" xml:space="preserve">
+    <value>Cambiado al ajuste de lista negra {0} · pulsa «Guardar listas» para aplicar</value>
+  </data>
+  <data name="PickupListsErrorNoPermission" xml:space="preserve">
+    <value>Sin permisos de escritura. Comprueba si el archivo es de solo lectura o si lo bloquea un antivirus.</value>
+  </data>
+  <data name="PickupListsWhitelistOffHint" xml:space="preserve">
+    <value>Modo lista blanca desactivado · pulsa «Guardar listas» para aplicar</value>
+  </data>
+  <data name="PickupListsErrorIoFormat" xml:space="preserve">
+    <value>No se pudo escribir el archivo: {0}</value>
+  </data>
+  <data name="PickupListsErrorFileInUse" xml:space="preserve">
+    <value>Otro programa está usando el archivo de configuración. Ciérralo e inténtalo de nuevo.</value>
+  </data>
+  <data name="PickupListsWhitelistOnHint" xml:space="preserve">
+    <value>Modo lista blanca activado · pulsa «Guardar listas» para aplicar</value>
   </data>
 </root>

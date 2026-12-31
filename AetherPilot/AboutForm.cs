@@ -44,9 +44,11 @@ namespace AetherPilot
 
         private static string GetVersionText(int versionNumber)
         {
+            // 4 digits: M.m.BB (3.9.0 = 3900); 5 digits: M.mm.BB (3.10.0 = 31000)
             var version = versionNumber.ToString();
+            if (version.Length >= 5)
+                return $"{version[0]}.{int.Parse(version[1..3])}.{int.Parse(version[3..])}";
             var build = int.Parse(version[2..]);
-
             return $"{version[0]}.{version[1]}.{build}";
         }
     }

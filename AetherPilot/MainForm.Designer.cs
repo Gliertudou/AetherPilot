@@ -407,19 +407,14 @@ namespace AetherPilot
             LabelBlacklistTitle.Name = "LabelBlacklistTitle";
             LabelBlacklistTitle.Text = "Blacklist Items";
 
-            TextBoxBlacklist = new TextBox();
-            TextBoxBlacklist.AcceptsReturn = true;
+            TextBoxBlacklist = new MonochromeTextArea();
             TextBoxBlacklist.BackColor = Theme.CardBack;
-            TextBoxBlacklist.BorderStyle = BorderStyle.FixedSingle;
             TextBoxBlacklist.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             TextBoxBlacklist.ForeColor = Theme.TextPrimary;
             TextBoxBlacklist.Location = new Point(18, 158);
-            TextBoxBlacklist.Multiline = true;
             TextBoxBlacklist.Name = "TextBoxBlacklist";
-            TextBoxBlacklist.ScrollBars = ScrollBars.Vertical;
             TextBoxBlacklist.Size = new Size(336, 96);
             TextBoxBlacklist.TabIndex = 5;
-            TextBoxBlacklist.WordWrap = false;
             TextBoxBlacklist.TextChanged += BlacklistBox_TextChanged;
 
             LabelWhitelistTitle = new Label();
@@ -431,19 +426,14 @@ namespace AetherPilot
             LabelWhitelistTitle.Name = "LabelWhitelistTitle";
             LabelWhitelistTitle.Text = "Whitelist Items";
 
-            TextBoxWhitelist = new TextBox();
-            TextBoxWhitelist.AcceptsReturn = true;
+            TextBoxWhitelist = new MonochromeTextArea();
             TextBoxWhitelist.BackColor = Theme.CardBack;
-            TextBoxWhitelist.BorderStyle = BorderStyle.FixedSingle;
             TextBoxWhitelist.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             TextBoxWhitelist.ForeColor = Theme.TextPrimary;
             TextBoxWhitelist.Location = new Point(18, 292);
-            TextBoxWhitelist.Multiline = true;
             TextBoxWhitelist.Name = "TextBoxWhitelist";
-            TextBoxWhitelist.ScrollBars = ScrollBars.Vertical;
             TextBoxWhitelist.Size = new Size(336, 76);
             TextBoxWhitelist.TabIndex = 6;
-            TextBoxWhitelist.WordWrap = false;
             TextBoxWhitelist.TextChanged += ListsDraft_Changed;
 
             BtnSaveLists = new PillButton();
@@ -1037,9 +1027,9 @@ namespace AetherPilot
         private PillButton BtnPreset2;
         private PillButton BtnPreset3;
         private Label LabelBlacklistTitle;
-        private TextBox TextBoxBlacklist;
+        private MonochromeTextArea TextBoxBlacklist;
         private Label LabelWhitelistTitle;
-        private TextBox TextBoxWhitelist;
+        private MonochromeTextArea TextBoxWhitelist;
         private PillButton BtnSaveLists;
         private Label LabelListsStatus;
         private Label LabelTempBlacklistTitle;

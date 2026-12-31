@@ -73,6 +73,7 @@ namespace AetherPilot.Service
         {
             if (!EnsureExtracted(out error))
                 return false;
+            string? tempPath = null;
             try {
                 var lines = File.ReadAllLines(ConfigPath).ToList();
                 SetSectionValue(lines, "Option_9", "Value", whitelistMode ? "1" : "0");
@@ -84,14 +85,18 @@ namespace AetherPilot.Service
                 SetNameValue(lines, "WhiteNames", string.Join(" ", whiteNames.Select(NormalizeName).Where(n => n.Length > 0)));
 
                 var text = string.Join("\r\n", lines) + "\r\n";
-                var tempPath = ConfigPath + ".tmp";
+                tempPath = ConfigPath + ".tmp";
                 File.WriteAllText(tempPath, text, new System.Text.UTF8Encoding(false));
                 File.Move(tempPath, ConfigPath, overwrite: true);
+                tempPath = null;
                 error = string.Empty;
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-                error = ex.Message;
+                if (tempPath != null) {
+                    try { File.Delete(tempPath); } catch { }
+                }
+                error = DescribeWriteError(ex);
                 return false;
             }
         }
@@ -304,10 +309,25 @@ namespace AetherPilot.Service
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-                error = ex.Message;
+                error = DescribeWriteError(ex);
                 return false;
             }
         }
+
+        /// <summary>Maps common write failures to an actionable localized sentence instead of a bare Win32 message.</summary>
+        private static string DescribeWriteError(Exception ex)
+        {
+            if (ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
+                return Strings.PickupListsErrorNoPermission;
+            if (ex is IOException io) {
+                var code = io.HResult & 0xFFFF;
+                if (code == 32 || code == 33)
+                    return Strings.PickupListsErrorFileInUse;
+                return string.Format(Strings.PickupListsErrorIoFormat, io.Message);
+            }
+            return ex.Message;
+        }
+
         /// <summary>Opens the active plugin config file in Notepad (extracting the plugin / default config first if needed).</summary>
         public static void OpenConfig()
         {

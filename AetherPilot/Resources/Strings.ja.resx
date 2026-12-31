@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -242,5 +242,23 @@
   </data>
   <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
     <value>クリアしました · 現在 {0} 件</value>
+  </data>
+  <data name="PickupListsPresetSwitchedFormat" xml:space="preserve">
+    <value>ブラックリスト プリセット {0} に切り替えました · 「リストを保存」で反映されます</value>
+  </data>
+  <data name="PickupListsErrorNoPermission" xml:space="preserve">
+    <value>書き込み権限がありません。ファイルが読み取り専用か、セキュリティソフトにブロックされていないか確認してください。</value>
+  </data>
+  <data name="PickupListsWhitelistOffHint" xml:space="preserve">
+    <value>ホワイトリストモードをオフにしました · 「リストを保存」で反映されます</value>
+  </data>
+  <data name="PickupListsErrorIoFormat" xml:space="preserve">
+    <value>ファイルの書き込み中にエラーが発生しました：{0}</value>
+  </data>
+  <data name="PickupListsErrorFileInUse" xml:space="preserve">
+    <value>設定ファイルが別のプログラムによって使用中です。閉じてから再試行してください。</value>
+  </data>
+  <data name="PickupListsWhitelistOnHint" xml:space="preserve">
+    <value>ホワイトリストモードをオンにしました · 「リストを保存」で反映されます</value>
   </data>
 </root>
