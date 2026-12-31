@@ -51,9 +51,17 @@ namespace AetherPilot
         private bool _listsDirty;
         private string _loadedConfigPath = "";
 
+        // plugin config editor entry + third-party DLL trust controls (built in code, monochrome theme)
+        private readonly PluginTrustService _trustService = new();
+        private PillButton _btnOpenPluginEditor = null!;
+        private PillButton _btnTrustDll = null!;
+        private PillButton _btnRevokeDll = null!;
+        private Label _labelDllTrustStatus = null!;
+
         public MainForm(ConfigService configService, ProcessService processService, HdrService hdrService)
         {
             InitializeComponent();
+            BuildExtendedUi();
             Localizer.Apply(this);
 
             _configService = configService;
@@ -62,6 +70,7 @@ namespace AetherPilot
             _hdrService = hdrService;
             _processService.AutoCloseRequested += OnAutoCloseRequested;
             _processService.BetterGiLaunchFailed += OnBetterGiLaunchFailed;
+            _processService.MultipleGamesDetected += OnMultipleGamesDetected;
 
             _pages = new[] { HomePage, PickupPage, OptionsPage, MorePage };
             _pageScrolls = new[] { PageHomeScroll, PagePickupScroll, PageOptionsScroll, PageMoreScroll };
@@ -82,6 +91,61 @@ namespace AetherPilot
             _initializing = false;
             NavBar.ResetSelection(0);
             ShowPage(0);
+        }
+
+        // ---------------------------------------------------------------- extended plugin ui
+
+        /// <summary>
+        /// Creates the controls added on top of the designer layout: the plugin config editor button on the pickup
+        /// page, and the trust / revoke buttons plus status line in the third-party DLL card on the options page.
+        /// </summary>
+        private void BuildExtendedUi()
+        {
+            _btnOpenPluginEditor = new PillButton {
+                Name = "BtnOpenPluginEditor",
+                Kind = PillButtonKind.Ghost,
+                Cursor = Cursors.Hand,
+                Font = new Font(BtnOpenPickupConfig.Font.FontFamily, 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0),
+                TabIndex = 4,
+                Text = Strings.PluginEditorOpen
+            };
+            _btnOpenPluginEditor.Click += BtnOpenPluginEditor_Click;
+            CardPickup.Controls.Add(_btnOpenPluginEditor);
+
+            _btnTrustDll = new PillButton {
+                Name = "BtnTrustDll",
+                Kind = PillButtonKind.Ghost,
+                Font = new Font(BtnAddDll.Font.FontFamily, BtnAddDll.Font.Size, FontStyle.Bold, GraphicsUnit.Point, 0),
+                Cursor = Cursors.Hand,
+                TabIndex = 4,
+                Text = Strings.DllTrustButton
+            };
+            _btnTrustDll.Click += BtnTrustDll_Click;
+
+            _btnRevokeDll = new PillButton {
+                Name = "BtnRevokeDll",
+                Kind = PillButtonKind.Ghost,
+                Font = new Font(BtnAddDll.Font.FontFamily, BtnAddDll.Font.Size, FontStyle.Bold, GraphicsUnit.Point, 0),
+                Cursor = Cursors.Hand,
+                TabIndex = 5,
+                Text = Strings.DllRevokeButton
+            };
+            _btnRevokeDll.Click += BtnRevokeDll_Click;
+
+            _labelDllTrustStatus = new Label {
+                Name = "LabelDllTrustStatus",
+                AutoSize = false,
+                BackColor = Color.Transparent,
+                ForeColor = Theme.TextSecondary,
+                Font = new Font(LabelDllOrder.Font.FontFamily, 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0),
+                AutoEllipsis = true,
+                Text = Strings.DllTrustSelectHint
+            };
+
+            OptCardDll.Controls.Add(_btnRevokeDll);
+            OptCardDll.Controls.Add(_btnTrustDll);
+            OptCardDll.Controls.Add(_labelDllTrustStatus);
+            ListBoxDlls.SelectedIndexChanged += (_, _) => UpdateDllTrustUi();
         }
 
         // ---------------------------------------------------------------- bindings
@@ -603,6 +667,9 @@ namespace AetherPilot
                     LoadListsFromConfig();
                 RefreshTempBlacklistStatus(cleared: false);
             }
+            else if (index == 2) {
+                UpdateDllTrustUi();
+            }
         }
 
         private void UpdateStatusSummary()
@@ -631,8 +698,18 @@ namespace AetherPilot
             _windowLocation = Location;
             _windowSize = Size;
 
-            if (_config.AutoStart)
-                StartGame();
+            if (_config.AutoStart) {
+                // If the game is already running (for example started from the launcher), attach to it instead of
+                // launching a second instance: Genshin aborts the second copy with "(3,0,0) Multiple games are detected".
+                if (_processService.HasRunningGame()) {
+                    if (_config.StartMinimized)
+                        WindowState = FormWindowState.Minimized;
+                    ShowTrayBalloon(Strings.ExistingGameNoticeTitle, Strings.ExistingGameNoticeBody, ToolTipIcon.Info);
+                }
+                else {
+                    StartGame(autoStarted: true);
+                }
+            }
             else if (_config.StartMinimized)
                 WindowState = FormWindowState.Minimized;
         }
@@ -761,6 +838,13 @@ namespace AetherPilot
             }
             BtnOpenPickupConfig.Left = S(16);
             BtnOpenPickupConfig.Width = Math.Max(S(80), CardPickup.Width - S(32));
+            _btnOpenPluginEditor.Left = S(16);
+            _btnOpenPluginEditor.Width = Math.Max(S(80), CardPickup.Width - S(32));
+            _btnOpenPluginEditor.Height = Math.Max(S(34), BtnOpenPickupConfig.Height);
+            _btnOpenPluginEditor.Top = BtnOpenPickupConfig.Bottom + S(8);
+            CardPickup.Height = _btnOpenPluginEditor.Bottom + S(16);
+            LabelPickupListsTitle.Top = CardPickup.Bottom + S(12);
+            CardPickupLists.Top = LabelPickupListsTitle.Bottom + S(6);
 
             LabelPickupListsTitle.Left = left + S(4);
             CardPickupLists.Left = left;
@@ -1003,9 +1087,24 @@ namespace AetherPilot
             OptCardDll.Left = left;
             OptCardDll.Width = cardW;
             LabelDllOrder.Width = Math.Max(S(80), OptCardDll.Width - S(32));
-            BtnAddDll.Left = Math.Max(S(70), OptCardDll.Width - S(16) - BtnAddDll.Width);
-            BtnRemoveDll.Left = BtnAddDll.Left;
-            ListBoxDlls.Width = Math.Max(S(60), BtnAddDll.Left - S(28));
+            var dllButtonLeft = Math.Max(S(70), OptCardDll.Width - S(16) - BtnAddDll.Width);
+            BtnAddDll.Left = dllButtonLeft;
+            BtnRemoveDll.Left = dllButtonLeft;
+            _btnTrustDll.Left = dllButtonLeft;
+            _btnRevokeDll.Left = dllButtonLeft;
+            _btnTrustDll.Size = BtnAddDll.Size;
+            _btnRevokeDll.Size = BtnAddDll.Size;
+            BtnAddDll.Top = ListBoxDlls.Top;
+            BtnRemoveDll.Top = BtnAddDll.Bottom + S(6);
+            _btnTrustDll.Top = BtnRemoveDll.Bottom + S(6);
+            _btnRevokeDll.Top = _btnTrustDll.Bottom + S(6);
+            ListBoxDlls.Width = Math.Max(S(60), dllButtonLeft - S(28));
+            ListBoxDlls.Height = Math.Max(S(120), _btnRevokeDll.Bottom - ListBoxDlls.Top);
+            _labelDllTrustStatus.Left = S(16);
+            _labelDllTrustStatus.Width = Math.Max(S(80), OptCardDll.Width - S(32));
+            _labelDllTrustStatus.Top = Math.Max(ListBoxDlls.Bottom, _btnRevokeDll.Bottom) + S(10);
+            _labelDllTrustStatus.Height = S(44);
+            OptCardDll.Height = _labelDllTrustStatus.Bottom + S(14);
             PageOptionsScroll.AutoScrollMinSize = new Size(0, OptCardDll.Bottom + S(24));
         }
 
@@ -1040,13 +1139,18 @@ namespace AetherPilot
         private void BtnStartGame_Click(object sender, EventArgs e) => StartGame();
         private void StartGameMenuItem_Click(object sender, EventArgs e) => StartGame();
 
-        private void StartGame()
+        private bool StartGame(bool autoStarted = false)
         {
             if (!File.Exists(_config.GamePath))
                 ShowSetupForm();
 
-            if (_processService.StartGame())
+            if (_processService.StartGame()) {
                 WindowState = FormWindowState.Minimized;
+                if (autoStarted)
+                    ShowTrayBalloon(Strings.AutoStartNoticeTitle, Strings.AutoStartNoticeBody, ToolTipIcon.Info);
+                return true;
+            }
+            return false;
         }
 
         private void BtnSetup_Click(object sender, EventArgs e) => ShowSetupForm();
@@ -1090,6 +1194,43 @@ namespace AetherPilot
             var newH = Math.Min(ClientSize.Height, maxClientHeight);
             if (newW != ClientSize.Width || newH != ClientSize.Height)
                 ClientSize = new Size(newW, newH);
+        }
+
+        private void ShowTrayBalloon(string title, string body, ToolTipIcon icon = ToolTipIcon.Info)
+        {
+            if (_exiting || IsDisposed)
+                return;
+
+            void Show()
+            {
+                if (_exiting || IsDisposed)
+                    return;
+                try {
+                    NotifyIconMain.Visible = true;
+                    NotifyIconMain.ShowBalloonTip(5000, title, body, icon);
+                }
+                catch {
+                    // best effort notification only
+                }
+            }
+
+            try {
+                if (!IsHandleCreated)
+                    return;
+                if (InvokeRequired)
+                    BeginInvoke(new Action(Show));
+                else
+                    Show();
+            }
+            catch (InvalidOperationException) {
+                // form already closing or disposed
+            }
+        }
+
+        private void OnMultipleGamesDetected(int count)
+        {
+            ShowTrayBalloon(Strings.MultipleGamesTitle,
+                string.Format(Strings.MultipleGamesBodyFormat, count), ToolTipIcon.Warning);
         }
 
         private void OnBetterGiLaunchFailed(string error)
@@ -1169,6 +1310,28 @@ namespace AetherPilot
 
         private void BtnOpenPickupConfig_Click(object sender, EventArgs e) => AutopickupService.OpenConfig();
 
+        private void BtnOpenPluginEditor_Click(object? sender, EventArgs e)
+        {
+            if (!AutopickupService.EnsureExtracted(out var extractError)) {
+                MessageBox.Show(this, string.Format(Strings.PluginEditorOpenFailedFormat, extractError),
+                    Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            try {
+                using var form = new PluginConfigForm(AutopickupService.ConfigPath);
+                form.ShowDialog(this);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                MessageBox.Show(this, string.Format(Strings.PluginEditorOpenFailedFormat, ex.Message),
+                    Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            if (!_listsDirty)
+                LoadListsFromConfig();
+            UpdatePickupConfigUi();
+            RefreshTempBlacklistStatus(cleared: false);
+        }
+
         // ---------------------------------------------------------------- third party dlls
 
         private void RefreshDllList()
@@ -1177,6 +1340,7 @@ namespace AetherPilot
 
             ListBoxDlls.Items.Clear();
             ListBoxDlls.Items.AddRange(_config.DllList.ToArray<object>());
+            UpdateDllTrustUi();
         }
 
         private void BtnAddDll_Click(object sender, EventArgs e)
@@ -1189,6 +1353,25 @@ namespace AetherPilot
                     MessageBox.Show(this, string.Format(Strings.InvalidDllFormat, file),
                         Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     continue;
+                }
+
+                var info = _trustService.Inspect(file);
+                if (info.State == PluginTrustState.Invalid) {
+                    MessageBox.Show(this, Strings.DllTrustInvalid,
+                        Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    continue;
+                }
+                if (!info.Allowed) {
+                    var prompt = string.Format(Strings.PluginTrustPromptFormat, Path.GetFileName(file),
+                        Environment.NewLine, info.Folder, ShortFingerprint(info.Fingerprint));
+                    if (MessageBox.Show(this, prompt, Strings.PluginTrustPromptTitle,
+                            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                        continue;
+                    if (!_trustService.Approve(file)) {
+                        MessageBox.Show(this, Strings.DllTrustApprovalFailed,
+                            Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        continue;
+                    }
                 }
 
                 if (!_config.DllList.Contains(file, StringComparer.OrdinalIgnoreCase))
@@ -1208,6 +1391,84 @@ namespace AetherPilot
             _config.DllList.RemoveAt(selectedIndex);
             RefreshDllList();
             _configService.Save();
+        }
+
+        private void BtnTrustDll_Click(object? sender, EventArgs e)
+        {
+            var index = ListBoxDlls.SelectedIndex;
+            if (index < 0 || index >= _config.DllList.Count)
+                return;
+            var path = _config.DllList[index];
+            var info = _trustService.Inspect(path);
+            if (info.State == PluginTrustState.Invalid) {
+                _labelDllTrustStatus.Text = Strings.DllTrustInvalid;
+                return;
+            }
+            if (!_trustService.Approve(path)) {
+                _labelDllTrustStatus.Text = Strings.DllTrustApprovalFailed;
+                return;
+            }
+            UpdateDllTrustUi();
+        }
+
+        private void BtnRevokeDll_Click(object? sender, EventArgs e)
+        {
+            var index = ListBoxDlls.SelectedIndex;
+            if (index < 0 || index >= _config.DllList.Count)
+                return;
+            var path = _config.DllList[index];
+            _trustService.Revoke(path);
+            UpdateDllTrustUi();
+        }
+
+        private void UpdateDllTrustUi()
+        {
+            if (_labelDllTrustStatus == null || _btnTrustDll == null || _btnRevokeDll == null)
+                return;
+
+            var index = ListBoxDlls.SelectedIndex;
+            string status;
+            if (index < 0 || index >= _config.DllList.Count) {
+                status = Strings.DllTrustSelectHint;
+                _btnTrustDll.Enabled = false;
+                _btnRevokeDll.Enabled = false;
+            }
+            else {
+                var info = _trustService.Inspect(_config.DllList[index]);
+                status = info.State switch
+                {
+                    PluginTrustState.Trusted => string.Format(Strings.DllTrustTrustedFormat, ShortFingerprint(info.Fingerprint)),
+                    PluginTrustState.Changed => Strings.DllTrustChanged,
+                    PluginTrustState.Untrusted => Strings.DllTrustUntrusted,
+                    _ => Strings.DllTrustInvalid
+                };
+                _btnTrustDll.Enabled = info.State is PluginTrustState.Untrusted or PluginTrustState.Changed;
+                _btnRevokeDll.Enabled = info.State is PluginTrustState.Trusted or PluginTrustState.Changed;
+            }
+
+            var conflictNames = GetConflictNames();
+            if (conflictNames.Count > 0)
+                status += Environment.NewLine + string.Format(Strings.DllConflictStatusFormat, string.Join(", ", conflictNames));
+            _labelDllTrustStatus.Text = status;
+        }
+
+        private List<string> GetConflictNames()
+        {
+            try {
+                return PluginTrustService.FindConflicts(_config.DllList, Path.Combine(AppContext.BaseDirectory, "plugins"))
+                    .Select(conflict => conflict.DllName)
+                    .ToList();
+            }
+            catch {
+                return new List<string>();
+            }
+        }
+
+        private static string ShortFingerprint(string fingerprint)
+        {
+            if (string.IsNullOrEmpty(fingerprint))
+                return "-";
+            return fingerprint.Length <= 16 ? fingerprint : fingerprint[..16] + "…";
         }
 
         private static bool VerifyDll(string fullPath)

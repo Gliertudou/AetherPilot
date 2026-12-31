@@ -6,7 +6,7 @@
     <RootNamespace>AetherPilot</RootNamespace>
     <Product>AetherPilot</Product>
     <AssemblyTitle>AetherPilot</AssemblyTitle>
-    <Version>3.12.1</Version>
+    <Version>3.13.0</Version>
     <TargetFramework>net8.0-windows</TargetFramework>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
@@ -30,6 +30,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="plugintest" />
     <Content Include="Resources\icon.ico" />
   </ItemGroup>
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -159,7 +159,7 @@
     <value>游戏路径无效。</value>
   </data>
   <data name="GameAlreadyRunning" xml:space="preserve">
-    <value>游戏已在运行。</value>
+    <value>检测到游戏已在运行。请等待当前游戏窗口出现，不要再次通过启动器或快捷方式启动，否则游戏会提示“(3,0,0) 检测到多个游戏”。</value>
   </data>
   <data name="CreateProcessFailedFormat" xml:space="preserve">
     <value>CreateProcess 失败 {0}</value>
@@ -263,5 +263,140 @@
   </data>
   <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
     <value>无法启动 BetterGI：{0}。请确认已安装 BetterGI，并至少运行过一次以注册 bettergi:// 协议。</value>
+  </data>
+  <data name="PluginEditorOpen" xml:space="preserve">
+    <value>插件设置</value>
+  </data>
+  <data name="PluginEditorTitleFormat" xml:space="preserve">
+    <value>插件设置 · {0}</value>
+  </data>
+  <data name="PluginEditorSearchLabel" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="PluginEditorOnlyEnabled" xml:space="preserve">
+    <value>只看已开启</value>
+  </data>
+  <data name="PluginEditorSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="PluginEditorReload" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="PluginEditorClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="PluginEditorStatusLoadedFormat" xml:space="preserve">
+    <value>共 {0} 项设置 · {1}</value>
+  </data>
+  <data name="PluginEditorStatusDirty" xml:space="preserve">
+    <value>有未保存的更改</value>
+  </data>
+  <data name="PluginEditorStatusSavedFormat" xml:space="preserve">
+    <value>已保存到 {0}</value>
+  </data>
+  <data name="PluginEditorSaveFailedFormat" xml:space="preserve">
+    <value>保存失败：{0}</value>
+  </data>
+  <data name="PluginEditorOpenFailedFormat" xml:space="preserve">
+    <value>无法打开插件设置：{0}</value>
+  </data>
+  <data name="PluginEditorLoadFailedFormat" xml:space="preserve">
+    <value>读取配置文件失败：{0}</value>
+  </data>
+  <data name="PluginEditorDiscardPrompt" xml:space="preserve">
+    <value>有未保存的修改，确定放弃并关闭吗？</value>
+  </data>
+  <data name="PluginEditorEmpty" xml:space="preserve">
+    <value>没有匹配的设置项</value>
+  </data>
+  <data name="PluginEditorHintFormat" xml:space="preserve">
+    <value>点击“保存”写入 {0}，插件约 1 秒内自动生效。</value>
+  </data>
+  <data name="PluginEditorKeyEmpty" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="PluginEditorKeyPrompt" xml:space="preserve">
+    <value>按下按键...</value>
+  </data>
+  <data name="VersionBlockedUnsupportedFormat" xml:space="preserve">
+    <value>{0}：当前游戏版本 {1} 不满足要求「{2}」，已跳过。</value>
+  </data>
+  <data name="VersionBlockedMalformedFormat" xml:space="preserve">
+    <value>{0}：版本规则「{1}」格式错误，已跳过。</value>
+  </data>
+  <data name="PluginSkippedTitle" xml:space="preserve">
+    <value>部分插件已跳过</value>
+  </data>
+  <data name="PluginSkippedBodyFormat" xml:space="preserve">
+    <value>以下插件未注入：{0}{1}</value>
+  </data>
+  <data name="PluginTrustPromptTitle" xml:space="preserve">
+    <value>确认第三方插件</value>
+  </data>
+  <data name="PluginTrustPromptFormat" xml:space="preserve">
+    <value>{0}{1}文件夹：{2}{1}代码指纹：{3}{1}{1}本机尚未信任该插件，或文件已发生变化。确认信任此版本并继续吗？</value>
+  </data>
+  <data name="DllTrustSelectHint" xml:space="preserve">
+    <value>选择一个 DLL 查看信任状态</value>
+  </data>
+  <data name="DllTrustTrustedFormat" xml:space="preserve">
+    <value>已信任 · 指纹 {0}</value>
+  </data>
+  <data name="DllTrustUntrusted" xml:space="preserve">
+    <value>未信任 · 需要确认</value>
+  </data>
+  <data name="DllTrustChanged" xml:space="preserve">
+    <value>文件已变更 · 需要重新确认</value>
+  </data>
+  <data name="DllTrustInvalid" xml:space="preserve">
+    <value>无法读取该 DLL 或其所在文件夹</value>
+  </data>
+  <data name="DllTrustApproved" xml:space="preserve">
+    <value>已信任此插件版本</value>
+  </data>
+  <data name="DllTrustApprovalFailed" xml:space="preserve">
+    <value>无法记录信任状态：文件无效或不可读</value>
+  </data>
+  <data name="DllTrustRevoked" xml:space="preserve">
+    <value>已撤销信任</value>
+  </data>
+  <data name="DllConflictStatusFormat" xml:space="preserve">
+    <value>检测到同名 DLL 冲突：{0}</value>
+  </data>
+  <data name="DllConflictReportHeader" xml:space="preserve">
+    <value>检测到以下同名 DLL 冲突：</value>
+  </data>
+  <data name="DllConflictLineFormat" xml:space="preserve">
+    <value>  {0}：{1}</value>
+  </data>
+  <data name="DllConflictSkippedFormat" xml:space="preserve">
+    <value>{0} 与其他 DLL 同名冲突，已跳过。</value>
+  </data>
+  <data name="DllSkippedUntrustedFormat" xml:space="preserve">
+    <value>{0} 未受信任或文件已变更，已跳过注入。</value>
+  </data>
+  <data name="DllTrustButton" xml:space="preserve">
+    <value>信任</value>
+  </data>
+  <data name="DllRevokeButton" xml:space="preserve">
+    <value>撤销信任</value>
+  </data>
+  <data name="AutoStartNoticeTitle" xml:space="preserve">
+    <value>游戏已自动启动</value>
+  </data>
+  <data name="AutoStartNoticeBody" xml:space="preserve">
+    <value>请等待游戏窗口出现，不要再次通过启动器或快捷方式启动，否则原神会提示“(3,0,0) 检测到多个游戏”。</value>
+  </data>
+  <data name="ExistingGameNoticeTitle" xml:space="preserve">
+    <value>游戏已在运行</value>
+  </data>
+  <data name="ExistingGameNoticeBody" xml:space="preserve">
+    <value>AetherPilot 将自动接入当前游戏，请勿重复启动。</value>
+  </data>
+  <data name="MultipleGamesTitle" xml:space="preserve">
+    <value>检测到多个游戏进程</value>
+  </data>
+  <data name="MultipleGamesBodyFormat" xml:space="preserve">
+    <value>当前有 {0} 个游戏进程同时运行。原神不支持多开，请关闭多余进程，只保留一个客户端。</value>
   </data>
 </root>

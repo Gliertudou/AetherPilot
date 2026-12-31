@@ -33,12 +33,16 @@ namespace AetherPilot.Service
         private string _originalGameTitle = "";
         private bool _customTitleApplied;
         private long _lastTitlePollTick;
+        private bool _multipleGamesWarned;
 
         /// <summary>Raised on a background thread when the tracked game exits and AutoClose is on (the app then shuts down completely).</summary>
         public event Action? AutoCloseRequested;
 
         /// <summary>Raised on a background thread when the BetterGI link could not start BetterGI.</summary>
         public event Action<string>? BetterGiLaunchFailed;
+
+        /// <summary>Raised on a background thread when more than one game process is running at the same time.</summary>
+        public event Action<int>? MultipleGamesDetected;
 
         public ProcessService(ConfigService configService, IpcService ipcService, HdrService hdrService)
         {
@@ -71,7 +75,7 @@ namespace AetherPilot.Service
 
             var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>() };
             var creationFlags = _config.SuspendLoad ? Native.CREATE_SUSPENDED : 0u;
-            var gameFolder = Path.GetDirectoryName(_config.GamePath);
+            var gameFolder = Path.GetDirectoryName(_config.GamePath) ?? "";
 
             if (!Native.CreateProcess(_config.GamePath, BuildCommandLine(), IntPtr.Zero, IntPtr.Zero, false, creationFlags,
                     IntPtr.Zero, gameFolder, ref si, out var pi)) {
@@ -82,18 +86,60 @@ namespace AetherPilot.Service
             if (!Native.SetPriorityClass(pi.hProcess, PriorityClasses[_config.Priority]))
                 Debug.WriteLine($"SetPriorityClass failed {ProcessUtils.LastErrorText()}");
 
+            var skipped = new List<string>();
+            var gameVersion = PluginVersionGuard.ReadGameVersion(gameFolder);
+
 #if !RELEASEMIN
+            var conflictingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try {
+                foreach (var conflict in PluginTrustService.FindConflicts(_config.DllList,
+                             Path.Combine(AppContext.BaseDirectory, "plugins")))
+                    conflictingNames.Add(conflict.DllName);
+            }
+            catch {
+                // conflict scan is best effort; never block launch because of it
+            }
+
+            var trustService = new PluginTrustService();
             foreach (var dll in _config.DllList) {
+                var dllName = Path.GetFileName(dll);
+                if (conflictingNames.Contains(dllName)) {
+                    skipped.Add(string.Format(Strings.DllConflictSkippedFormat, dllName));
+                    continue;
+                }
+
+                if (!trustService.Inspect(dll).Allowed) {
+                    skipped.Add(string.Format(Strings.DllSkippedUntrustedFormat, dllName));
+                    continue;
+                }
+
+                var versionCheck = PluginVersionGuard.Inspect(Path.GetDirectoryName(dll), null, gameVersion);
+                if (versionCheck.IsBlocked) {
+                    skipped.Add(PluginVersionGuard.DescribeBlock(versionCheck, dllName));
+                    continue;
+                }
+
                 if (!ProcessUtils.InjectDll(pi.hProcess, dll, out var error)) {
-                    ShowError(string.Format(Strings.DllInjectionFailedFormat, Path.GetFileName(dll), error));
+                    ShowError(string.Format(Strings.DllInjectionFailedFormat, dllName, error));
                     break;
                 }
             }
 #endif
 
             // Built-in Auto Pickup plugin (part of the unlocker in every configuration, not a third-party DLL)
-            if (_config.AutoPickup && !AutopickupService.Inject(pi.hProcess, out var autoPickupError))
-                ShowError(string.Format(Strings.AutoPickupInjectionFailedFormat, autoPickupError));
+            if (_config.AutoPickup) {
+                AutopickupService.EnsureExtracted(out _);
+                var pickupCheck = PluginVersionGuard.Inspect(AutopickupService.PluginDirectory,
+                    AutopickupService.ConfigPath, gameVersion);
+                if (pickupCheck.IsBlocked) {
+                    var pickupName = IniFile.GetValue(IniFile.ReadSection(AutopickupService.ConfigPath, "General"), "Name");
+                    skipped.Add(PluginVersionGuard.DescribeBlock(pickupCheck,
+                        string.IsNullOrWhiteSpace(pickupName) ? "Auto Pickup" : pickupName.Trim()));
+                }
+                else if (!AutopickupService.Inject(pi.hProcess, out var autoPickupError)) {
+                    ShowError(string.Format(Strings.AutoPickupInjectionFailedFormat, autoPickupError));
+                }
+            }
 
             if (_config.SuspendLoad)
                 Native.ResumeThread(pi.hThread);
@@ -103,8 +149,16 @@ namespace AetherPilot.Service
 
             Native.CloseHandle(pi.hThread);
             _betterGiLink.OnGameStarted(_gamePid);
+
+            if (skipped.Count > 0) {
+                ShowWarning(string.Format(Strings.PluginSkippedBodyFormat, Environment.NewLine,
+                    string.Join(Environment.NewLine, skipped.Select(message => "· " + message))));
+            }
             return true;
         }
+
+        /// <summary>True when any game client process is already running (started by us, the launcher or another tool).</summary>
+        public bool HasRunningGame() => IsGameRunning();
 
         private bool IsGameRunning()
         {
@@ -112,20 +166,44 @@ namespace AetherPilot.Service
                 return true;
 
             // also catch a game started by the launcher or a previous unlocker session
-            using var process = FindGameProcess();
+            using var process = FindGameProcess(out _);
             return process != null;
         }
 
-        private static Process? FindGameProcess()
+        /// <summary>
+        /// Finds running game clients and also returns how many were found. A second instance makes the game itself
+        /// abort with the hard-error dialog "Multiple games are detected. Error Code:(3,0,0)".
+        /// </summary>
+        private Process? FindGameProcess(out int runningCount)
         {
-            foreach (var name in GameInfo.ProcessNames) {
-                var processes = Process.GetProcessesByName(name);
-                for (var i = 1; i < processes.Length; i++)
-                    processes[i].Dispose();
-                if (processes.Length > 0)
-                    return processes[0];
+            var names = new List<string>(GameInfo.ProcessNames);
+            var configuredName = Path.GetFileNameWithoutExtension(_config.GamePath);
+            if (!string.IsNullOrWhiteSpace(configuredName) &&
+                !names.Contains(configuredName, StringComparer.OrdinalIgnoreCase))
+                names.Add(configuredName);
+
+            Process? first = null;
+            var count = 0;
+            foreach (var name in names) {
+                Process[] processes;
+                try {
+                    processes = Process.GetProcessesByName(name);
+                }
+                catch {
+                    continue;
+                }
+
+                foreach (var process in processes) {
+                    count++;
+                    if (first == null)
+                        first = process;
+                    else
+                        process.Dispose();
+                }
             }
-            return null;
+
+            runningCount = count;
+            return first;
         }
 
         private async Task UnlockerPoll()
@@ -135,7 +213,17 @@ namespace AetherPilot.Service
                 while (!token.IsCancellationRequested) {
                     await Task.Delay(1000, token);
 
-                    using var process = FindGameProcess();
+                    using var process = FindGameProcess(out var runningGameCount);
+                    if (runningGameCount > 1) {
+                        if (!_multipleGamesWarned) {
+                            _multipleGamesWarned = true;
+                            try { MultipleGamesDetected?.Invoke(runningGameCount); } catch { /* notification is best effort */ }
+                        }
+                    }
+                    else {
+                        _multipleGamesWarned = false;
+                    }
+
                     if (process == null) {
                         // The game may have exited before the first poll (e.g. right after StartGame).
                         // If we launched it ourselves and its handle is still alive, keep the pending link session.
@@ -267,6 +355,9 @@ namespace AetherPilot.Service
 
         private static void ShowError(string message)
             => MessageBox.Show(message, Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+        private static void ShowWarning(string message)
+            => MessageBox.Show(message, Strings.PluginSkippedTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         /// <summary>Immediately cancels any pending BetterGI launch and closes a BetterGI started for the current game.</summary>
         public void CloseLinkedBetterGi() => _betterGiLink.OnAppExit();

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -168,7 +168,7 @@ Only native x64 dlls are supported</value>
     <value>Game path is invalid.</value>
   </data>
   <data name="GameAlreadyRunning" xml:space="preserve">
-    <value>An instance of the game is already running.</value>
+    <value>An instance of the game is already running. Wait for the current game window and do not start it again from the launcher or a shortcut, or the game will report "(3,0,0) Multiple games are detected".</value>
   </data>
   <data name="CreateProcessFailedFormat" xml:space="preserve">
     <value>CreateProcess failed {0}</value>
@@ -263,5 +263,140 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
   </data>
   <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
     <value>Failed to launch BetterGI: {0}. Make sure BetterGI is installed and has been run at least once so the bettergi:// protocol is registered.</value>
+  </data>
+  <data name="PluginEditorOpen" xml:space="preserve">
+    <value>Plugin Settings</value>
+  </data>
+  <data name="PluginEditorTitleFormat" xml:space="preserve">
+    <value>Plugin Settings · {0}</value>
+  </data>
+  <data name="PluginEditorSearchLabel" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="PluginEditorOnlyEnabled" xml:space="preserve">
+    <value>On only</value>
+  </data>
+  <data name="PluginEditorSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PluginEditorReload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="PluginEditorClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="PluginEditorStatusLoadedFormat" xml:space="preserve">
+    <value>{0} option(s) · {1}</value>
+  </data>
+  <data name="PluginEditorStatusDirty" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="PluginEditorStatusSavedFormat" xml:space="preserve">
+    <value>Saved to {0}</value>
+  </data>
+  <data name="PluginEditorSaveFailedFormat" xml:space="preserve">
+    <value>Save failed: {0}</value>
+  </data>
+  <data name="PluginEditorOpenFailedFormat" xml:space="preserve">
+    <value>Unable to open plugin settings: {0}</value>
+  </data>
+  <data name="PluginEditorLoadFailedFormat" xml:space="preserve">
+    <value>Unable to read the config file: {0}</value>
+  </data>
+  <data name="PluginEditorDiscardPrompt" xml:space="preserve">
+    <value>There are unsaved changes. Discard them and close?</value>
+  </data>
+  <data name="PluginEditorEmpty" xml:space="preserve">
+    <value>No matching options</value>
+  </data>
+  <data name="PluginEditorHintFormat" xml:space="preserve">
+    <value>Written to {0} on Save; the plugin reloads it within about 1 second.</value>
+  </data>
+  <data name="PluginEditorKeyEmpty" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="PluginEditorKeyPrompt" xml:space="preserve">
+    <value>Press a key...</value>
+  </data>
+  <data name="VersionBlockedUnsupportedFormat" xml:space="preserve">
+    <value>{0}: game version {1} does not match requirement "{2}", skipped.</value>
+  </data>
+  <data name="VersionBlockedMalformedFormat" xml:space="preserve">
+    <value>{0}: version rule "{1}" cannot be parsed, skipped.</value>
+  </data>
+  <data name="PluginSkippedTitle" xml:space="preserve">
+    <value>Some plugins were skipped</value>
+  </data>
+  <data name="PluginSkippedBodyFormat" xml:space="preserve">
+    <value>The following plugins were not injected:{0}{1}</value>
+  </data>
+  <data name="PluginTrustPromptTitle" xml:space="preserve">
+    <value>Confirm third-party plugin</value>
+  </data>
+  <data name="PluginTrustPromptFormat" xml:space="preserve">
+    <value>{0}{1}Folder: {2}{1}Code fingerprint: {3}{1}{1}This plugin is not trusted on this PC, or its files changed. Trust this version and continue?</value>
+  </data>
+  <data name="DllTrustSelectHint" xml:space="preserve">
+    <value>Select a DLL to view its trust status</value>
+  </data>
+  <data name="DllTrustTrustedFormat" xml:space="preserve">
+    <value>Trusted · fingerprint {0}</value>
+  </data>
+  <data name="DllTrustUntrusted" xml:space="preserve">
+    <value>Not trusted · confirmation required</value>
+  </data>
+  <data name="DllTrustChanged" xml:space="preserve">
+    <value>Files changed · confirmation required again</value>
+  </data>
+  <data name="DllTrustInvalid" xml:space="preserve">
+    <value>Unable to read this DLL or its folder</value>
+  </data>
+  <data name="DllTrustApproved" xml:space="preserve">
+    <value>Trusted this plugin version</value>
+  </data>
+  <data name="DllTrustApprovalFailed" xml:space="preserve">
+    <value>Unable to record trust: the file is invalid or unreadable</value>
+  </data>
+  <data name="DllTrustRevoked" xml:space="preserve">
+    <value>Trust revoked</value>
+  </data>
+  <data name="DllConflictStatusFormat" xml:space="preserve">
+    <value>Duplicate DLL name conflict: {0}</value>
+  </data>
+  <data name="DllConflictReportHeader" xml:space="preserve">
+    <value>Conflicting DLLs with the same name were found:</value>
+  </data>
+  <data name="DllConflictLineFormat" xml:space="preserve">
+    <value>  {0}: {1}</value>
+  </data>
+  <data name="DllConflictSkippedFormat" xml:space="preserve">
+    <value>{0} was skipped because another DLL has the same name.</value>
+  </data>
+  <data name="DllSkippedUntrustedFormat" xml:space="preserve">
+    <value>{0} is untrusted or changed, injection skipped.</value>
+  </data>
+  <data name="DllTrustButton" xml:space="preserve">
+    <value>Trust</value>
+  </data>
+  <data name="DllRevokeButton" xml:space="preserve">
+    <value>Revoke trust</value>
+  </data>
+  <data name="AutoStartNoticeTitle" xml:space="preserve">
+    <value>AetherPilot started the game</value>
+  </data>
+  <data name="AutoStartNoticeBody" xml:space="preserve">
+    <value>Wait for the game window to appear. Do not start the game again from the launcher or a shortcut, otherwise Genshin will report "(3,0,0) Multiple games are detected".</value>
+  </data>
+  <data name="ExistingGameNoticeTitle" xml:space="preserve">
+    <value>Game already running</value>
+  </data>
+  <data name="ExistingGameNoticeBody" xml:space="preserve">
+    <value>AetherPilot will attach to the running game automatically. Do not start it a second time.</value>
+  </data>
+  <data name="MultipleGamesTitle" xml:space="preserve">
+    <value>Multiple game processes detected</value>
+  </data>
+  <data name="MultipleGamesBodyFormat" xml:space="preserve">
+    <value>{0} game processes are running at the same time. Genshin does not support multiple instances; close the extra process and keep only one client.</value>
   </data>
 </root>

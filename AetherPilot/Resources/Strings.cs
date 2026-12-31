@@ -45,6 +45,14 @@ namespace AetherPilot.Resources
         public static string UnlockerInGameFolder => Get();
         public static string GamePathInvalid => Get();
         public static string GameAlreadyRunning => Get();
+        public static string AutoStartNoticeTitle => Get();
+        public static string AutoStartNoticeBody => Get();
+        public static string ExistingGameNoticeTitle => Get();
+        public static string ExistingGameNoticeBody => Get();
+        public static string MultipleGamesTitle => Get();
+
+        /// <summary>{0}: running game process count</summary>
+        public static string MultipleGamesBodyFormat => Get();
 
         /// <summary>{0}: win32 error</summary>
         public static string CreateProcessFailedFormat => Get();
@@ -127,5 +135,81 @@ namespace AetherPilot.Resources
 
         /// <summary>{0}: error</summary>
         public static string BetterGiLaunchFailedFormat => Get();
+
+        // plugin config editor (auto-generated from config.ini Name / Type / Value / help)
+        public static string PluginEditorOpen => Get();
+
+        /// <summary>{0}: config file name</summary>
+        public static string PluginEditorTitleFormat => Get();
+        public static string PluginEditorSearchLabel => Get();
+        public static string PluginEditorOnlyEnabled => Get();
+        public static string PluginEditorSave => Get();
+        public static string PluginEditorReload => Get();
+        public static string PluginEditorClose => Get();
+
+        /// <summary>{0}: option count, {1}: config file name</summary>
+        public static string PluginEditorStatusLoadedFormat => Get();
+        public static string PluginEditorStatusDirty => Get();
+
+        /// <summary>{0}: config file name</summary>
+        public static string PluginEditorStatusSavedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string PluginEditorSaveFailedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string PluginEditorOpenFailedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string PluginEditorLoadFailedFormat => Get();
+        public static string PluginEditorDiscardPrompt => Get();
+        public static string PluginEditorEmpty => Get();
+
+        /// <summary>{0}: config file name</summary>
+        public static string PluginEditorHintFormat => Get();
+        public static string PluginEditorKeyEmpty => Get();
+        public static string PluginEditorKeyPrompt => Get();
+
+        // plugin game version guard
+        /// <summary>{0}: plugin name, {1}: game version, {2}: declared rule</summary>
+        public static string VersionBlockedUnsupportedFormat => Get();
+
+        /// <summary>{0}: plugin name, {1}: invalid rule segment</summary>
+        public static string VersionBlockedMalformedFormat => Get();
+        public static string PluginSkippedTitle => Get();
+
+        /// <summary>{0}: skipped plugin messages (one per line)</summary>
+        public static string PluginSkippedBodyFormat => Get();
+
+        // third-party dll trust & conflict detection
+        public static string PluginTrustPromptTitle => Get();
+
+        /// <summary>{0}: dll name, {1}: folder, {2}: fingerprint prefix</summary>
+        public static string PluginTrustPromptFormat => Get();
+        public static string DllTrustSelectHint => Get();
+
+        /// <summary>{0}: fingerprint prefix</summary>
+        public static string DllTrustTrustedFormat => Get();
+        public static string DllTrustUntrusted => Get();
+        public static string DllTrustChanged => Get();
+        public static string DllTrustInvalid => Get();
+        public static string DllTrustApproved => Get();
+        public static string DllTrustApprovalFailed => Get();
+        public static string DllTrustRevoked => Get();
+        public static string DllTrustButton => Get();
+        public static string DllRevokeButton => Get();
+
+        /// <summary>{0}: comma separated conflicting dll names</summary>
+        public static string DllConflictStatusFormat => Get();
+        public static string DllConflictReportHeader => Get();
+
+        /// <summary>{0}: dll name, {1}: candidate path</summary>
+        public static string DllConflictLineFormat => Get();
+
+        /// <summary>{0}: dll file name</summary>
+        public static string DllConflictSkippedFormat => Get();
+
+        /// <summary>{0}: dll file name</summary>
+        public static string DllSkippedUntrustedFormat => Get();
     }
 }
