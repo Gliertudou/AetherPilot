@@ -214,7 +214,7 @@
     <value>打开 {0}</value>
   </data>
   <data name="PickupListsHintFormat" xml:space="preserve">
-    <value>每行一个物品名 · 保存后写入 {0}，约 1 秒内生效</value>
+    <value>每行一个物品名 · 模糊规则每行“模式=物品” · 保存后写入 {0}，约 1 秒内生效</value>
   </data>
   <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
     <value>读取失败：{0}</value>
@@ -398,5 +398,11 @@
   </data>
   <data name="MultipleGamesBodyFormat" xml:space="preserve">
     <value>当前有 {0} 个游戏进程同时运行。原神不支持多开，请关闭多余进程，只保留一个客户端。</value>
+  </data>
+<data name="PickupFuzzyTitle" xml:space="preserve">
+    <value>模糊白名单（模式=物品）</value>
+  </data>
+<data name="PickupFuzzyInvalidFormat" xml:space="preserve">
+    <value>模糊白名单格式无效：每行应为“模式=物品名”，例如 星〇=星蕈</value>
   </data>
 </root>

@@ -89,6 +89,7 @@
     <ClCompile Include="src\hook_engine.cpp" />
     <ClCompile Include="src\x64_lde.cpp" />
     <ClCompile Include="src\item_db_data.cpp" />
+    <ClCompile Include="src\bettergi_data.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\globals.h" />
@@ -100,6 +101,7 @@
     <ClInclude Include="src\hook_engine.h" />
     <ClInclude Include="src\x64_lde.h" />
     <ClInclude Include="src\item_db.h" />
+    <ClInclude Include="src\bettergi_data.h" />
     <ClInclude Include="src\default_config.inc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

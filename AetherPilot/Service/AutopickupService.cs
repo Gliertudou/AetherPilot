@@ -42,6 +42,7 @@ namespace AetherPilot.Service
             public int Preset = 1; // 1..3
             public string[][] PresetNames = { Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>() };
             public string[] WhiteNames = Array.Empty<string>();
+            public string[] FuzzyRules = Array.Empty<string>();
         }
 
         /// <summary>Reads whitelist mode, active blacklist preset and the three preset lists / white list from the active config file.</summary>
@@ -57,6 +58,7 @@ namespace AetherPilot.Service
                 for (var i = 0; i < 3; i++)
                     data.PresetNames[i] = SplitNames(GetNameValue(content, "PresetNames" + (i + 1)));
                 data.WhiteNames = SplitNames(GetNameValue(content, "WhiteNames"));
+                data.FuzzyRules = SplitNames(GetNameValue(content, "FuzzyWhiteNames"));
                 return data;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
@@ -66,10 +68,10 @@ namespace AetherPilot.Service
         }
 
         /// <summary>
-        /// Writes whitelist mode / active preset / PresetNames1..3 / WhiteNames back to the active config file while preserving
+        /// Writes whitelist mode / active preset / PresetNames1..3 / WhiteNames / FuzzyWhiteNames back to the active config file while preserving
         /// all other options, comments and formatting. The plugin notices the changed file within about a second.
         /// </summary>
-        public static bool SaveLists(bool whitelistMode, int preset, IReadOnlyList<string>[] presets, IReadOnlyList<string> whiteNames, out string error)
+        public static bool SaveLists(bool whitelistMode, int preset, IReadOnlyList<string>[] presets, IReadOnlyList<string> whiteNames, IReadOnlyList<string> fuzzyRules, out string error)
         {
             if (!EnsureExtracted(out error))
                 return false;
@@ -83,6 +85,7 @@ namespace AetherPilot.Service
                     SetNameValue(lines, "PresetNames" + (i + 1), string.Join(" ", names.Select(NormalizeName).Where(n => n.Length > 0)));
                 }
                 SetNameValue(lines, "WhiteNames", string.Join(" ", whiteNames.Select(NormalizeName).Where(n => n.Length > 0)));
+                SetNameValue(lines, "FuzzyWhiteNames", string.Join(" ", fuzzyRules.Select(NormalizeName).Where(n => n.Length > 0)));
 
                 var text = string.Join("\r\n", lines) + "\r\n";
                 tempPath = ConfigPath + ".tmp";
@@ -111,6 +114,37 @@ namespace AetherPilot.Service
                 if (name.Length == 0 || !seen.Add(name))
                     continue;
                 result.Add(name);
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Parses fuzzy whitelist rules, one per line in the form pattern=item (full-width ＝ is also accepted).
+        /// Returns normalized "pattern=item" tokens; invalidCount counts non-empty invalid lines.
+        /// </summary>
+        public static string[] ParseFuzzyRules(string text, out int invalidCount)
+        {
+            invalidCount = 0;
+            var result = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var raw in (text ?? string.Empty).Split('\n')) {
+                var line = raw.Trim().Replace('＝', '=');
+                if (line.Length == 0)
+                    continue;
+                var eq = line.IndexOf('=');
+                if (eq <= 0 || eq == line.Length - 1 || line.IndexOf('=', eq + 1) >= 0) {
+                    invalidCount++;
+                    continue;
+                }
+                var pattern = line[..eq].Trim();
+                var target = line[(eq + 1)..].Trim();
+                if (pattern.Length == 0 || target.Length == 0 || pattern.Any(char.IsWhiteSpace) || target.Any(char.IsWhiteSpace)) {
+                    invalidCount++;
+                    continue;
+                }
+                var token = pattern + "=" + target;
+                if (seen.Add(token))
+                    result.Add(token);
             }
             return result.ToArray();
         }

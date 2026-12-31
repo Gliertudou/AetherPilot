@@ -23,7 +23,7 @@ if not exist "build\obj\Release" mkdir "build\obj\Release"
 
 cl /nologo /std:c++17 /utf-8 /MT /O2 /EHsc /W3 /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS /LD ^
    src\dllmain.cpp src\config.cpp src\blacklist_file.cpp src\classifier.cpp ^
-   src\hook_handler.cpp src\hook_engine.cpp src\x64_lde.cpp src\item_db_data.cpp ^
+   src\hook_handler.cpp src\hook_engine.cpp src\x64_lde.cpp src\item_db_data.cpp src\bettergi_data.cpp ^
    /Fo:build\obj\Release\ /Fe:build\Release\Autopickup.dll ^
    /link /DLL /NOLOGO
 if errorlevel 1 (

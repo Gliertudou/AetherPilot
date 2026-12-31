@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -214,7 +214,7 @@ Versión actual: {0}
     <value>Abrir {0}</value>
   </data>
   <data name="PickupListsHintFormat" xml:space="preserve">
-    <value>Un objeto por línea · se guarda en {0} y se aplica en aproximadamente 1 segundo</value>
+    <value>Un objeto por línea · reglas difusas: patrón=objeto · se guarda en {0} y se aplica en ~1 s</value>
   </data>
   <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
     <value>Error de lectura: {0}</value>
@@ -263,5 +263,11 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   </data>
   <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
     <value>No se pudo iniciar BetterGI: {0}. Asegúrate de que BetterGI esté instalado y se haya ejecutado al menos una vez para registrar el protocolo bettergi://.</value>
+  </data>
+<data name="PickupFuzzyTitle" xml:space="preserve">
+    <value>Lista blanca difusa (patrón=objeto)</value>
+  </data>
+<data name="PickupFuzzyInvalidFormat" xml:space="preserve">
+    <value>Formato de lista blanca difusa no válido. Escribe una regla por línea: patrón=objeto (p. ej., 星〇=星蕈)</value>
   </data>
 </root>

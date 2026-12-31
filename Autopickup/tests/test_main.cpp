@@ -191,19 +191,25 @@ static void TestConfigAndClassifier() {
     CHECK(g_config.blacklist.empty(), "default blacklist should be empty (size=%d)", (int)g_config.blacklist.size());
     CHECK(g_config.drops.size() == 19 + 53 + 56 + 34, "drops size=%d want 162", (int)g_config.drops.size());
     CHECK(g_config.relics.size() == 299, "relics size=%d want 299", (int)g_config.relics.size());
-    CHECK(g_config.gathers.size() == 1082, "gathers size=%d want 1082", (int)g_config.gathers.size());
+    CHECK(g_config.gathers.size() == 1276, "gathers size=%d want 1276", (int)g_config.gathers.size());
 
     // --- 静态分类 ---
     CHECK(StaticClassify("嵌合种") == 0, "嵌合种 should be 1-star(0) got %d", StaticClassify("嵌合种"));
     CHECK(StaticClassify("史莱姆凝液") == 0, "史莱姆凝液 should be 1-star");
     CHECK(StaticClassify("幽雾化形") == 1, "幽雾化形 should be 2-star got %d", StaticClassify("幽雾化形"));
     CHECK(StaticClassify("禽肉") == 5, "禽肉 should be gather(5) got %d", StaticClassify("禽肉"));
+    CHECK(StaticClassify("沉玉仙茗") == 5, "BetterGI new item 沉玉仙茗 should be gather(5) got %d", StaticClassify("沉玉仙茗"));
     CHECK(StaticClassify("不存在的名字") == -1, "unknown should be -1 got %d", StaticClassify("不存在的名字"));
 
     // --- 黑名单模式分类 ---
     CHECK(ClassifyForPickup("史莱姆凝液") == 1, "史莱姆凝液 -> drop(1) got %d", ClassifyForPickup("史莱姆凝液"));
     CHECK(ClassifyForPickup("禽肉") == 3, "禽肉 -> gather(3) got %d", ClassifyForPickup("禽肉"));
+    CHECK(ClassifyForPickup("沉玉仙茗") == 3, "BetterGI new item 沉玉仙茗 -> gather(3) got %d", ClassifyForPickup("沉玉仙茗"));
     CHECK(ClassifyForPickup("完全未知") == 0, "未知 -> 0 got %d", ClassifyForPickup("完全未知"));
+    // BetterGI 默认黑名单精确排除交互文本，避免内置采集表子串误判
+    CHECK(ClassifyForPickup("观察甜甜花") == 0, "观察甜甜花 should be blocked by BetterGI default blacklist got %d", ClassifyForPickup("观察甜甜花"));
+    CHECK(ClassifyForPickup("「风车菊」") == 0, "「风车菊」 should be blocked by BetterGI default blacklist got %d", ClassifyForPickup("「风车菊」"));
+    CHECK(ClassifyForPickup("风车菊") == 3, "风车菊 itself should still be picked got %d", ClassifyForPickup("风车菊"));
 
     // --- 黑名单前缀匹配 + '-' 边界 ---
     std::string cfg = tpl;
@@ -291,12 +297,42 @@ static void TestConfigAndClassifier() {
         WriteFileA(g_configPath, c);
         ReloadConfig();
         CHECK(g_config.optWhitelist, "optWhitelist should be true");
+        CHECK(g_config.hasCustomWhitelist, "hasCustomWhitelist should be true");
         CHECK(g_config.wlGathers.size() == 9 + 1, "wlGathers size=%d want 10 (9 prefixes of 晶核 + 禽肉)", (int)g_config.wlGathers.size());
         CHECK(g_config.wlRelics.empty() && g_config.wlStars[0].empty(), "wl relic/star should be empty");
         CHECK(ClassifyForPickup("风晶蝶") == 3, "风晶蝶 in whitelist -> 3 got %d", ClassifyForPickup("风晶蝶"));
         CHECK(ClassifyForPickup("禽肉") == 3, "禽肉 in whitelist -> 3 got %d", ClassifyForPickup("禽肉"));
         CHECK(ClassifyForPickup("甜甜花") == 0, "甜甜花 not in whitelist -> 0 got %d", ClassifyForPickup("甜甜花"));
         CHECK(ClassifyForPickup("晶核") == 0, "晶核 itself is not added (only prefixes) -> 0 got %d", ClassifyForPickup("晶核"));
+    }
+
+    // --- 白名单留空：自动使用内置 BetterGI 默认白名单 + 内置模糊白名单 ---
+    {
+        std::string c = tpl;
+        size_t p = c.find("[Option_9]");
+        size_t v = c.find("Value =", p);
+        size_t ve = c.find("\r\n", v);
+        c.replace(v, ve - v, "Value = 1");
+        WriteFileA(g_configPath, c);
+        ReloadConfig();
+        CHECK(g_config.optWhitelist, "default whitelist mode should be true");
+        CHECK(!g_config.hasCustomWhitelist, "hasCustomWhitelist should be false when WhiteNames is empty");
+        CHECK(g_config.wlGathers.size() == 422, "built-in BetterGI whitelist should load (wlGathers=%d want 422)", (int)g_config.wlGathers.size());
+        CHECK(ClassifyForPickup("禽肉") == 3, "built-in whitelist 禽肉 -> 3 got %d", ClassifyForPickup("禽肉"));
+        CHECK(ClassifyForPickup("沉玉仙茗") == 3, "built-in whitelist 沉玉仙茗 -> 3 got %d", ClassifyForPickup("沉玉仙茗"));
+        CHECK(ClassifyForPickup("星蕈") == 3, "built-in whitelist 星蕈 -> 3 got %d", ClassifyForPickup("星蕈"));
+        CHECK(ClassifyForPickup("星天") == 3, "built-in fuzzy whitelist 星〇 -> 星蕈 -> 3 got %d", ClassifyForPickup("星天"));
+        CHECK(ClassifyForPickup("完全未知") == 0, "built-in whitelist unknown -> 0 got %d", ClassifyForPickup("完全未知"));
+
+        // 自定义模糊白名单 pattern=物品名
+        p = c.find("\r\nWhiteNames =") + 2;
+        ve = c.find("\r\n", p);
+        c.replace(p, ve - p, "WhiteNames = 沉玉仙茗\r\nFuzzyWhiteNames = 沉玉仙〇=沉玉仙茗");
+        WriteFileA(g_configPath, c);
+        ReloadConfig();
+        CHECK(g_config.fuzzyWhitelist.size() == 1, "custom fuzzy rule size=%d want 1", (int)g_config.fuzzyWhitelist.size());
+        CHECK(ClassifyForPickup("沉玉仙某") == 3, "custom fuzzy rule 沉玉仙〇 -> 沉玉仙茗 -> 3 got %d", ClassifyForPickup("沉玉仙某"));
+        CHECK(ClassifyForPickup("禽肉") == 0, "custom whitelist should not include default 禽肉 -> 0 got %d", ClassifyForPickup("禽肉"));
     }
 
     // --- 白名单 + 分类开关关闭：optGathers=false 时不再拾取 ---

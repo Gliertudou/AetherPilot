@@ -3,6 +3,7 @@
 #include <array>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 // ============================================================================
@@ -53,6 +54,11 @@ struct Config {
     std::vector<std::string> wlRelics;               // 白名单圣遗物
     std::vector<std::string> wlGathers;              // 白名单采集物
     std::vector<std::string> blacklist;              // 黑名单条目（前缀匹配）
+
+    // 白名单模式：是否填写了用户自定义 WhiteNames（留空时自动使用内置 BetterGI 默认白名单）
+    bool hasCustomWhitelist = false;
+    // 模糊白名单：pattern=物品名（pattern 里的 〇 / ? / * 匹配单个字符）
+    std::vector<std::pair<std::string, std::string>> fuzzyWhitelist;
 
     bool operator==(const Config& o) const;
     bool operator!=(const Config& o) const { return !(*this == o); }

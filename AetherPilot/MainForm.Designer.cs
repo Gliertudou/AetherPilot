@@ -331,7 +331,7 @@ namespace AetherPilot
             CardPickupLists = new CardPanel();
             CardPickupLists.Location = new Point(24, 328);
             CardPickupLists.Name = "CardPickupLists";
-            CardPickupLists.Size = new Size(372, 634);
+            CardPickupLists.Size = new Size(372, 732);
 
             LabelRowWhitelistMode = new Label();
             LabelRowWhitelistMode.AutoSize = true;
@@ -356,7 +356,7 @@ namespace AetherPilot
             LabelWhitelistModeHint.Location = new Point(18, 48);
             LabelWhitelistModeHint.Name = "LabelWhitelistModeHint";
             LabelWhitelistModeHint.Size = new Size(336, 28);
-            LabelWhitelistModeHint.Text = "When on, only items listed in the whitelist are picked; blacklist is ignored.";
+            LabelWhitelistModeHint.Text = "On: custom whitelist; if empty, built-in BetterGI whitelist. Blacklist still excludes.";
 
             var pickupListsSeparator = new Panel {
                 Name = "PickupListsSeparator",
@@ -438,17 +438,36 @@ namespace AetherPilot
             TextBoxWhitelist.ForeColor = Theme.TextPrimary;
             TextBoxWhitelist.Location = new Point(18, 292);
             TextBoxWhitelist.Name = "TextBoxWhitelist";
-            TextBoxWhitelist.Size = new Size(336, 76);
+            TextBoxWhitelist.Size = new Size(336, 66);
             TextBoxWhitelist.TabIndex = 6;
             TextBoxWhitelist.TextChanged += ListsDraft_Changed;
+
+            LabelFuzzyTitle = new Label();
+            LabelFuzzyTitle.AutoSize = true;
+            LabelFuzzyTitle.BackColor = Color.Transparent;
+            LabelFuzzyTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelFuzzyTitle.ForeColor = Theme.TextPrimary;
+            LabelFuzzyTitle.Location = new Point(18, 368);
+            LabelFuzzyTitle.Name = "LabelFuzzyTitle";
+            LabelFuzzyTitle.Text = "Fuzzy Whitelist (pattern=item)";
+
+            TextBoxFuzzyWhitelist = new MonochromeTextArea();
+            TextBoxFuzzyWhitelist.BackColor = Theme.CardBack;
+            TextBoxFuzzyWhitelist.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            TextBoxFuzzyWhitelist.ForeColor = Theme.TextPrimary;
+            TextBoxFuzzyWhitelist.Location = new Point(18, 394);
+            TextBoxFuzzyWhitelist.Name = "TextBoxFuzzyWhitelist";
+            TextBoxFuzzyWhitelist.Size = new Size(336, 64);
+            TextBoxFuzzyWhitelist.TabIndex = 7;
+            TextBoxFuzzyWhitelist.TextChanged += ListsDraft_Changed;
 
             BtnSaveLists = new PillButton();
             BtnSaveLists.Kind = PillButtonKind.Dark;
             BtnSaveLists.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            BtnSaveLists.Location = new Point(18, 380);
+            BtnSaveLists.Location = new Point(18, 472);
             BtnSaveLists.Name = "BtnSaveLists";
             BtnSaveLists.Size = new Size(336, 42);
-            BtnSaveLists.TabIndex = 7;
+            BtnSaveLists.TabIndex = 8;
             BtnSaveLists.Text = "Save Lists";
             BtnSaveLists.Click += BtnSaveLists_Click;
 
@@ -457,7 +476,7 @@ namespace AetherPilot
             LabelListsStatus.BackColor = Color.Transparent;
             LabelListsStatus.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             LabelListsStatus.ForeColor = Theme.TextSecondary;
-            LabelListsStatus.Location = new Point(18, 430);
+            LabelListsStatus.Location = new Point(18, 522);
             LabelListsStatus.Name = "LabelListsStatus";
             LabelListsStatus.Size = new Size(336, 32);
             LabelListsStatus.Text = "One item per line · saved to config.ini and applied within about 1 second";
@@ -465,7 +484,7 @@ namespace AetherPilot
             var pickupBlackSeparator = new Panel {
                 Name = "PickupBlackSeparator",
                 BackColor = Theme.Divider,
-                Location = new Point(16, 466),
+                Location = new Point(16, 560),
                 Size = new Size(340, 1)
             };
 
@@ -474,7 +493,7 @@ namespace AetherPilot
             LabelTempBlacklistTitle.BackColor = Color.Transparent;
             LabelTempBlacklistTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             LabelTempBlacklistTitle.ForeColor = Theme.TextPrimary;
-            LabelTempBlacklistTitle.Location = new Point(18, 480);
+            LabelTempBlacklistTitle.Location = new Point(18, 574);
             LabelTempBlacklistTitle.Name = "LabelTempBlacklistTitle";
             LabelTempBlacklistTitle.Text = "Temporary Blacklist";
 
@@ -483,7 +502,7 @@ namespace AetherPilot
             LabelTempBlacklistHint.BackColor = Color.Transparent;
             LabelTempBlacklistHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             LabelTempBlacklistHint.ForeColor = Theme.TextSecondary;
-            LabelTempBlacklistHint.Location = new Point(18, 502);
+            LabelTempBlacklistHint.Location = new Point(18, 596);
             LabelTempBlacklistHint.Name = "LabelTempBlacklistHint";
             LabelTempBlacklistHint.Size = new Size(336, 46);
             LabelTempBlacklistHint.Text = "Items the plugin could not pick up are temporarily written to Autopickup.black.";
@@ -492,10 +511,10 @@ namespace AetherPilot
             BtnClearTempBlacklist.Kind = PillButtonKind.Ghost;
             BtnClearTempBlacklist.Cursor = Cursors.Hand;
             BtnClearTempBlacklist.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            BtnClearTempBlacklist.Location = new Point(18, 552);
+            BtnClearTempBlacklist.Location = new Point(18, 648);
             BtnClearTempBlacklist.Name = "BtnClearTempBlacklist";
             BtnClearTempBlacklist.Size = new Size(336, 38);
-            BtnClearTempBlacklist.TabIndex = 8;
+            BtnClearTempBlacklist.TabIndex = 9;
             BtnClearTempBlacklist.Text = "Clear Temporary Blacklist";
             BtnClearTempBlacklist.Click += BtnClearTempBlacklist_Click;
 
@@ -504,7 +523,7 @@ namespace AetherPilot
             LabelTempBlacklistStatus.BackColor = Color.Transparent;
             LabelTempBlacklistStatus.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             LabelTempBlacklistStatus.ForeColor = Theme.TextSecondary;
-            LabelTempBlacklistStatus.Location = new Point(18, 598);
+            LabelTempBlacklistStatus.Location = new Point(18, 694);
             LabelTempBlacklistStatus.Name = "LabelTempBlacklistStatus";
             LabelTempBlacklistStatus.Size = new Size(336, 24);
             LabelTempBlacklistStatus.Text = "0 item(s)";
@@ -516,6 +535,8 @@ namespace AetherPilot
             CardPickupLists.Controls.Add(pickupBlackSeparator);
             CardPickupLists.Controls.Add(LabelListsStatus);
             CardPickupLists.Controls.Add(BtnSaveLists);
+            CardPickupLists.Controls.Add(TextBoxFuzzyWhitelist);
+            CardPickupLists.Controls.Add(LabelFuzzyTitle);
             CardPickupLists.Controls.Add(TextBoxWhitelist);
             CardPickupLists.Controls.Add(LabelWhitelistTitle);
             CardPickupLists.Controls.Add(TextBoxBlacklist);
@@ -1114,6 +1135,8 @@ namespace AetherPilot
         private MonochromeTextArea TextBoxBlacklist;
         private Label LabelWhitelistTitle;
         private MonochromeTextArea TextBoxWhitelist;
+        private Label LabelFuzzyTitle;
+        private MonochromeTextArea TextBoxFuzzyWhitelist;
         private PillButton BtnSaveLists;
         private Label LabelListsStatus;
         private Label LabelTempBlacklistTitle;

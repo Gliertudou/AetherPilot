@@ -1,10 +1,13 @@
 #include "classifier.h"
 #include "config.h"
 #include "item_db.h"
+#include "bettergi_data.h"
 #include <windows.h>
 #include <cstring>
 #include <cstdint>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 // ============================================================================
 // classifier.cpp
@@ -148,27 +151,97 @@ bool MatchAnyPrefix(const char* name, const std::vector<std::string>& list) {
     return false;
 }
 
+// ---- BetterGI 模糊白名单：把 OCR / 文本变体映射回标准物品名 ----
+void DecodeUtf8(const std::string& s, std::vector<uint32_t>& out) {
+    out.clear();
+    size_t i = 0, n = s.size();
+    while (i < n) {
+        unsigned char c = (unsigned char)s[i];
+        uint32_t cp = c;
+        size_t extra = 0;
+        if (c >= 0x80) {
+            if ((c & 0xE0) == 0xC0) { cp = c & 0x1F; extra = 1; }
+            else if ((c & 0xF0) == 0xE0) { cp = c & 0x0F; extra = 2; }
+            else if ((c & 0xF8) == 0xF0) { cp = c & 0x07; extra = 3; }
+        }
+        if (i + extra >= n) extra = 0;
+        for (size_t k = 1; k <= extra; ++k) {
+            cp = (cp << 6) | ((unsigned char)s[i + k] & 0x3F);
+        }
+        out.push_back(cp);
+        i += extra + 1;
+    }
+}
+
+// 通配符匹配：〇 / ? 匹配单个字符，* 匹配任意长度（含 0 个字符）
+bool WildcardMatch(const std::string& pattern, const std::string& text) {
+    std::vector<uint32_t> p, t;
+    DecodeUtf8(pattern, p);
+    DecodeUtf8(text, t);
+    size_t m = p.size(), n = t.size();
+    std::vector<std::vector<unsigned char>> dp(m + 1, std::vector<unsigned char>(n + 1, 0));
+    dp[0][0] = 1;
+    for (size_t i = 1; i <= m; ++i) {
+        if (p[i - 1] == '*') dp[i][0] = dp[i - 1][0];
+    }
+    for (size_t i = 1; i <= m; ++i) {
+        for (size_t j = 1; j <= n; ++j) {
+            if (p[i - 1] == '*') dp[i][j] = (dp[i - 1][j] || dp[i][j - 1]) ? 1 : 0;
+            else if (p[i - 1] == '?' || p[i - 1] == 0x3007 || p[i - 1] == t[j - 1])
+                dp[i][j] = dp[i - 1][j - 1];
+        }
+    }
+    return dp[m][n] != 0;
+}
+
+bool ResolveFuzzyName(const char* name, std::string& out) {
+    if (!name || !name[0]) return false;
+    const std::string text(name);
+    // 用户自定义规则优先，其次内置 BetterGI 模糊白名单
+    for (const auto& rule : g_config.fuzzyWhitelist) {
+        if (rule.first.empty() || rule.second.empty()) continue;
+        if (WildcardMatch(rule.first, text)) {
+            out = rule.second;
+            return true;
+        }
+    }
+    for (const auto& e : bettergi::kDefaultFuzzyWhitelist) {
+        if (WildcardMatch(e.pattern, text)) {
+            out = e.canonical;
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 int ClassifyForPickup(const char* name) {
     std::lock_guard<std::mutex> lk(g_configMutex);
+    if (!name || !name[0]) return kPickupNone;
 
-    // ---- 1) 黑名单（前缀匹配），带“掉落物 → 来源名”覆盖表 ----
-    for (const auto& b : g_config.blacklist) {
-        if (b.empty()) continue;
-        if (PrefixMatch(name, b.c_str())) return kPickupNone;
+    auto blockedByUserList = [&](const char* n) {
+        for (const auto& b : g_config.blacklist) {
+            if (b.empty()) continue;
+            if (PrefixMatch(n, b.c_str())) return true;
 
-        // 如果黑名单项本身是“鳗肉 / 螃蟹 …”这类掉落物名，
-        // 那么对应的怪物名（流沙鳗鳗 / 太阳蟹 …）也一并拉黑
-        if (const itemdb::OverrideEntry* ov = FindOverride(b.c_str())) {
-            for (size_t i = 0; i < ov->count; ++i) {
-                if (PrefixMatch(name, ov->prefixes[i])) return kPickupNone;
+            // 如果黑名单项本身是“鳗肉 / 螃蟹 …”这类掉落物名，
+            // 那么对应的怪物名（流沙鳗鳗 / 太阳蟹 …）也一并拉黑
+            if (const itemdb::OverrideEntry* ov = FindOverride(b.c_str())) {
+                for (size_t i = 0; i < ov->count; ++i) {
+                    if (PrefixMatch(n, ov->prefixes[i])) return true;
+                }
             }
         }
-    }
+        return false;
+    };
 
-    // ---- 2) 黑名单模式：内置清单按子串（strstr）匹配 ----
+    // ---- 1) 用户黑名单（前缀匹配），带“掉落物 → 来源名”覆盖表 ----
+    if (blockedByUserList(name)) return kPickupNone;
+
+    // ---- 2) 黑名单模式：先套用 BetterGI 默认安全排除，再按内置清单子串匹配 ----
     if (!g_config.optWhitelist) {
+        if (bettergi::IsDefaultBlacklisted(name)) return kPickupNone;
         if (g_config.optGathers) {
             for (const auto& s : g_config.gathers)
                 if (!s.empty() && strstr(name, s.c_str())) return kPickupGather;
@@ -184,13 +257,22 @@ int ClassifyForPickup(const char* name) {
         return kPickupNone;
     }
 
-    // ---- 3) 白名单模式：各分类开关开启时做前缀匹配 ----
-    if (g_config.optDrops1 && MatchAnyPrefix(name, g_config.wlStars[0])) return kPickupDrop;
-    if (g_config.optDrops2 && MatchAnyPrefix(name, g_config.wlStars[1])) return kPickupDrop;
-    if (g_config.optDrops3 && MatchAnyPrefix(name, g_config.wlStars[2])) return kPickupDrop;
-    if (g_config.optDrops4 && MatchAnyPrefix(name, g_config.wlStars[3])) return kPickupDrop;
-    if (g_config.optRelics && MatchAnyPrefix(name, g_config.wlRelics))  return kPickupRelic;
-    if (g_config.optGathers && MatchAnyPrefix(name, g_config.wlGathers)) return kPickupGather;
+    // ---- 3) 白名单模式：优先精确前缀匹配；未命中时再走模糊白名单映射 ----
+    auto matchWhitelist = [](const char* n) -> int {
+        if (g_config.optDrops1 && MatchAnyPrefix(n, g_config.wlStars[0])) return kPickupDrop;
+        if (g_config.optDrops2 && MatchAnyPrefix(n, g_config.wlStars[1])) return kPickupDrop;
+        if (g_config.optDrops3 && MatchAnyPrefix(n, g_config.wlStars[2])) return kPickupDrop;
+        if (g_config.optDrops4 && MatchAnyPrefix(n, g_config.wlStars[3])) return kPickupDrop;
+        if (g_config.optRelics && MatchAnyPrefix(n, g_config.wlRelics))  return kPickupRelic;
+        if (g_config.optGathers && MatchAnyPrefix(n, g_config.wlGathers)) return kPickupGather;
+        return kPickupNone;
+    };
 
-    return kPickupNone;
+    int exact = matchWhitelist(name);
+    if (exact != kPickupNone) return exact;
+
+    std::string fuzzyCanonical;
+    if (!ResolveFuzzyName(name, fuzzyCanonical)) return kPickupNone;
+    if (blockedByUserList(fuzzyCanonical.c_str())) return kPickupNone;
+    return matchWhitelist(fuzzyCanonical.c_str());
 }

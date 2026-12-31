@@ -18,7 +18,7 @@ call "%VCVARS%" >nul
 if errorlevel 1 exit /b 1
 
 if not exist "build\tests" mkdir "build\tests"
-set "SRC=src\config.cpp src\blacklist_file.cpp src\classifier.cpp src\hook_handler.cpp src\hook_engine.cpp src\x64_lde.cpp src\item_db_data.cpp"
+set "SRC=src\config.cpp src\blacklist_file.cpp src\classifier.cpp src\hook_handler.cpp src\hook_engine.cpp src\x64_lde.cpp src\item_db_data.cpp src\bettergi_data.cpp"
 set "FLAGS=/nologo /std:c++17 /utf-8 /MT /EHsc /W3 /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 
 echo.

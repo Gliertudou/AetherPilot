@@ -94,6 +94,8 @@ namespace AetherPilot.Resources
 
         // auto pickup blacklist / whitelist editor
         public static string PickupListsHint => Get();
+        public static string PickupFuzzyTitle => Get();
+        public static string PickupFuzzyInvalidFormat => Get();
         public static string PickupListsUnsaved => Get();
         public static string PickupListsSaved => Get();
 

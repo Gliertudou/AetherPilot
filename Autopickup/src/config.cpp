@@ -1,6 +1,7 @@
 #include "config.h"
 #include "globals.h"
 #include "item_db.h"
+#include "bettergi_data.h"
 #include "blacklist_file.h"
 #include "classifier.h"
 #include <algorithm>
@@ -189,7 +190,8 @@ bool Config::operator==(const Config& o) const {
            optDrops3 == o.optDrops3 && optDrops4 == o.optDrops4 && optRelics == o.optRelics &&
            optGathers == o.optGathers && optWhitelist == o.optWhitelist &&
            blacklist == o.blacklist && drops == o.drops && relics == o.relics && gathers == o.gathers &&
-           wlStars == o.wlStars && wlRelics == o.wlRelics && wlGathers == o.wlGathers;
+           wlStars == o.wlStars && wlRelics == o.wlRelics && wlGathers == o.wlGathers &&
+           hasCustomWhitelist == o.hasCustomWhitelist && fuzzyWhitelist == o.fuzzyWhitelist;
 }
 
 void InitPaths(HMODULE selfModule) {
@@ -237,7 +239,7 @@ void ReloadConfig() {
     if (nc.optDrops3) AppendBuiltinList(nc.drops, itemdb::kDrops3Star, 56);
     if (nc.optDrops4) AppendBuiltinList(nc.drops, itemdb::kDrops4Star, 34);
     if (nc.optRelics) AppendBuiltinList(nc.relics, itemdb::kRelicNames, 299);
-    if (nc.optGathers) AppendBuiltinList(nc.gathers, itemdb::kGatherNames, 1082);
+    if (nc.optGathers) AppendBuiltinList(nc.gathers, itemdb::kGatherNames, sizeof(itemdb::kGatherNames) / sizeof(itemdb::kGatherNames[0]));
 
     if (!nc.optWhitelist) {
         // ---- 黑名单模式：选 PresetNames1..3 ----
@@ -263,20 +265,49 @@ void ReloadConfig() {
         }
         std::vector<std::string> tokens;
         SplitNames(val, tokens);
+        nc.hasCustomWhitelist = !tokens.empty();
 
-        for (const auto& tok : tokens) {
-            const itemdb::OverrideEntry* ov = FindOverride(tok);
-            if (ov) {
-                for (size_t i = 0; i < ov->count; ++i) {
-                    AddNameToWhitelist(nc, ov->prefixes[i]);
+        if (tokens.empty()) {
+            // 参考 BetterGI 白名单模式：未填写自定义白名单时使用内置默认拾取名单（始终生效）
+            for (size_t i = 0; i < sizeof(bettergi::kDefaultWhitelist) / sizeof(bettergi::kDefaultWhitelist[0]); ++i) {
+                AddNameToWhitelist(nc, bettergi::kDefaultWhitelist[i]);
+            }
+        } else {
+            for (const auto& tok : tokens) {
+                const itemdb::OverrideEntry* ov = FindOverride(tok);
+                if (ov) {
+                    for (size_t i = 0; i < ov->count; ++i) {
+                        AddNameToWhitelist(nc, ov->prefixes[i]);
+                    }
+                } else {
+                    AddNameToWhitelist(nc, tok.c_str());
                 }
-            } else {
-                AddNameToWhitelist(nc, tok.c_str());
             }
         }
         for (auto& v : nc.wlStars) SortUnique(v);
         SortUnique(nc.wlRelics);
         SortUnique(nc.wlGathers);
+    }
+
+    // ---- 模糊白名单（白名单模式）：pattern=物品名，空格分隔 ----
+    {
+        std::string fuzzyVal;
+        for (const char* sec : kNameSections) {
+            fuzzyVal = IniGet(sec, "FuzzyWhiteNames", "");
+            if (!fuzzyVal.empty()) break;
+        }
+        std::vector<std::string> fuzzyTokens;
+        SplitNames(fuzzyVal, fuzzyTokens);
+        for (const auto& tok : fuzzyTokens) {
+            size_t eq = tok.find('=');
+            if (eq == std::string::npos || eq == 0 || eq + 1 >= tok.size()) continue;
+            std::string pattern = tok.substr(0, eq);
+            std::string target = tok.substr(eq + 1);
+            while (!pattern.empty() && IsNameTrim(pattern.back())) pattern.pop_back();
+            while (!target.empty() && IsNameTrim(target.front())) target.erase(target.begin());
+            if (pattern.empty() || target.empty()) continue;
+            nc.fuzzyWhitelist.emplace_back(pattern, target);
+        }
     }
 
     // ---- .black 文件中的条目追加到黑名单（静态分类为圣遗物/采集物的除外）----

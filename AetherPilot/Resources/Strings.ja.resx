@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -214,7 +214,7 @@
     <value>{0} を開く</value>
   </data>
   <data name="PickupListsHintFormat" xml:space="preserve">
-    <value>1 行に 1 アイテム · {0} に保存され約 1 秒で反映</value>
+    <value>1行に1項目 · あいまいルールは「パターン=アイテム」 · {0} に保存され約1秒で反映</value>
   </data>
   <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
     <value>読み取りに失敗しました：{0}</value>
@@ -263,5 +263,11 @@
   </data>
   <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
     <value>BetterGI を起動できませんでした：{0}。BetterGI がインストールされ、一度以上起動して bettergi:// プロトコルが登録されているか確認してください。</value>
+  </data>
+<data name="PickupFuzzyTitle" xml:space="preserve">
+    <value>あいまいホワイトリスト（パターン=アイテム）</value>
+  </data>
+<data name="PickupFuzzyInvalidFormat" xml:space="preserve">
+    <value>あいまいホワイトリストの形式が不正です。1行に「パターン=アイテム」で入力してください（例：星〇=星蕈）</value>
   </data>
 </root>

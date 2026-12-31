@@ -862,7 +862,7 @@ namespace AetherPilot
             BtnPreset1.Left = preset1;
             BtnPreset2.Left = preset2;
             BtnPreset3.Left = preset3;
-            foreach (var box in new[] { TextBoxBlacklist, TextBoxWhitelist }) {
+            foreach (var box in new[] { TextBoxBlacklist, TextBoxWhitelist, TextBoxFuzzyWhitelist }) {
                 box.Left = S(18);
                 box.Width = Math.Max(S(80), CardPickupLists.Width - S(36));
             }
@@ -885,6 +885,7 @@ namespace AetherPilot
 
         private void LoadListsFromConfig()
         {
+            LabelFuzzyTitle.Text = Strings.PickupFuzzyTitle;
             _loadingLists = true;
             try {
                 var data = AutopickupService.ReadLists(out var error);
@@ -898,6 +899,7 @@ namespace AetherPilot
                 ToggleWhitelistMode.Checked = data.WhitelistMode;
                 TextBoxBlacklist.Text = _presetDrafts[_activePreset];
                 TextBoxWhitelist.Text = string.Join(Environment.NewLine, data.WhiteNames);
+                TextBoxFuzzyWhitelist.Text = string.Join(Environment.NewLine, data.FuzzyRules);
                 UpdatePresetButtonStyles();
                 _loadedConfigPath = AutopickupService.ConfigPath;
                 LabelListsStatus.Text = string.Format(Strings.PickupListsHintFormat, AutopickupService.ConfigFileName);
@@ -976,8 +978,16 @@ namespace AetherPilot
                 presets[i] = AutopickupService.ParseNames(raw).ToList();
             }
             var white = AutopickupService.ParseNames(TextBoxWhitelist.Text).ToList();
+            var fuzzy = AutopickupService.ParseFuzzyRules(TextBoxFuzzyWhitelist.Text, out var invalidFuzzy).ToList();
+            if (invalidFuzzy > 0) {
+                LabelListsStatus.Text = Strings.PickupFuzzyInvalidFormat;
+                if (showError) {
+                    MessageBox.Show(this, Strings.PickupFuzzyInvalidFormat, Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                return false;
+            }
 
-            if (!AutopickupService.SaveLists(ToggleWhitelistMode.Checked, _activePreset + 1, presets, white, out var error)) {
+            if (!AutopickupService.SaveLists(ToggleWhitelistMode.Checked, _activePreset + 1, presets, white, fuzzy, out var error)) {
                 var message = string.Format(Strings.PickupListsSaveFailedFormat, error);
                 LabelListsStatus.Text = message;
                 if (showError) {
@@ -992,6 +1002,7 @@ namespace AetherPilot
                     _presetDrafts[i] = string.Join(Environment.NewLine, presets[i]);
                 TextBoxBlacklist.Text = _presetDrafts[_activePreset];
                 TextBoxWhitelist.Text = string.Join(Environment.NewLine, white);
+                TextBoxFuzzyWhitelist.Text = string.Join(Environment.NewLine, fuzzy);
             }
             finally {
                 _loadingLists = false;

@@ -13,7 +13,7 @@ extern const char* const kDrops2Star[53];    // 2星掉落物（Option_3）
 extern const char* const kDrops3Star[56];    // 3星掉落物（Option_4）
 extern const char* const kDrops4Star[34];    // 4星掉落物（Option_5）
 extern const char* const kRelicNames[299];   // 圣遗物（Option_6）
-extern const char* const kGatherNames[1082]; // 采集物品 / 怪物掉落（Option_8）
+extern const char* const kGatherNames[1276]; // 采集物品 / 怪物掉落（Option_8）
 
 // 9 条“来源名 -> 掉落物名”的特殊映射。
 // 例：击杀“流沙鳗鳗”会掉“鳗肉”，所以名字叫“鳗肉”，但游戏提示里出现的是“流沙鳗鳗”。

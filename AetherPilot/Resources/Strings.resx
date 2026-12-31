@@ -214,7 +214,7 @@ Only native x64 dlls are supported</value>
     <value>Open {0}</value>
   </data>
   <data name="PickupListsHintFormat" xml:space="preserve">
-    <value>One item per line · saved to {0} and applied within about 1 second</value>
+    <value>One item per line · fuzzy rules: pattern=item · saved to {0} and applied within about 1 second</value>
   </data>
   <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
     <value>Read failed: {0}</value>
@@ -398,5 +398,11 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
   </data>
   <data name="MultipleGamesBodyFormat" xml:space="preserve">
     <value>{0} game processes are running at the same time. Genshin does not support multiple instances; close the extra process and keep only one client.</value>
+  </data>
+<data name="PickupFuzzyTitle" xml:space="preserve">
+    <value>Fuzzy Whitelist (pattern=item)</value>
+  </data>
+<data name="PickupFuzzyInvalidFormat" xml:space="preserve">
+    <value>Invalid fuzzy whitelist format. Use one rule per line like: 星〇=星蕈</value>
   </data>
 </root>

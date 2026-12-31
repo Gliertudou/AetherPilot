@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -214,7 +214,7 @@
     <value>開啟 {0}</value>
   </data>
   <data name="PickupListsHintFormat" xml:space="preserve">
-    <value>每行一個物品名 · 儲存後寫入 {0}，約 1 秒內生效</value>
+    <value>每行一個物品名 · 模糊規則每行「模式=物品」 · 儲存後寫入 {0}，約 1 秒內生效</value>
   </data>
   <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
     <value>讀取失敗：{0}</value>
@@ -263,5 +263,11 @@
   </data>
   <data name="BetterGiLaunchFailedFormat" xml:space="preserve">
     <value>無法啟動 BetterGI：{0}。請確認已安裝 BetterGI，並至少執行過一次以註冊 bettergi:// 協議。</value>
+  </data>
+<data name="PickupFuzzyTitle" xml:space="preserve">
+    <value>模糊白名單（模式=物品）</value>
+  </data>
+<data name="PickupFuzzyInvalidFormat" xml:space="preserve">
+    <value>模糊白名單格式無效：每行應為「模式=物品名」，例如 星〇=星蕈</value>
   </data>
 </root>
