@@ -210,4 +210,37 @@
   <data name="PickupListsHint" xml:space="preserve">
     <value>Один предмет на строку · сохраняется в config.ini и применяется примерно через 1 секунду</value>
   </data>
+  <data name="PickupOpenConfigFormat" xml:space="preserve">
+    <value>Открыть {0}</value>
+  </data>
+  <data name="PickupListsHintFormat" xml:space="preserve">
+    <value>По одному предмету в строке · сохраняется в {0} и применяется примерно через 1 секунду</value>
+  </data>
+  <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
+    <value>Ошибка чтения: {0}</value>
+  </data>
+  <data name="PickupListsUnsavedPrompt" xml:space="preserve">
+    <value>В списках автосбора есть несохранённые изменения.
+
+Да: сохранить и выйти
+Нет: выйти без сохранения
+Отмена: вернуться в приложение</value>
+  </data>
+  <data name="PickupNoteFormat" xml:space="preserve">
+    <value>Встроенный плагин: автоматически подбирает дроп, артефакты и растения.
+Конфигурация: plugins\\Autopickup\\{0} (изменения применяются примерно через 1 секунду).
+Временно заблокированные предметы записываются в Autopickup.black в той же папке.</value>
+  </data>
+  <data name="PickupTempBlacklistCountFormat" xml:space="preserve">
+    <value>Текущих записей: {0}</value>
+  </data>
+  <data name="PickupListsUnsavedPromptTitle" xml:space="preserve">
+    <value>Несохранённые изменения списков</value>
+  </data>
+  <data name="PickupTempBlacklistClearFailedFormat" xml:space="preserve">
+    <value>Не удалось очистить: {0}</value>
+  </data>
+  <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
+    <value>Очищено · теперь {0}</value>
+  </data>
 </root>

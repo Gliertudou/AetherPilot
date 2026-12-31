@@ -210,4 +210,37 @@
   <data name="PickupListsHint" xml:space="preserve">
     <value>1行に1アイテム · 保存すると config.ini に書き込まれ、約1秒で反映されます</value>
   </data>
+  <data name="PickupOpenConfigFormat" xml:space="preserve">
+    <value>{0} を開く</value>
+  </data>
+  <data name="PickupListsHintFormat" xml:space="preserve">
+    <value>1 行に 1 アイテム · {0} に保存され約 1 秒で反映</value>
+  </data>
+  <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
+    <value>読み取りに失敗しました：{0}</value>
+  </data>
+  <data name="PickupListsUnsavedPrompt" xml:space="preserve">
+    <value>自動回収リストに未保存の変更があります。
+
+はい：保存して終了
+いいえ：保存せずに終了
+キャンセル：アプリに戻る</value>
+  </data>
+  <data name="PickupNoteFormat" xml:space="preserve">
+    <value>内蔵プラグイン：ドロップ品・聖遺物・採集物を自動で拾います。
+設定ファイル：plugins\\Autopickup\\{0}（変更は約 1 秒以内に反映されます）。
+一時的に除外されたアイテムは同じフォルダーの Autopickup.black に書き込まれます。</value>
+  </data>
+  <data name="PickupTempBlacklistCountFormat" xml:space="preserve">
+    <value>現在 {0} 件</value>
+  </data>
+  <data name="PickupListsUnsavedPromptTitle" xml:space="preserve">
+    <value>未保存のリスト変更</value>
+  </data>
+  <data name="PickupTempBlacklistClearFailedFormat" xml:space="preserve">
+    <value>クリアに失敗しました：{0}</value>
+  </data>
+  <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
+    <value>クリアしました · 現在 {0} 件</value>
+  </data>
 </root>

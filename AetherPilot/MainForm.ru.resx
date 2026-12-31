@@ -1505,4 +1505,16 @@
   <data name="LabelRowWhitelistMode.Text" xml:space="preserve">
     <value>Режим белого списка</value>
   </data>
+  <data name="LabelTempBlacklistStatus.Text" xml:space="preserve">
+    <value>Текущих записей: 0</value>
+  </data>
+  <data name="LabelTempBlacklistTitle.Text" xml:space="preserve">
+    <value>Временный чёрный список</value>
+  </data>
+  <data name="LabelTempBlacklistHint.Text" xml:space="preserve">
+    <value>Предметы, которые не удалось подобрать, временно записываются плагином в Autopickup.black.</value>
+  </data>
+  <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
+    <value>Очистить временный чёрный список</value>
+  </data>
 </root>

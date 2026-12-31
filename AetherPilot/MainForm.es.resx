@@ -1505,4 +1505,16 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="LabelRowWhitelistMode.Text" xml:space="preserve">
     <value>Modo lista blanca</value>
   </data>
+  <data name="LabelTempBlacklistStatus.Text" xml:space="preserve">
+    <value>0 elemento(s) actuales</value>
+  </data>
+  <data name="LabelTempBlacklistTitle.Text" xml:space="preserve">
+    <value>Lista negra temporal</value>
+  </data>
+  <data name="LabelTempBlacklistHint.Text" xml:space="preserve">
+    <value>Los objetos que el complemento no consigue recoger se escriben temporalmente en Autopickup.black.</value>
+  </data>
+  <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
+    <value>Vaciar lista negra temporal</value>
+  </data>
 </root>

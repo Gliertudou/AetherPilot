@@ -210,4 +210,37 @@ Versión actual: {0}
   <data name="PickupListsHint" xml:space="preserve">
     <value>Un objeto por línea · se guarda en config.ini y se aplica en aproximadamente 1 segundo</value>
   </data>
+  <data name="PickupOpenConfigFormat" xml:space="preserve">
+    <value>Abrir {0}</value>
+  </data>
+  <data name="PickupListsHintFormat" xml:space="preserve">
+    <value>Un objeto por línea · se guarda en {0} y se aplica en aproximadamente 1 segundo</value>
+  </data>
+  <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
+    <value>Error de lectura: {0}</value>
+  </data>
+  <data name="PickupListsUnsavedPrompt" xml:space="preserve">
+    <value>Las listas de recogida automática tienen cambios sin guardar.
+
+Sí: guardar y salir
+No: salir sin guardar
+Cancelar: volver a la aplicación</value>
+  </data>
+  <data name="PickupNoteFormat" xml:space="preserve">
+    <value>Complemento integrado: recoge automáticamente objetos, artefactos y materiales.
+Configuración: plugins\\Autopickup\\{0} (los cambios se aplican en aproximadamente 1 segundo).
+Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la misma carpeta.</value>
+  </data>
+  <data name="PickupTempBlacklistCountFormat" xml:space="preserve">
+    <value>{0} elemento(s) actuales</value>
+  </data>
+  <data name="PickupListsUnsavedPromptTitle" xml:space="preserve">
+    <value>Cambios sin guardar en las listas</value>
+  </data>
+  <data name="PickupTempBlacklistClearFailedFormat" xml:space="preserve">
+    <value>Error al vaciar: {0}</value>
+  </data>
+  <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
+    <value>Lista vaciada · {0} elemento(s) ahora</value>
+  </data>
 </root>

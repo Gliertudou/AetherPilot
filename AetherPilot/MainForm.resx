@@ -4050,4 +4050,16 @@
   <data name="LabelRowWhitelistMode.Text" xml:space="preserve">
     <value>Whitelist Mode</value>
   </data>
+  <data name="LabelTempBlacklistStatus.Text" xml:space="preserve">
+    <value>0 item(s)</value>
+  </data>
+  <data name="LabelTempBlacklistTitle.Text" xml:space="preserve">
+    <value>Temporary Blacklist</value>
+  </data>
+  <data name="LabelTempBlacklistHint.Text" xml:space="preserve">
+    <value>Items the plugin could not pick up are temporarily written to Autopickup.black.</value>
+  </data>
+  <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
+    <value>Clear Temporary Blacklist</value>
+  </data>
 </root>

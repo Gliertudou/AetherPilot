@@ -10,7 +10,8 @@ namespace AetherPilot.Service
     /// Built-in "Auto Pickup" plugin (Autopickup.dll).
     /// The unlocker embeds the plugin DLL and its default config.ini; on game launch they are extracted to
     /// &lt;unlocker dir&gt;\plugins\Autopickup\ and the DLL is injected into the game process (LoadLibraryW).
-    /// The plugin keeps its own files in that folder: config.ini (settings) and Autopickup.black (temporary blacklist).
+    /// The plugin keeps its own files in that folder: Autopickup.ini (preferred when present) or config.ini
+    /// (settings), and Autopickup.black (temporary blacklist).
     /// </summary>
     public static class AutopickupService
     {
@@ -20,7 +21,17 @@ namespace AetherPilot.Service
 
         public static string PluginDirectory => Path.Combine(AppContext.BaseDirectory, "plugins", PluginFolder);
         public static string DllPath => Path.Combine(PluginDirectory, "Autopickup.dll");
-        public static string ConfigPath => Path.Combine(PluginDirectory, "config.ini");
+        public static string DefaultConfigPath => Path.Combine(PluginDirectory, "config.ini");
+        public static string PreferredConfigPath => Path.Combine(PluginDirectory, "Autopickup.ini");
+
+        /// <summary>
+        /// The config file the plugin actually loads: Autopickup.ini when it exists, otherwise config.ini.
+        /// Mirrors InitPaths() in Autopickup\src\config.cpp so edits always land in the active file.
+        /// </summary>
+        public static string ConfigPath => File.Exists(PreferredConfigPath) ? PreferredConfigPath : DefaultConfigPath;
+        public static string ConfigFileName => Path.GetFileName(ConfigPath);
+        public static bool UsesAutopickupIni => File.Exists(PreferredConfigPath);
+        public static string TemporaryBlacklistPath => Path.Combine(PluginDirectory, "Autopickup.black");
 
         // Sections the plugin searches for PresetNames*/WhiteNames, in priority order (matches config.cpp).
         private static readonly string[] NameSections = { "General", "Blacklist", "Option_8", "Option_7", "Option_9" };
@@ -33,7 +44,7 @@ namespace AetherPilot.Service
             public string[] WhiteNames = Array.Empty<string>();
         }
 
-        /// <summary>Reads whitelist mode, active blacklist preset and the three preset lists / white list from config.ini.</summary>
+        /// <summary>Reads whitelist mode, active blacklist preset and the three preset lists / white list from the active config file.</summary>
         public static ListsData ReadLists(out string error)
         {
             var data = new ListsData();
@@ -55,7 +66,7 @@ namespace AetherPilot.Service
         }
 
         /// <summary>
-        /// Writes whitelist mode / active preset / PresetNames1..3 / WhiteNames back to config.ini while preserving
+        /// Writes whitelist mode / active preset / PresetNames1..3 / WhiteNames back to the active config file while preserving
         /// all other options, comments and formatting. The plugin notices the changed file within about a second.
         /// </summary>
         public static bool SaveLists(bool whitelistMode, int preset, IReadOnlyList<string>[] presets, IReadOnlyList<string> whiteNames, out string error)
@@ -231,7 +242,8 @@ namespace AetherPilot.Service
                 if (!Extract(DllResourceName, DllPath, keepExisting: false, out error))
                     return false;
 
-                // user config: write the default template only if there is none yet
+                // user config: if Autopickup.ini exists it is the active file and is left untouched;
+                // otherwise write the default template to config.ini only when it is missing
                 if (!Extract(ConfigResourceName, ConfigPath, keepExisting: true, out error))
                     return false;
 
@@ -252,7 +264,51 @@ namespace AetherPilot.Service
             return ProcessUtils.InjectDll(processHandle, DllPath, out error);
         }
 
-        /// <summary>Opens the plugin config.ini in Notepad (extracting the plugin / default config first if needed).</summary>
+        /// <summary>
+        /// Parses Autopickup.black the same way the plugin does: one item name per line, blank lines and
+        /// ';'/'#' comment lines ignored, leading/trailing spaces and tabs trimmed. Returns an empty list if absent.
+        /// </summary>
+        public static string[] ReadTemporaryBlacklist(out string error)
+        {
+            error = string.Empty;
+            try {
+                if (!File.Exists(TemporaryBlacklistPath))
+                    return Array.Empty<string>();
+                var result = new List<string>();
+                foreach (var raw in File.ReadAllLines(TemporaryBlacklistPath)) {
+                    var line = raw.Trim(' ', '\t', '\r');
+                    if (line.Length == 0 || line[0] == ';' || line[0] == '#')
+                        continue;
+                    result.Add(line);
+                }
+                return result.ToArray();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                error = ex.Message;
+                return Array.Empty<string>();
+            }
+        }
+
+        /// <summary>
+        /// Clears the temporary blacklist (Autopickup.black) without deleting the file, so the plugin's
+        /// next one-second reload drops every temporarily blocked name. Missing file counts as success.
+        /// </summary>
+        public static bool ClearTemporaryBlacklist(out string error)
+        {
+            error = string.Empty;
+            try {
+                if (!File.Exists(TemporaryBlacklistPath))
+                    return true;
+                using (var fs = new FileStream(TemporaryBlacklistPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
+                    fs.SetLength(0);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                error = ex.Message;
+                return false;
+            }
+        }
+        /// <summary>Opens the active plugin config file in Notepad (extracting the plugin / default config first if needed).</summary>
         public static void OpenConfig()
         {
             if (!EnsureExtracted(out var error)) {

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Resources;
 using System.Runtime.CompilerServices;
 
@@ -91,5 +91,28 @@ namespace AetherPilot.Resources
 
         /// <summary>{0}: error</summary>
         public static string PickupListsSaveFailedFormat => Get();
+
+        /// <summary>{0}: active config file name (Autopickup.ini or config.ini)</summary>
+        public static string PickupOpenConfigFormat => Get();
+
+        /// <summary>{0}: active config file name</summary>
+        public static string PickupNoteFormat => Get();
+
+        /// <summary>{0}: active config file name</summary>
+        public static string PickupListsHintFormat => Get();
+        public static string PickupListsUnsavedPromptTitle => Get();
+        public static string PickupListsUnsavedPrompt => Get();
+
+        /// <summary>{0}: item count</summary>
+        public static string PickupTempBlacklistCountFormat => Get();
+
+        /// <summary>{0}: item count</summary>
+        public static string PickupTempBlacklistClearedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string PickupTempBlacklistClearFailedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string PickupTempBlacklistReadFailedFormat => Get();
     }
 }

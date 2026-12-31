@@ -210,4 +210,37 @@ Only native x64 dlls are supported</value>
   <data name="PickupListsHint" xml:space="preserve">
     <value>One item per line · saved to config.ini and applied within about 1 second</value>
   </data>
+  <data name="PickupOpenConfigFormat" xml:space="preserve">
+    <value>Open {0}</value>
+  </data>
+  <data name="PickupListsHintFormat" xml:space="preserve">
+    <value>One item per line · saved to {0} and applied within about 1 second</value>
+  </data>
+  <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
+    <value>Read failed: {0}</value>
+  </data>
+  <data name="PickupListsUnsavedPrompt" xml:space="preserve">
+    <value>The Auto Pickup lists have unsaved changes.
+
+Yes: save and exit
+No: exit without saving
+Cancel: go back to the app</value>
+  </data>
+  <data name="PickupNoteFormat" xml:space="preserve">
+    <value>Built-in plugin: picks up drops, relics and collectibles automatically.
+Config: plugins\\Autopickup\\{0} (changes apply within about 1 second).
+Temporarily blacklisted items are written to Autopickup.black in the same folder.</value>
+  </data>
+  <data name="PickupTempBlacklistCountFormat" xml:space="preserve">
+    <value>{0} item(s)</value>
+  </data>
+  <data name="PickupListsUnsavedPromptTitle" xml:space="preserve">
+    <value>Unsaved List Changes</value>
+  </data>
+  <data name="PickupTempBlacklistClearFailedFormat" xml:space="preserve">
+    <value>Clear failed: {0}</value>
+  </data>
+  <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
+    <value>Cleared · {0} item(s) now</value>
+  </data>
 </root>

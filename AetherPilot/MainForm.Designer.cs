@@ -325,7 +325,7 @@ namespace AetherPilot
             CardPickupLists = new CardPanel();
             CardPickupLists.Location = new Point(24, 328);
             CardPickupLists.Name = "CardPickupLists";
-            CardPickupLists.Size = new Size(372, 476);
+            CardPickupLists.Size = new Size(372, 634);
 
             LabelRowWhitelistMode = new Label();
             LabelRowWhitelistMode.AutoSize = true;
@@ -466,6 +466,58 @@ namespace AetherPilot
             LabelListsStatus.Size = new Size(336, 32);
             LabelListsStatus.Text = "One item per line · saved to config.ini and applied within about 1 second";
 
+            var pickupBlackSeparator = new Panel {
+                Name = "PickupBlackSeparator",
+                BackColor = Theme.Divider,
+                Location = new Point(16, 466),
+                Size = new Size(340, 1)
+            };
+
+            LabelTempBlacklistTitle = new Label();
+            LabelTempBlacklistTitle.AutoSize = true;
+            LabelTempBlacklistTitle.BackColor = Color.Transparent;
+            LabelTempBlacklistTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelTempBlacklistTitle.ForeColor = Theme.TextPrimary;
+            LabelTempBlacklistTitle.Location = new Point(18, 480);
+            LabelTempBlacklistTitle.Name = "LabelTempBlacklistTitle";
+            LabelTempBlacklistTitle.Text = "Temporary Blacklist";
+
+            LabelTempBlacklistHint = new Label();
+            LabelTempBlacklistHint.AutoSize = false;
+            LabelTempBlacklistHint.BackColor = Color.Transparent;
+            LabelTempBlacklistHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelTempBlacklistHint.ForeColor = Theme.TextSecondary;
+            LabelTempBlacklistHint.Location = new Point(18, 502);
+            LabelTempBlacklistHint.Name = "LabelTempBlacklistHint";
+            LabelTempBlacklistHint.Size = new Size(336, 46);
+            LabelTempBlacklistHint.Text = "Items the plugin could not pick up are temporarily written to Autopickup.black.";
+
+            BtnClearTempBlacklist = new PillButton();
+            BtnClearTempBlacklist.Kind = PillButtonKind.Ghost;
+            BtnClearTempBlacklist.Cursor = Cursors.Hand;
+            BtnClearTempBlacklist.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            BtnClearTempBlacklist.Location = new Point(18, 552);
+            BtnClearTempBlacklist.Name = "BtnClearTempBlacklist";
+            BtnClearTempBlacklist.Size = new Size(336, 38);
+            BtnClearTempBlacklist.TabIndex = 8;
+            BtnClearTempBlacklist.Text = "Clear Temporary Blacklist";
+            BtnClearTempBlacklist.Click += BtnClearTempBlacklist_Click;
+
+            LabelTempBlacklistStatus = new Label();
+            LabelTempBlacklistStatus.AutoSize = false;
+            LabelTempBlacklistStatus.BackColor = Color.Transparent;
+            LabelTempBlacklistStatus.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            LabelTempBlacklistStatus.ForeColor = Theme.TextSecondary;
+            LabelTempBlacklistStatus.Location = new Point(18, 598);
+            LabelTempBlacklistStatus.Name = "LabelTempBlacklistStatus";
+            LabelTempBlacklistStatus.Size = new Size(336, 24);
+            LabelTempBlacklistStatus.Text = "0 item(s)";
+
+            CardPickupLists.Controls.Add(LabelTempBlacklistStatus);
+            CardPickupLists.Controls.Add(BtnClearTempBlacklist);
+            CardPickupLists.Controls.Add(LabelTempBlacklistHint);
+            CardPickupLists.Controls.Add(LabelTempBlacklistTitle);
+            CardPickupLists.Controls.Add(pickupBlackSeparator);
             CardPickupLists.Controls.Add(LabelListsStatus);
             CardPickupLists.Controls.Add(BtnSaveLists);
             CardPickupLists.Controls.Add(TextBoxWhitelist);
@@ -990,6 +1042,10 @@ namespace AetherPilot
         private TextBox TextBoxWhitelist;
         private PillButton BtnSaveLists;
         private Label LabelListsStatus;
+        private Label LabelTempBlacklistTitle;
+        private Label LabelTempBlacklistHint;
+        private PillButton BtnClearTempBlacklist;
+        private Label LabelTempBlacklistStatus;
 
         private Label LabelOptionsTitle;
         private Panel PageOptionsScroll;

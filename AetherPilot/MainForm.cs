@@ -34,6 +34,7 @@ namespace AetherPilot
         private int _activePreset;
         private bool _loadingLists;
         private bool _listsDirty;
+        private string _loadedConfigPath = "";
 
         public MainForm(ConfigService configService, ProcessService processService, HdrService hdrService)
         {
@@ -55,6 +56,8 @@ namespace AetherPilot
             WireOptionsWheel();
             SetupBindings();
             LoadListsFromConfig();
+            UpdatePickupConfigUi();
+            RefreshTempBlacklistStatus(cleared: false);
             UpdatePathLabel();
             UpdateStatusSummary();
             UpdateLaunchState();
@@ -325,6 +328,13 @@ namespace AetherPilot
             SyncTogglesFromConfig();
             UpdateStatusSummary();
             UpdatePathLabel();
+
+            if (index == 1) {
+                UpdatePickupConfigUi();
+                if (!_listsDirty && !string.Equals(_loadedConfigPath, AutopickupService.ConfigPath, StringComparison.OrdinalIgnoreCase))
+                    LoadListsFromConfig();
+                RefreshTempBlacklistStatus(cleared: false);
+            }
         }
 
         private void UpdateStatusSummary()
@@ -361,6 +371,10 @@ namespace AetherPilot
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (!_exiting && !ConfirmUnsavedListsBeforeExit()) {
+                e.Cancel = true;
+                return;
+            }
             _configService.Save();
             NotifyIconMain.Visible = false;
         }
@@ -492,6 +506,15 @@ namespace AetherPilot
             BtnSaveLists.Width = Math.Max(80, CardPickupLists.Width - 36);
             LabelListsStatus.Left = 18;
             LabelListsStatus.Width = Math.Max(80, CardPickupLists.Width - 36);
+            if (CardPickupLists.Controls["PickupBlackSeparator"] is Control blackSep) {
+                blackSep.Left = 16;
+                blackSep.Width = Math.Max(0, CardPickupLists.Width - 32);
+            }
+            LabelTempBlacklistHint.Width = Math.Max(60, CardPickupLists.Width - 36);
+            BtnClearTempBlacklist.Left = 18;
+            BtnClearTempBlacklist.Width = Math.Max(80, CardPickupLists.Width - 36);
+            LabelTempBlacklistStatus.Left = 18;
+            LabelTempBlacklistStatus.Width = Math.Max(80, CardPickupLists.Width - 36);
         }
 
         // ---------------------------------------------------------------- auto pickup lists
@@ -512,7 +535,8 @@ namespace AetherPilot
                 TextBoxBlacklist.Text = _presetDrafts[_activePreset];
                 TextBoxWhitelist.Text = string.Join(Environment.NewLine, data.WhiteNames);
                 UpdatePresetButtonStyles();
-                LabelListsStatus.Text = Strings.PickupListsHint;
+                _loadedConfigPath = AutopickupService.ConfigPath;
+                LabelListsStatus.Text = string.Format(Strings.PickupListsHintFormat, AutopickupService.ConfigFileName);
                 _listsDirty = false;
             }
             finally {
@@ -569,7 +593,9 @@ namespace AetherPilot
             LabelListsStatus.Text = Strings.PickupListsUnsaved;
         }
 
-        private void BtnSaveLists_Click(object? sender, EventArgs e)
+        private void BtnSaveLists_Click(object? sender, EventArgs e) => SaveListsFromUi(showError: true);
+
+        private bool SaveListsFromUi(bool showError)
         {
             var presets = new List<string>[3];
             for (var i = 0; i < 3; i++) {
@@ -579,8 +605,12 @@ namespace AetherPilot
             var white = AutopickupService.ParseNames(TextBoxWhitelist.Text).ToList();
 
             if (!AutopickupService.SaveLists(ToggleWhitelistMode.Checked, _activePreset + 1, presets, white, out var error)) {
-                LabelListsStatus.Text = string.Format(Strings.PickupListsSaveFailedFormat, error);
-                return;
+                var message = string.Format(Strings.PickupListsSaveFailedFormat, error);
+                LabelListsStatus.Text = message;
+                if (showError) {
+                    MessageBox.Show(this, message, Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                return false;
             }
 
             _loadingLists = true;
@@ -594,7 +624,60 @@ namespace AetherPilot
                 _loadingLists = false;
             }
             _listsDirty = false;
+            _loadedConfigPath = AutopickupService.ConfigPath;
             LabelListsStatus.Text = Strings.PickupListsSaved;
+            return true;
+        }
+
+        /// <summary>
+        /// Asks what to do with unsaved Auto Pickup list edits before closing / exiting.
+        /// Returns true when it is OK to continue closing (saved or explicitly discarded); false keeps the app open.
+        /// </summary>
+        private bool ConfirmUnsavedListsBeforeExit()
+        {
+            if (!_listsDirty)
+                return true;
+            if (!Visible || WindowState == FormWindowState.Minimized)
+                RestoreFromTray();
+            var choice = MessageBox.Show(this, Strings.PickupListsUnsavedPrompt, Strings.PickupListsUnsavedPromptTitle,
+                MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1);
+            if (choice == DialogResult.Cancel)
+                return false;
+            if (choice == DialogResult.Yes)
+                return SaveListsFromUi(showError: true);
+            _listsDirty = false;
+            return true;
+        }
+
+        /// <summary>Updates the pickup page texts with the config file the plugin actually reads.</summary>
+        private void UpdatePickupConfigUi()
+        {
+            var fileName = AutopickupService.ConfigFileName;
+            BtnOpenPickupConfig.Text = string.Format(Strings.PickupOpenConfigFormat, fileName);
+            LabelPickupNote2.Text = string.Format(Strings.PickupNoteFormat, fileName);
+            if (!_listsDirty)
+                LabelListsStatus.Text = string.Format(Strings.PickupListsHintFormat, fileName);
+        }
+
+        private void RefreshTempBlacklistStatus(bool cleared)
+        {
+            var names = AutopickupService.ReadTemporaryBlacklist(out var error);
+            if (!string.IsNullOrEmpty(error) && !cleared) {
+                LabelTempBlacklistStatus.Text = string.Format(Strings.PickupTempBlacklistReadFailedFormat, error);
+                return;
+            }
+            LabelTempBlacklistStatus.Text = cleared
+                ? string.Format(Strings.PickupTempBlacklistClearedFormat, names.Length)
+                : string.Format(Strings.PickupTempBlacklistCountFormat, names.Length);
+        }
+
+        private void BtnClearTempBlacklist_Click(object? sender, EventArgs e)
+        {
+            if (!AutopickupService.ClearTemporaryBlacklist(out var error)) {
+                LabelTempBlacklistStatus.Text = string.Format(Strings.PickupTempBlacklistClearFailedFormat, error);
+                return;
+            }
+            RefreshTempBlacklistStatus(cleared: true);
         }
 
         private void LayoutOptionsPage(int pageWidth)
@@ -740,6 +823,8 @@ namespace AetherPilot
                 return;
             }
             if (_exiting)
+                return;
+            if (!ConfirmUnsavedListsBeforeExit())
                 return;
             _exiting = true;
 

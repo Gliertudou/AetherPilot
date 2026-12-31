@@ -1505,4 +1505,16 @@
   <data name="LabelRowWhitelistMode.Text" xml:space="preserve">
     <value>白名单模式</value>
   </data>
+  <data name="LabelTempBlacklistStatus.Text" xml:space="preserve">
+    <value>当前 0 项</value>
+  </data>
+  <data name="LabelTempBlacklistTitle.Text" xml:space="preserve">
+    <value>临时黑名单</value>
+  </data>
+  <data name="LabelTempBlacklistHint.Text" xml:space="preserve">
+    <value>游戏内未能拾取的物品会被插件临时写入 Autopickup.black。</value>
+  </data>
+  <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
+    <value>清空临时黑名单</value>
+  </data>
 </root>

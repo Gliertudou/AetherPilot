@@ -7,7 +7,7 @@
 ## 功能特性
 
 - **帧率解锁**：1–1000 FPS 任意设置（自绘黑白大号数字输入框 `BigNumberInput`：无原生箭头列、点击直接键入、Enter 提交 / Esc 取消、↑↓ ±1、PageUp/PageDown ±10、Home/End 到极限、滚轮步进 + 黑白「橡皮筋」弹性滑块，参考 `33-slider-elastic` 移植：拖动越界时轨道绷细、白色拇指拉长压扁、数值徽章上浮转为白底描边并出现虚线极限线与极限标签，松手后 570/16.3 弹簧回位并带动轨道与徽章余振；支持拖出取消、方向键 / Shift 十连步进 / PageUp·Down / Home·End），注入 `UnlockerStub.dll` 写帧率，兼容国服/国际服。
-- **自动拾取（内置插件）**：内嵌重建的 `Autopickup.dll`，启动游戏时释放到 `plugins\Autopickup\` 并自动注入；`config.ini` 修改后约 1 秒热生效，临时拉黑清单写入同目录 `Autopickup.black`。**拾取页可直接编辑黑名单 3 组预设（`PresetNames1..3`）与白名单（`WhiteNames`）**：每行一个物品名（或逗号/分号/空格分隔），支持切换白名单模式、选择生效预设，点击「保存名单」后写回 `config.ini` 并保留文件内其余注释与设置。
+- **自动拾取（内置插件）**：内嵌重建的 `Autopickup.dll`，启动游戏时释放到 `plugins\Autopickup\` 并自动注入；配置修改后约 1 秒热生效，临时拉黑清单写入同目录 `Autopickup.black`。**拾取页可直接编辑黑名单 3 组预设（`PresetNames1..3`）与白名单（`WhiteNames`）**：每行一个物品名（或逗号/分号/空格分隔），支持切换白名单模式、选择生效预设，点击「保存名单」后以 UTF-8 无 BOM 原子写回并保留文件内其余注释与设置。**自动识别插件实际读取的配置文件**：目录下存在 `Autopickup.ini` 时优先编辑它，否则编辑 `config.ini`，按钮与提示文字同步显示当前文件名；拾取页还提供「临时黑名单」项数预览与一键清空 `Autopickup.black`；名单有未保存修改时关闭或退出会询问「保存 / 不保存 / 取消」。
 - **底部「伸缩标签」四入口导航**（首页 / 拾取 / 选项 / 关于，参考 `37-nav-label` 的 01 款实现）：白色胶囊底座横向占宽约八成，四个线描图标（房子 / 书签 / 指南针 / 人形）；点按图标后炭黑标签从图标右侧裁切窗展开，文字随标签宽度淡入，其余三个槽位与图标匀速分摊位置；落点前按 smoothstep 减速，停稳后黑色标签与图标带着阻尼余振轻微回弹（胶囊宽度呼吸、图标浮动、各图标细节跟随）。一次只保留一个选中项；按下即按可见图标位置预览选中，指针移出控件或拖动超过阈值后松手会回退取消；支持鼠标、触屏与键盘（←/→/↑/↓ 循环、Home/End、1–4、Enter/Space 脉冲、Esc 取消），重复点选当前入口同样有按压反馈与焦点光环。整个界面只用黑白灰，无任何彩色。
 
 **首页合并了帧率设置与 7 个独立功能开关**（向下滚动即可看到全部开关）：
@@ -39,13 +39,16 @@
 | 弹性滑块越界拉伸 | 选项页黑白数字步进器（键入中） | 新应用图标 |
 |---|---|---|
 | ![](docs/preview-slider.png) | ![](docs/preview-stepper.png) | ![](docs/app-icon.png) |
+临时黑名单与清空（拾取页滚动到底部）：
+
+![临时黑名单](docs/preview-temp-blacklist.png)
 
 ## 使用
 
 1. 运行 `AetherPilot.exe`（会自动请求管理员权限；**不要**放在游戏目录里）。
 2. 首次运行在底部 **关于** 页点 **更改路径** 指定游戏（通常会自动从注册表找到）。
 3. 在 **首页** 调好目标帧率并点 **启动游戏**；首页向下滚动即可随时切换各功能开关。解锁器需保持运行（最小化到托盘即可）。
-4. 自动拾取配置：**拾取** 页向下滚动到「拾取名单」，即可在软件内修改黑名单预设 1/2/3、切换白名单模式并编辑白名单物品，点「保存名单」约 1 秒内生效；也可点「打开 config.ini」直接编辑原始配置。
+4. 自动拾取配置：**拾取** 页向下滚动到「拾取名单」，即可在软件内修改黑名单预设 1/2/3、切换白名单模式并编辑白名单物品，点「保存名单」约 1 秒内生效；页面会自动打开插件实际读取的配置文件（存在 `Autopickup.ini` 时优先它，否则为 `config.ini`）。下方的「临时黑名单」可查看被游戏临时屏蔽的物品数量并一键清空 `Autopickup.black`。
 
 运行环境：Windows 10/11 x64，[.NET Desktop Runtime 8.0](https://dotnet.microsoft.com/download/dotnet/8.0)。
 
@@ -66,7 +69,7 @@ plugins\Autopickup\
 ## 从旧版本迁移
 
 - 旧版配置文件 `fps_config.json` 会被自动读取（保存后写入 `aetherpilot.json`）。
-- 旧版部署的 `Autopickup\config.ini` 可复制到 `plugins\Autopickup\config.ini` 以保留自定义配置。
+- 旧版部署的 `Autopickup\config.ini` 可复制到 `plugins\Autopickup\config.ini` 以保留自定义配置；若目录里已有 `Autopickup.ini`（插件优先读取的文件），本程序也会自动改用它，不会误写 `config.ini`。
 - 原版 `unlockfps_nc.exe` / `UnlockerStub.dll` 可删除，由本程序替代。
 
 ## 构建
@@ -87,7 +90,7 @@ msbuild UnlockerStub\UnlockerStub.vcxproj /p:Configuration=Release /p:Platform=x
 dotnet publish AetherPilot\AetherPilot.csproj -c Release -r win-x64 -f net8.0-windows --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false -o dist
 ```
 
-插件自测：`Autopickup\run_tests.bat`（离线单元测试 79 项 + 模拟游戏端到端 18 项）。
+插件自测：`Autopickup\run_tests.bat`（离线单元测试 90 项 + 模拟游戏端到端 18 项，含 UTF-8 中文名单、mtime 热重载与 `Autopickup.black` 清空重载验证）。
 
 目录结构：
 

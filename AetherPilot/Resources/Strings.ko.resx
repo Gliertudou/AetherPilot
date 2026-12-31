@@ -210,4 +210,37 @@
   <data name="PickupListsHint" xml:space="preserve">
     <value>한 줄에 아이템 하나 · 저장하면 config.ini에 기록되어 약 1초 안에 적용됩니다</value>
   </data>
+  <data name="PickupOpenConfigFormat" xml:space="preserve">
+    <value>{0} 열기</value>
+  </data>
+  <data name="PickupListsHintFormat" xml:space="preserve">
+    <value>한 줄에 아이템 하나 · {0}에 저장되고 약 1초 내 적용</value>
+  </data>
+  <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
+    <value>읽기 실패: {0}</value>
+  </data>
+  <data name="PickupListsUnsavedPrompt" xml:space="preserve">
+    <value>자동 줍기 목록에 저장되지 않은 변경 사항이 있습니다.
+
+예: 저장 후 종료
+아니요: 저장하지 않고 종료
+취소: 앱으로 돌아가기</value>
+  </data>
+  <data name="PickupNoteFormat" xml:space="preserve">
+    <value>내장 플러그인: 드롭 아이템, 성유물, 채집물을 자동으로 획득합니다.
+설정 파일: plugins\\Autopickup\\{0} (변경 후 약 1초 내 적용).
+일시적으로 차단된 아이템은 같은 폴더의 Autopickup.black에 기록됩니다.</value>
+  </data>
+  <data name="PickupTempBlacklistCountFormat" xml:space="preserve">
+    <value>현재 {0}개</value>
+  </data>
+  <data name="PickupListsUnsavedPromptTitle" xml:space="preserve">
+    <value>저장되지 않은 목록 변경</value>
+  </data>
+  <data name="PickupTempBlacklistClearFailedFormat" xml:space="preserve">
+    <value>비우기 실패: {0}</value>
+  </data>
+  <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
+    <value>비웠습니다 · 현재 {0}개</value>
+  </data>
 </root>

@@ -372,6 +372,67 @@ static void TestConfigAndClassifier() {
         CHECK(!g_config.optDrops1, "Option_2='off' should be false got %d", (int)g_config.optDrops1);
         CHECK(g_config.optDrops2, "Option_3 missing -> default true got %d", (int)g_config.optDrops2);
     }
+
+    // --- 启动器 SaveLists 兼容性：UTF-8 无 BOM、CRLF、[Option_9] 尾部名单，等待 mtime 变化后热重载 ---
+    {
+        DeleteFileW(g_blackPath.c_str());
+        std::string out = tpl;
+        auto setValue = [&](const char* section, const char* value) {
+            size_t p = out.find(std::string("[") + section + "]");
+            size_t v = out.find("Value =", p);
+            size_t ve = out.find("\r\n", v);
+            out.replace(v, ve - v, std::string("Value = ") + value);
+        };
+        auto setName = [&](const char* key, const char* value) {
+            size_t p = out.find(std::string("\r\n") + key + " =") + 2;
+            size_t e = out.find("\r\n", p);
+            out.replace(p, e - p, std::string(key) + " = " + value);
+        };
+        setValue("Option_7", "2");
+        setValue("Option_9", "0");
+        setName("PresetNames1", "鳗肉 蜥蜴尾巴");
+        setName("PresetNames2", "蒲公英籽 日落果");
+        setName("PresetNames3", "薄荷 甜甜花");
+        setName("WhiteNames", "史莱姆凝液 甜甜花");
+
+        Sleep(1100);
+        WriteFileA(g_configPath, out);
+        ReloadConfig();
+        CHECK(g_config.blacklist.size() == 2, "launcher SaveLists preset2 size=%d want 2", (int)g_config.blacklist.size());
+        CHECK(g_config.blacklist.size() == 2 && g_config.blacklist[0] == "蒲公英籽" && g_config.blacklist[1] == "日落果",
+              "launcher SaveLists UTF-8 preset2 names mismatch");
+        CHECK(ClassifyForPickup("蒲公英籽") == 0, "蒲公英籽 blacklisted -> 0 got %d", ClassifyForPickup("蒲公英籽"));
+        CHECK(ClassifyForPickup("流沙鳗鳗") == 3, "preset1 item should not block 流沙鳗鳗 when preset2 active got %d", ClassifyForPickup("流沙鳗鳗"));
+
+        setValue("Option_7", "3");
+        Sleep(1100);
+        WriteFileA(g_configPath, out);
+        ReloadConfig();
+        CHECK(g_config.blacklist.size() == 2 && g_config.blacklist[0] == "薄荷" && g_config.blacklist[1] == "甜甜花",
+              "launcher SaveLists preset3 mismatch (size=%d)", (int)g_config.blacklist.size());
+        CHECK(ClassifyForPickup("薄荷") == 0, "薄荷 blacklisted -> 0 got %d", ClassifyForPickup("薄荷"));
+
+        setValue("Option_9", "1");
+        Sleep(1100);
+        WriteFileA(g_configPath, out);
+        ReloadConfig();
+        CHECK(g_config.optWhitelist, "launcher SaveLists whitelist mode should be true");
+        CHECK(ClassifyForPickup("甜甜花") == 3, "甜甜花 whitelisted gather -> 3 got %d", ClassifyForPickup("甜甜花"));
+        CHECK(ClassifyForPickup("薄荷") == 0, "薄荷 not in whitelist -> 0 got %d", ClassifyForPickup("薄荷"));
+
+        // 清空 Autopickup.black（启动器“清空临时黑名单”会截断文件）后 ReloadConfig 应立即丢弃临时项
+        AppendCandidateNameToBlackList("临时块测试");
+        ReloadConfig();
+        bool hasTemp = false;
+        for (const auto& b : g_config.blacklist) if (b == "临时块测试") hasTemp = true;
+        CHECK(hasTemp, "temporary blacklist entry should be loaded from Autopickup.black");
+        HANDLE h = CreateFileW(g_blackPath.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+        ReloadConfig();
+        hasTemp = false;
+        for (const auto& b : g_config.blacklist) if (b == "临时块测试") hasTemp = true;
+        CHECK(!hasTemp, "truncated Autopickup.black should drop temporary entries on reload");
+    }
 }
 
 int wmain() {

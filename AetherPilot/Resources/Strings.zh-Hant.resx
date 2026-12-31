@@ -210,4 +210,37 @@
   <data name="PickupListsHint" xml:space="preserve">
     <value>每行一個物品名 · 儲存後寫入 config.ini，約 1 秒內生效</value>
   </data>
+  <data name="PickupOpenConfigFormat" xml:space="preserve">
+    <value>開啟 {0}</value>
+  </data>
+  <data name="PickupListsHintFormat" xml:space="preserve">
+    <value>每行一個物品名 · 儲存後寫入 {0}，約 1 秒內生效</value>
+  </data>
+  <data name="PickupTempBlacklistReadFailedFormat" xml:space="preserve">
+    <value>讀取失敗：{0}</value>
+  </data>
+  <data name="PickupListsUnsavedPrompt" xml:space="preserve">
+    <value>自動拾取名單有未儲存的修改。
+
+是：儲存並結束
+否：不儲存直接結束
+取消：返回程式</value>
+  </data>
+  <data name="PickupNoteFormat" xml:space="preserve">
+    <value>內建外掛：自動拾取掉落物、聖遺物與採集物。
+設定檔：plugins\\Autopickup\\{0}（修改後約 1 秒內生效）。
+暫時封鎖的物品會寫入同目錄的 Autopickup.black。</value>
+  </data>
+  <data name="PickupTempBlacklistCountFormat" xml:space="preserve">
+    <value>目前 {0} 項</value>
+  </data>
+  <data name="PickupListsUnsavedPromptTitle" xml:space="preserve">
+    <value>未儲存的名單修改</value>
+  </data>
+  <data name="PickupTempBlacklistClearFailedFormat" xml:space="preserve">
+    <value>清空失敗：{0}</value>
+  </data>
+  <data name="PickupTempBlacklistClearedFormat" xml:space="preserve">
+    <value>已清空 · 目前 {0} 項</value>
+  </data>
 </root>

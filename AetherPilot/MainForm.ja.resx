@@ -1505,4 +1505,16 @@
   <data name="LabelRowWhitelistMode.Text" xml:space="preserve">
     <value>ホワイトリストモード</value>
   </data>
+  <data name="LabelTempBlacklistStatus.Text" xml:space="preserve">
+    <value>現在 0 件</value>
+  </data>
+  <data name="LabelTempBlacklistTitle.Text" xml:space="preserve">
+    <value>一時的な除外リスト</value>
+  </data>
+  <data name="LabelTempBlacklistHint.Text" xml:space="preserve">
+    <value>拾えなかったアイテムはプラグインによって一時的に Autopickup.black に書き込まれます。</value>
+  </data>
+  <data name="BtnClearTempBlacklist.Text" xml:space="preserve">
+    <value>一時的な除外リストをクリア</value>
+  </data>
 </root>
