@@ -270,4 +270,61 @@
 <data name="PickupFuzzyInvalidFormat" xml:space="preserve">
     <value>模糊白名單格式無效：每行應為「模式=物品名」，例如 星〇=星蕈</value>
   </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>正在下載更新… {0}%</value>
+  </data>
+  <data name="UpdateCurrentVersionFormat" xml:space="preserve">
+    <value>目前版本：v{0}</value>
+  </data>
+  <data name="UpdateDownloadedFormat" xml:space="preserve">
+    <value>更新已下載：{0}，點擊「安裝並重啟」完成更新</value>
+  </data>
+  <data name="UpdateErrorNoAsset" xml:space="preserve">
+    <value>該版本未提供 AetherPilot.exe 下載資源。</value>
+  </data>
+  <data name="UpdateErrorSizeMismatch" xml:space="preserve">
+    <value>下載檔案大小與預期不符，可能已損壞。</value>
+  </data>
+  <data name="UpdateDownloadFailedFormat" xml:space="preserve">
+    <value>下載更新失敗：{0}</value>
+  </data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve">
+    <value>無法啟動更新程式：{0}</value>
+  </data>
+  <data name="UpdateCheckFailedFormat" xml:space="preserve">
+    <value>檢查更新失敗：{0}</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>發現新版本：v{0}（目前 v{1}）</value>
+  </data>
+  <data name="UpdateUpToDateFormat" xml:space="preserve">
+    <value>已是最新版本（v{0}）</value>
+  </data>
+  <data name="UpdateSectionTitle" xml:space="preserve">
+    <value>軟體更新</value>
+  </data>
+  <data name="UpdateDownloadVersionFormat" xml:space="preserve">
+    <value>下載 v{0}</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>正在檢查更新…</value>
+  </data>
+  <data name="UpdateErrorInvalidFile" xml:space="preserve">
+    <value>下載的檔案不是有效的 Windows 可執行檔。</value>
+  </data>
+  <data name="UpdateErrorHttpFormat" xml:space="preserve">
+    <value>伺服器回傳 HTTP {0}。</value>
+  </data>
+  <data name="UpdateCheckButton" xml:space="preserve">
+    <value>檢查更新</value>
+  </data>
+  <data name="UpdateInstallConfirm" xml:space="preserve">
+    <value>將關閉 AetherPilot、用下載的更新替換主程式並重新啟動，是否繼續？</value>
+  </data>
+  <data name="UpdateDownloadButton" xml:space="preserve">
+    <value>下載更新</value>
+  </data>
+  <data name="UpdateInstallButton" xml:space="preserve">
+    <value>安裝並重啟</value>
+  </data>
 </root>

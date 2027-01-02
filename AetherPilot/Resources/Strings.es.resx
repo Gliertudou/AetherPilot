@@ -270,4 +270,61 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
 <data name="PickupFuzzyInvalidFormat" xml:space="preserve">
     <value>Formato de lista blanca difusa no válido. Escribe una regla por línea: patrón=objeto (p. ej., 星〇=星蕈)</value>
   </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>Descargando actualización… {0}%</value>
+  </data>
+  <data name="UpdateCurrentVersionFormat" xml:space="preserve">
+    <value>Versión actual: v{0}</value>
+  </data>
+  <data name="UpdateDownloadedFormat" xml:space="preserve">
+    <value>Actualización descargada: {0}. Haz clic en «Instalar y reiniciar» para aplicarla.</value>
+  </data>
+  <data name="UpdateErrorNoAsset" xml:space="preserve">
+    <value>Esta versión no tiene un archivo AetherPilot.exe disponible.</value>
+  </data>
+  <data name="UpdateErrorSizeMismatch" xml:space="preserve">
+    <value>El tamaño del archivo descargado no coincide; puede estar dañado.</value>
+  </data>
+  <data name="UpdateDownloadFailedFormat" xml:space="preserve">
+    <value>Error al descargar la actualización: {0}</value>
+  </data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve">
+    <value>No se pudo iniciar el actualizador: {0}</value>
+  </data>
+  <data name="UpdateCheckFailedFormat" xml:space="preserve">
+    <value>Error al buscar actualizaciones: {0}</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>Nueva versión disponible: v{0} (actual v{1})</value>
+  </data>
+  <data name="UpdateUpToDateFormat" xml:space="preserve">
+    <value>Ya tienes la última versión (v{0})</value>
+  </data>
+  <data name="UpdateSectionTitle" xml:space="preserve">
+    <value>Actualización del software</value>
+  </data>
+  <data name="UpdateDownloadVersionFormat" xml:space="preserve">
+    <value>Descargar v{0}</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Buscando actualizaciones…</value>
+  </data>
+  <data name="UpdateErrorInvalidFile" xml:space="preserve">
+    <value>El archivo descargado no es un ejecutable de Windows válido.</value>
+  </data>
+  <data name="UpdateErrorHttpFormat" xml:space="preserve">
+    <value>El servidor devolvió HTTP {0}.</value>
+  </data>
+  <data name="UpdateCheckButton" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
+  <data name="UpdateInstallConfirm" xml:space="preserve">
+    <value>AetherPilot se cerrará, reemplazará el programa por la actualización descargada y se reiniciará. ¿Continuar?</value>
+  </data>
+  <data name="UpdateDownloadButton" xml:space="preserve">
+    <value>Descargar actualización</value>
+  </data>
+  <data name="UpdateInstallButton" xml:space="preserve">
+    <value>Instalar y reiniciar</value>
+  </data>
 </root>

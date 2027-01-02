@@ -270,4 +270,61 @@
 <data name="PickupFuzzyInvalidFormat" xml:space="preserve">
     <value>あいまいホワイトリストの形式が不正です。1行に「パターン=アイテム」で入力してください（例：星〇=星蕈）</value>
   </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>更新をダウンロード中… {0}%</value>
+  </data>
+  <data name="UpdateCurrentVersionFormat" xml:space="preserve">
+    <value>現在のバージョン：v{0}</value>
+  </data>
+  <data name="UpdateDownloadedFormat" xml:space="preserve">
+    <value>更新をダウンロードしました：{0}。「インストールして再起動」をクリックしてください</value>
+  </data>
+  <data name="UpdateErrorNoAsset" xml:space="preserve">
+    <value>このリリースには AetherPilot.exe のダウンロード項目がありません。</value>
+  </data>
+  <data name="UpdateErrorSizeMismatch" xml:space="preserve">
+    <value>ダウンロードしたファイルのサイズが一致しません。破損している可能性があります。</value>
+  </data>
+  <data name="UpdateDownloadFailedFormat" xml:space="preserve">
+    <value>更新のダウンロードに失敗しました：{0}</value>
+  </data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve">
+    <value>更新プログラムを起動できません：{0}</value>
+  </data>
+  <data name="UpdateCheckFailedFormat" xml:space="preserve">
+    <value>更新の確認に失敗しました：{0}</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>新しいバージョンがあります：v{0}（現在 v{1}）</value>
+  </data>
+  <data name="UpdateUpToDateFormat" xml:space="preserve">
+    <value>最新バージョンです（v{0}）</value>
+  </data>
+  <data name="UpdateSectionTitle" xml:space="preserve">
+    <value>ソフトウェア更新</value>
+  </data>
+  <data name="UpdateDownloadVersionFormat" xml:space="preserve">
+    <value>v{0} をダウンロード</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>更新を確認しています…</value>
+  </data>
+  <data name="UpdateErrorInvalidFile" xml:space="preserve">
+    <value>ダウンロードしたファイルは有効な Windows 実行ファイルではありません。</value>
+  </data>
+  <data name="UpdateErrorHttpFormat" xml:space="preserve">
+    <value>サーバーが HTTP {0} を返しました。</value>
+  </data>
+  <data name="UpdateCheckButton" xml:space="preserve">
+    <value>更新を確認</value>
+  </data>
+  <data name="UpdateInstallConfirm" xml:space="preserve">
+    <value>AetherPilot を終了し、ダウンロードした更新でプログラムを置き換えて再起動します。続行しますか？</value>
+  </data>
+  <data name="UpdateDownloadButton" xml:space="preserve">
+    <value>更新をダウンロード</value>
+  </data>
+  <data name="UpdateInstallButton" xml:space="preserve">
+    <value>インストールして再起動</value>
+  </data>
 </root>

@@ -58,6 +58,17 @@ namespace AetherPilot
         private PillButton _btnRevokeDll = null!;
         private Label _labelDllTrustStatus = null!;
 
+        // in-app update check / download card on the More page
+        private CardPanel _cardUpdate = null!;
+        private Label _labelUpdateTitle = null!;
+        private Label _labelUpdateStatus = null!;
+        private PillButton _btnCheckUpdate = null!;
+        private PillButton _btnDownloadUpdate = null!;
+        private UpdateInfo? _pendingUpdate;
+        private string? _downloadedUpdatePath;
+        private bool _updateBusy;
+        private CancellationTokenSource? _updateCts;
+
         public MainForm(ConfigService configService, ProcessService processService, HdrService hdrService)
         {
             InitializeComponent();
@@ -146,6 +157,65 @@ namespace AetherPilot
             OptCardDll.Controls.Add(_btnTrustDll);
             OptCardDll.Controls.Add(_labelDllTrustStatus);
             ListBoxDlls.SelectedIndexChanged += (_, _) => UpdateDllTrustUi();
+
+            // More page: software update card (check GitHub Releases / download / install & restart)
+            _cardUpdate = new CardPanel {
+                Name = "CardUpdate",
+                Location = new Point(24, 200),
+                Size = new Size(372, 114)
+            };
+
+            _labelUpdateTitle = new Label {
+                Name = "LabelUpdateTitle",
+                AutoSize = true,
+                BackColor = Color.Transparent,
+                Font = new Font(LabelPathTitle.Font.FontFamily, 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0),
+                ForeColor = Theme.TextSecondary,
+                Location = new Point(18, 12),
+                Text = Strings.UpdateSectionTitle
+            };
+
+            _labelUpdateStatus = new Label {
+                Name = "LabelUpdateStatus",
+                AutoSize = false,
+                BackColor = Color.Transparent,
+                Font = new Font(LabelPathValue.Font.FontFamily, 8.5F, FontStyle.Regular, GraphicsUnit.Point, 0),
+                ForeColor = Theme.TextPrimary,
+                Location = new Point(18, 32),
+                Size = new Size(336, 38),
+                Text = string.Format(Strings.UpdateCurrentVersionFormat, UpdateService.FormatVersion(UpdateService.CurrentVersion))
+            };
+
+            _btnCheckUpdate = new PillButton {
+                Name = "BtnCheckUpdate",
+                Kind = PillButtonKind.Ghost,
+                Font = new Font(BtnSetup.Font.FontFamily, 9F, FontStyle.Bold, GraphicsUnit.Point, 0),
+                Cursor = Cursors.Hand,
+                Location = new Point(18, 76),
+                Size = new Size(160, 36),
+                TabIndex = 0,
+                Text = Strings.UpdateCheckButton
+            };
+            _btnCheckUpdate.Click += BtnCheckUpdate_Click;
+
+            _btnDownloadUpdate = new PillButton {
+                Name = "BtnDownloadUpdate",
+                Kind = PillButtonKind.Primary,
+                Font = new Font(BtnSetup.Font.FontFamily, 9F, FontStyle.Bold, GraphicsUnit.Point, 0),
+                Cursor = Cursors.Hand,
+                Location = new Point(186, 76),
+                Size = new Size(160, 36),
+                TabIndex = 1,
+                Text = Strings.UpdateDownloadButton,
+                Enabled = false
+            };
+            _btnDownloadUpdate.Click += BtnDownloadUpdate_Click;
+
+            _cardUpdate.Controls.Add(_labelUpdateTitle);
+            _cardUpdate.Controls.Add(_labelUpdateStatus);
+            _cardUpdate.Controls.Add(_btnCheckUpdate);
+            _cardUpdate.Controls.Add(_btnDownloadUpdate);
+            PageMoreScroll.Controls.Add(_cardUpdate);
         }
 
         // ---------------------------------------------------------------- bindings
@@ -722,6 +792,7 @@ namespace AetherPilot
             }
             _configService.Save();
             NotifyIconMain.Visible = false;
+            CancelPendingUpdate();
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -1132,8 +1203,30 @@ namespace AetherPilot
             CardPath.Width = cardW;
             LabelPathValue.Width = Math.Max(S(60), CardPath.Width - S(36));
 
+            _cardUpdate.Left = left;
+            _cardUpdate.Width = cardW;
+            _cardUpdate.Top = CardPath.Bottom + S(16);
+            _labelUpdateTitle.Left = S(18);
+            _labelUpdateTitle.Top = S(10);
+            _labelUpdateStatus.Left = S(18);
+            _labelUpdateStatus.Top = S(27);
+            _labelUpdateStatus.Width = Math.Max(S(60), cardW - S(36));
+            _labelUpdateStatus.Height = S(36);
+            var updateGap = S(8);
+            var updateButtonWidth = Math.Max(S(80), (cardW - S(36) - updateGap) / 2);
+            _btnCheckUpdate.SetBounds(S(18), S(68), updateButtonWidth, S(34));
+            _btnDownloadUpdate.SetBounds(_btnCheckUpdate.Right + updateGap, S(68),
+                Math.Max(S(80), cardW - S(18) - (_btnCheckUpdate.Right + updateGap)), S(34));
+            _cardUpdate.Height = _btnCheckUpdate.Bottom + S(12);
+
             CardMore.Left = left;
+            CardMore.Top = _cardUpdate.Bottom + S(12);
             CardMore.Width = cardW;
+            // Compact vertical rhythm so the whole More page fits the default 420x704 window without scrolling.
+            CardMore.Height = S(170);
+            BtnAbout.Top = S(10);
+            BtnRepo.Top = S(62);
+            BtnExit.Top = S(114);
             foreach (var button in new[] { BtnAbout, BtnRepo, BtnExit }) {
                 button.Left = S(16);
                 button.Width = Math.Max(S(80), CardMore.Width - S(32));
@@ -1142,7 +1235,8 @@ namespace AetherPilot
             LabelMoreTip.Left = left;
             LabelMoreTip.Width = cardW;
             // Keep the footer near the bottom of tall windows; shorter windows scroll to it.
-            LabelMoreTip.Top = Math.Max(S(488), PageHost.Height - S(30));
+            LabelMoreTip.Top = Math.Max(CardMore.Bottom + S(10), PageHost.Height - S(30));
+            PageMoreScroll.AutoScrollMinSize = new Size(0, LabelMoreTip.Bottom + S(6));
         }
 
         // ---------------------------------------------------------------- actions
@@ -1187,6 +1281,150 @@ namespace AetherPilot
             }
             catch {
                 // ignore: opening the browser is best-effort
+            }
+        }
+
+        // ---------------------------------------------------------------- software update
+
+        private void CancelPendingUpdate()
+        {
+            try { _updateCts?.Cancel(); } catch { /* best effort */ }
+            _updateCts?.Dispose();
+            _updateCts = null;
+        }
+
+        private async void BtnCheckUpdate_Click(object? sender, EventArgs e)
+        {
+            if (_updateBusy)
+                return;
+
+            CancelPendingUpdate();
+            var cts = new CancellationTokenSource();
+            _updateCts = cts;
+            _updateBusy = true;
+            _pendingUpdate = null;
+            _downloadedUpdatePath = null;
+            _btnCheckUpdate.Enabled = false;
+            _btnDownloadUpdate.Enabled = false;
+            _btnDownloadUpdate.Kind = PillButtonKind.Primary;
+            _btnDownloadUpdate.Text = Strings.UpdateDownloadButton;
+            _labelUpdateStatus.Text = Strings.UpdateChecking;
+
+            try {
+                var info = await UpdateService.CheckForUpdatesAsync(cts.Token);
+                if (IsDisposed || cts.IsCancellationRequested)
+                    return;
+
+                if (info.IsNewerThan(UpdateService.CurrentVersion)) {
+                    _pendingUpdate = info;
+                    _labelUpdateStatus.Text = string.Format(Strings.UpdateAvailableFormat,
+                        UpdateService.FormatVersion(info.LatestVersion),
+                        UpdateService.FormatVersion(UpdateService.CurrentVersion));
+                    if (info.DownloadUrl != null) {
+                        _btnDownloadUpdate.Text = string.Format(Strings.UpdateDownloadVersionFormat,
+                            UpdateService.FormatVersion(info.LatestVersion));
+                        _btnDownloadUpdate.Enabled = true;
+                    }
+                    else {
+                        _labelUpdateStatus.Text = Strings.UpdateErrorNoAsset;
+                    }
+                }
+                else {
+                    _labelUpdateStatus.Text = string.Format(Strings.UpdateUpToDateFormat,
+                        UpdateService.FormatVersion(UpdateService.CurrentVersion));
+                }
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested) {
+                // cancelling on exit
+            }
+            catch (Exception ex) {
+                if (!IsDisposed)
+                    _labelUpdateStatus.Text = string.Format(Strings.UpdateCheckFailedFormat, ex.Message);
+            }
+            finally {
+                _updateBusy = false;
+                if (!IsDisposed) {
+                    _btnCheckUpdate.Enabled = true;
+                    if (_pendingUpdate?.DownloadUrl != null && _downloadedUpdatePath == null)
+                        _btnDownloadUpdate.Enabled = true;
+                }
+                if (ReferenceEquals(_updateCts, cts))
+                    _updateCts = null;
+                cts.Dispose();
+            }
+        }
+
+        private async void BtnDownloadUpdate_Click(object? sender, EventArgs e)
+        {
+            if (_updateBusy)
+                return;
+
+            // Second click after a successful download: install and restart.
+            if (_downloadedUpdatePath != null && File.Exists(_downloadedUpdatePath)) {
+                if (MessageBox.Show(this, Strings.UpdateInstallConfirm, Strings.AppName,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+                if (!ConfirmUnsavedListsBeforeExit())
+                    return;
+                try {
+                    UpdateService.LaunchInstaller(_downloadedUpdatePath, UpdateService.ExecutablePath, Environment.ProcessId);
+                }
+                catch (Exception ex) {
+                    MessageBox.Show(this, string.Format(Strings.UpdateInstallFailedFormat, ex.Message),
+                        Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                ExitCompletely();
+                return;
+            }
+
+            if (_pendingUpdate?.DownloadUrl == null)
+                return;
+
+            CancelPendingUpdate();
+            var cts = new CancellationTokenSource();
+            _updateCts = cts;
+            _updateBusy = true;
+            _btnCheckUpdate.Enabled = false;
+            _btnDownloadUpdate.Enabled = false;
+            _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingFormat, 0);
+
+            var downloaded = false;
+            try {
+                var destination = UpdateService.UpdateFilePath;
+                var progress = new Progress<double>(value => {
+                    if (!IsDisposed)
+                        _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingFormat, (int)Math.Round(value));
+                });
+                await UpdateService.DownloadUpdateAsync(_pendingUpdate, destination, progress, cts.Token);
+                if (IsDisposed || cts.IsCancellationRequested)
+                    return;
+
+                _downloadedUpdatePath = destination;
+                downloaded = true;
+                _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadedFormat, Path.GetFileName(destination));
+                _btnDownloadUpdate.Text = Strings.UpdateInstallButton;
+                _btnDownloadUpdate.Kind = PillButtonKind.Dark;
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested) {
+                // cancelling on exit
+            }
+            catch (Exception ex) {
+                if (!IsDisposed)
+                    _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadFailedFormat, ex.Message);
+            }
+            finally {
+                _updateBusy = false;
+                if (!IsDisposed) {
+                    _btnCheckUpdate.Enabled = true;
+                    if (downloaded)
+                        _btnDownloadUpdate.Enabled = true;
+                    else if (_pendingUpdate?.DownloadUrl != null)
+                        _btnDownloadUpdate.Enabled = true;
+                }
+                if (ReferenceEquals(_updateCts, cts))
+                    _updateCts = null;
+                cts.Dispose();
             }
         }
 
@@ -1305,6 +1543,7 @@ namespace AetherPilot
             if (!ConfirmUnsavedListsBeforeExit())
                 return;
             _exiting = true;
+            CancelPendingUpdate();
 
             try { _processService.CloseLinkedBetterGi(); } catch { /* best effort */ }
             try { _configService.Save(); } catch { /* best effort */ }

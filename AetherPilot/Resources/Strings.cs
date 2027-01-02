@@ -213,5 +213,46 @@ namespace AetherPilot.Resources
 
         /// <summary>{0}: dll file name</summary>
         public static string DllSkippedUntrustedFormat => Get();
+
+        // in-app update check / download
+        public static string UpdateSectionTitle => Get();
+        public static string UpdateCheckButton => Get();
+        public static string UpdateDownloadButton => Get();
+
+        /// <summary>{0}: latest version</summary>
+        public static string UpdateDownloadVersionFormat => Get();
+        public static string UpdateInstallButton => Get();
+
+        /// <summary>{0}: current version</summary>
+        public static string UpdateCurrentVersionFormat => Get();
+        public static string UpdateChecking => Get();
+
+        /// <summary>{0}: current version</summary>
+        public static string UpdateUpToDateFormat => Get();
+
+        /// <summary>{0}: latest version, {1}: current version</summary>
+        public static string UpdateAvailableFormat => Get();
+
+        /// <summary>{0}: download progress percent</summary>
+        public static string UpdateDownloadingFormat => Get();
+
+        /// <summary>{0}: downloaded file name</summary>
+        public static string UpdateDownloadedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string UpdateCheckFailedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string UpdateDownloadFailedFormat => Get();
+
+        /// <summary>{0}: error</summary>
+        public static string UpdateInstallFailedFormat => Get();
+        public static string UpdateInstallConfirm => Get();
+        public static string UpdateErrorNoAsset => Get();
+        public static string UpdateErrorInvalidFile => Get();
+        public static string UpdateErrorSizeMismatch => Get();
+
+        /// <summary>{0}: HTTP status code</summary>
+        public static string UpdateErrorHttpFormat => Get();
     }
 }

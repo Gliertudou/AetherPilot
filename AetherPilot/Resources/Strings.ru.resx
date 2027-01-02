@@ -270,4 +270,61 @@
 <data name="PickupFuzzyInvalidFormat" xml:space="preserve">
     <value>Неверный формат нечёткого белого списка. Указывайте по одному правилу в строке: шаблон=предмет (например, 星〇=星蕈)</value>
   </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>Загрузка обновления… {0}%</value>
+  </data>
+  <data name="UpdateCurrentVersionFormat" xml:space="preserve">
+    <value>Текущая версия: v{0}</value>
+  </data>
+  <data name="UpdateDownloadedFormat" xml:space="preserve">
+    <value>Обновление загружено: {0}. Нажмите «Установить и перезапустить».</value>
+  </data>
+  <data name="UpdateErrorNoAsset" xml:space="preserve">
+    <value>В этом выпуске нет файла AetherPilot.exe для загрузки.</value>
+  </data>
+  <data name="UpdateErrorSizeMismatch" xml:space="preserve">
+    <value>Размер загруженного файла не совпадает; файл может быть повреждён.</value>
+  </data>
+  <data name="UpdateDownloadFailedFormat" xml:space="preserve">
+    <value>Не удалось скачать обновление: {0}</value>
+  </data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve">
+    <value>Не удалось запустить программу обновления: {0}</value>
+  </data>
+  <data name="UpdateCheckFailedFormat" xml:space="preserve">
+    <value>Не удалось проверить обновления: {0}</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>Доступна новая версия: v{0} (текущая v{1})</value>
+  </data>
+  <data name="UpdateUpToDateFormat" xml:space="preserve">
+    <value>Установлена последняя версия (v{0})</value>
+  </data>
+  <data name="UpdateSectionTitle" xml:space="preserve">
+    <value>Обновление программы</value>
+  </data>
+  <data name="UpdateDownloadVersionFormat" xml:space="preserve">
+    <value>Скачать v{0}</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Проверка обновлений…</value>
+  </data>
+  <data name="UpdateErrorInvalidFile" xml:space="preserve">
+    <value>Загруженный файл не является допустимым исполняемым файлом Windows.</value>
+  </data>
+  <data name="UpdateErrorHttpFormat" xml:space="preserve">
+    <value>Сервер вернул HTTP {0}.</value>
+  </data>
+  <data name="UpdateCheckButton" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="UpdateInstallConfirm" xml:space="preserve">
+    <value>AetherPilot закроется, заменит программу загруженным обновлением и перезапустится. Продолжить?</value>
+  </data>
+  <data name="UpdateDownloadButton" xml:space="preserve">
+    <value>Скачать обновление</value>
+  </data>
+  <data name="UpdateInstallButton" xml:space="preserve">
+    <value>Установить и перезапустить</value>
+  </data>
 </root>

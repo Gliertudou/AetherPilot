@@ -405,4 +405,61 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
 <data name="PickupFuzzyInvalidFormat" xml:space="preserve">
     <value>Invalid fuzzy whitelist format. Use one rule per line like: 星〇=星蕈</value>
   </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>Downloading update... {0}%</value>
+  </data>
+  <data name="UpdateCurrentVersionFormat" xml:space="preserve">
+    <value>Current version: v{0}</value>
+  </data>
+  <data name="UpdateDownloadedFormat" xml:space="preserve">
+    <value>Update downloaded: {0}. Click &quot;Install &amp; Restart&quot; to apply.</value>
+  </data>
+  <data name="UpdateErrorNoAsset" xml:space="preserve">
+    <value>This release has no AetherPilot.exe asset available.</value>
+  </data>
+  <data name="UpdateErrorSizeMismatch" xml:space="preserve">
+    <value>The downloaded file size does not match; the download may be corrupted.</value>
+  </data>
+  <data name="UpdateDownloadFailedFormat" xml:space="preserve">
+    <value>Update download failed: {0}</value>
+  </data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve">
+    <value>Could not start the updater: {0}</value>
+  </data>
+  <data name="UpdateCheckFailedFormat" xml:space="preserve">
+    <value>Update check failed: {0}</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>New version available: v{0} (current v{1})</value>
+  </data>
+  <data name="UpdateUpToDateFormat" xml:space="preserve">
+    <value>You&apos;re up to date (v{0})</value>
+  </data>
+  <data name="UpdateSectionTitle" xml:space="preserve">
+    <value>Software Update</value>
+  </data>
+  <data name="UpdateDownloadVersionFormat" xml:space="preserve">
+    <value>Download v{0}</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="UpdateErrorInvalidFile" xml:space="preserve">
+    <value>The downloaded file is not a valid Windows executable.</value>
+  </data>
+  <data name="UpdateErrorHttpFormat" xml:space="preserve">
+    <value>Server returned HTTP {0}.</value>
+  </data>
+  <data name="UpdateCheckButton" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="UpdateInstallConfirm" xml:space="preserve">
+    <value>AetherPilot will close, replace the program with the downloaded update, and restart. Continue?</value>
+  </data>
+  <data name="UpdateDownloadButton" xml:space="preserve">
+    <value>Download Update</value>
+  </data>
+  <data name="UpdateInstallButton" xml:space="preserve">
+    <value>Install &amp; Restart</value>
+  </data>
 </root>
