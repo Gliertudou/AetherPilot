@@ -345,4 +345,7 @@
   <data name="AgreementExit" xml:space="preserve">
     <value>退出</value>
   </data>
+  <data name="UpdateDownloadingSpeedFormat" xml:space="preserve">
+    <value>正在下載更新… {0}% · {1}</value>
+  </data>
 </root>

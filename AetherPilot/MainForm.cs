@@ -1410,15 +1410,16 @@ namespace AetherPilot
             _btnDownloadUpdate.Enabled = false;
             _progressUpdate.Value = 0;
             SetUpdateProgressVisible(true);
-            _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingFormat, 0);
+            _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingSpeedFormat, 0, UpdateService.FormatSpeed(0));
 
             var downloaded = false;
             try {
                 var destination = UpdateService.UpdateFilePath;
-                var progress = new Progress<double>(value => {
+                var progress = new Progress<DownloadProgress>(snapshot => {
                     if (!IsDisposed && _progressUpdate.Visible) {
-                        _progressUpdate.Value = value;
-                        _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingFormat, (int)Math.Round(value));
+                        _progressUpdate.Value = snapshot.Percent;
+                        _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingSpeedFormat,
+                            (int)Math.Round(snapshot.Percent), UpdateService.FormatSpeed(snapshot.BytesPerSecond));
                     }
                 });
                 await UpdateService.DownloadUpdateAsync(_pendingUpdate, destination, progress, cts.Token);

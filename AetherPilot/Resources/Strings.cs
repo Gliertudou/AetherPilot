@@ -237,6 +237,9 @@ namespace AetherPilot.Resources
         /// <summary>{0}: download progress percent</summary>
         public static string UpdateDownloadingFormat => Get();
 
+        /// <summary>{0}: download progress percent, {1}: download speed</summary>
+        public static string UpdateDownloadingSpeedFormat => Get();
+
         /// <summary>{0}: downloaded file name</summary>
         public static string UpdateDownloadedFormat => Get();
 

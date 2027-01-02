@@ -21,6 +21,9 @@ namespace AetherPilot.Service
         public bool IsNewerThan(Version current) => LatestVersion > current;
     }
 
+    /// <summary>Progress snapshot reported while downloading an update.</summary>
+    internal sealed record DownloadProgress(double Percent, long ReceivedBytes, long TotalBytes, double BytesPerSecond);
+
     /// <summary>
     /// Checks GitHub Releases for a newer AetherPilot build, downloads AetherPilot.exe, and swaps it in after exit.
     /// No external dependencies: plain GitHub REST API over HTTPS.
@@ -53,6 +56,22 @@ namespace AetherPilot.Service
             => version.Build >= 0
                 ? $"{version.Major}.{version.Minor}.{version.Build}"
                 : $"{version.Major}.{version.Minor}";
+
+        /// <summary>Formats a byte-per-second rate as B/s, KB/s, MB/s or GB/s using the current UI culture.</summary>
+        public static string FormatSpeed(double bytesPerSecond)
+        {
+            if (double.IsNaN(bytesPerSecond) || double.IsInfinity(bytesPerSecond) || bytesPerSecond < 0)
+                bytesPerSecond = 0;
+
+            var culture = CultureInfo.CurrentUICulture;
+            if (bytesPerSecond < 1024)
+                return string.Format(culture, "{0:0} B/s", bytesPerSecond);
+            if (bytesPerSecond < 1024 * 1024)
+                return string.Format(culture, "{0:0.0} KB/s", bytesPerSecond / 1024);
+            if (bytesPerSecond < 1024 * 1024 * 1024)
+                return string.Format(culture, "{0:0.00} MB/s", bytesPerSecond / (1024 * 1024));
+            return string.Format(culture, "{0:0.00} GB/s", bytesPerSecond / (1024 * 1024 * 1024));
+        }
 
         /// <summary>Parses tags like v3.15.0, 3.15.0, v3.15.0-beta into a comparable four-part version.</summary>
         public static Version ParseTagVersion(string? tag)
@@ -173,7 +192,7 @@ namespace AetherPilot.Service
         /// Downloads the release asset into <paramref name="destinationPath"/> (atomically, via a .part file),
         /// reporting 0-100 progress, and verifies that the result is a Windows executable.
         /// </summary>
-        public static async Task DownloadUpdateAsync(UpdateInfo info, string destinationPath, IProgress<double>? progress = null,
+        public static async Task DownloadUpdateAsync(UpdateInfo info, string destinationPath, IProgress<DownloadProgress>? progress = null,
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrEmpty(info.DownloadUrl))
@@ -197,6 +216,7 @@ namespace AetherPilot.Service
 
                 var total = response.Content.Headers.ContentLength ?? (info.AssetSize > 0 ? info.AssetSize : -1);
                 long received = 0;
+                var stopwatch = Stopwatch.StartNew();
                 await using (var input = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false))
                 await using (var output = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true)) {
                     var buffer = new byte[81920];
@@ -204,11 +224,14 @@ namespace AetherPilot.Service
                     while ((read = await input.ReadAsync(buffer, token).ConfigureAwait(false)) > 0) {
                         await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
                         received += read;
-                        if (total > 0)
-                            progress?.Report(Math.Min(100.0, received * 100.0 / total));
+                        var seconds = stopwatch.Elapsed.TotalSeconds;
+                        var bytesPerSecond = seconds > 0.001 ? received / seconds : 0;
+                        var percent = total > 0 ? Math.Min(100.0, received * 100.0 / total) : 0;
+                        progress?.Report(new DownloadProgress(percent, received, total, bytesPerSecond));
                     }
                     await output.FlushAsync(token).ConfigureAwait(false);
                 }
+                stopwatch.Stop();
 
                 if (received == 0)
                     throw new InvalidDataException(Strings.UpdateErrorInvalidFile);
@@ -217,7 +240,8 @@ namespace AetherPilot.Service
                 VerifyExecutable(partPath);
 
                 File.Move(partPath, destinationPath, overwrite: true);
-                progress?.Report(100.0);
+                var finalSeconds = stopwatch.Elapsed.TotalSeconds;
+                progress?.Report(new DownloadProgress(100.0, received, total, finalSeconds > 0.001 ? received / finalSeconds : 0));
             }
             catch {
                 try { if (File.Exists(partPath)) File.Delete(partPath); } catch { /* best effort */ }

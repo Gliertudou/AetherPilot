@@ -345,4 +345,7 @@
   <data name="AgreementExit" xml:space="preserve">
     <value>Выйти</value>
   </data>
+  <data name="UpdateDownloadingSpeedFormat" xml:space="preserve">
+    <value>Загрузка обновления… {0}% · {1}</value>
+  </data>
 </root>

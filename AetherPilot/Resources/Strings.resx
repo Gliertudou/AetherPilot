@@ -480,4 +480,7 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
   <data name="AgreementExit" xml:space="preserve">
     <value>Exit</value>
   </data>
+  <data name="UpdateDownloadingSpeedFormat" xml:space="preserve">
+    <value>Downloading update… {0}% · {1}</value>
+  </data>
 </root>

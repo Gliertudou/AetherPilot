@@ -345,4 +345,7 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="AgreementExit" xml:space="preserve">
     <value>Salir</value>
   </data>
+  <data name="UpdateDownloadingSpeedFormat" xml:space="preserve">
+    <value>Descargando actualización… {0}% · {1}</value>
+  </data>
 </root>
