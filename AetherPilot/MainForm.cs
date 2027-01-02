@@ -62,6 +62,7 @@ namespace AetherPilot
         private CardPanel _cardUpdate = null!;
         private Label _labelUpdateTitle = null!;
         private Label _labelUpdateStatus = null!;
+        private MonochromeProgressBar _progressUpdate = null!;
         private PillButton _btnCheckUpdate = null!;
         private PillButton _btnDownloadUpdate = null!;
         private UpdateInfo? _pendingUpdate;
@@ -186,6 +187,13 @@ namespace AetherPilot
                 Text = string.Format(Strings.UpdateCurrentVersionFormat, UpdateService.FormatVersion(UpdateService.CurrentVersion))
             };
 
+            _progressUpdate = new MonochromeProgressBar {
+                Name = "ProgressUpdate",
+                Location = new Point(18, 49),
+                Size = new Size(336, 8),
+                Visible = false
+            };
+
             _btnCheckUpdate = new PillButton {
                 Name = "BtnCheckUpdate",
                 Kind = PillButtonKind.Ghost,
@@ -213,6 +221,7 @@ namespace AetherPilot
 
             _cardUpdate.Controls.Add(_labelUpdateTitle);
             _cardUpdate.Controls.Add(_labelUpdateStatus);
+            _cardUpdate.Controls.Add(_progressUpdate);
             _cardUpdate.Controls.Add(_btnCheckUpdate);
             _cardUpdate.Controls.Add(_btnDownloadUpdate);
             PageMoreScroll.Controls.Add(_cardUpdate);
@@ -1211,7 +1220,8 @@ namespace AetherPilot
             _labelUpdateStatus.Left = S(18);
             _labelUpdateStatus.Top = S(27);
             _labelUpdateStatus.Width = Math.Max(S(60), cardW - S(36));
-            _labelUpdateStatus.Height = S(36);
+            _labelUpdateStatus.Height = S(_progressUpdate.Visible ? 18 : 36);
+            _progressUpdate.SetBounds(S(18), S(49), Math.Max(S(60), cardW - S(36)), S(8));
             var updateGap = S(8);
             var updateButtonWidth = Math.Max(S(80), (cardW - S(36) - updateGap) / 2);
             _btnCheckUpdate.SetBounds(S(18), S(68), updateButtonWidth, S(34));
@@ -1293,6 +1303,16 @@ namespace AetherPilot
             _updateCts = null;
         }
 
+        private void SetUpdateProgressVisible(bool visible)
+        {
+            if (_progressUpdate.Visible == visible)
+                return;
+            _progressUpdate.Visible = visible;
+            _labelUpdateStatus.Height = S(visible ? 18 : 36);
+            if (!visible)
+                _progressUpdate.Value = 0;
+        }
+
         private async void BtnCheckUpdate_Click(object? sender, EventArgs e)
         {
             if (_updateBusy)
@@ -1308,6 +1328,7 @@ namespace AetherPilot
             _btnDownloadUpdate.Enabled = false;
             _btnDownloadUpdate.Kind = PillButtonKind.Primary;
             _btnDownloadUpdate.Text = Strings.UpdateDownloadButton;
+            SetUpdateProgressVisible(false);
             _labelUpdateStatus.Text = Strings.UpdateChecking;
 
             try {
@@ -1387,21 +1408,27 @@ namespace AetherPilot
             _updateBusy = true;
             _btnCheckUpdate.Enabled = false;
             _btnDownloadUpdate.Enabled = false;
+            _progressUpdate.Value = 0;
+            SetUpdateProgressVisible(true);
             _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingFormat, 0);
 
             var downloaded = false;
             try {
                 var destination = UpdateService.UpdateFilePath;
                 var progress = new Progress<double>(value => {
-                    if (!IsDisposed)
+                    if (!IsDisposed && _progressUpdate.Visible) {
+                        _progressUpdate.Value = value;
                         _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadingFormat, (int)Math.Round(value));
+                    }
                 });
                 await UpdateService.DownloadUpdateAsync(_pendingUpdate, destination, progress, cts.Token);
                 if (IsDisposed || cts.IsCancellationRequested)
                     return;
 
+                _progressUpdate.Value = 100;
                 _downloadedUpdatePath = destination;
                 downloaded = true;
+                SetUpdateProgressVisible(false);
                 _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadedFormat, Path.GetFileName(destination));
                 _btnDownloadUpdate.Text = Strings.UpdateInstallButton;
                 _btnDownloadUpdate.Kind = PillButtonKind.Dark;
@@ -1427,12 +1454,15 @@ namespace AetherPilot
                 // cancelling on exit
             }
             catch (Exception ex) {
-                if (!IsDisposed)
+                if (!IsDisposed) {
+                    SetUpdateProgressVisible(false);
                     _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadFailedFormat, ex.Message);
+                }
             }
             finally {
                 _updateBusy = false;
                 if (!IsDisposed) {
+                    SetUpdateProgressVisible(false);
                     _btnCheckUpdate.Enabled = true;
                     if (downloaded)
                         _btnDownloadUpdate.Enabled = true;
