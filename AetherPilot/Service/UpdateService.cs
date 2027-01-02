@@ -29,7 +29,7 @@ namespace AetherPilot.Service
     {
         public const string LatestReleaseApiUrl = "https://api.github.com/repos/Gliertudou/AetherPilot/releases/latest";
         public const string PreferredAssetName = "AetherPilot.exe";
-        public const string UpdateFileName = "AetherPilot.update.exe";
+        public const string UpdateFolderName = "AetherPilotUpdate";
 
         private static readonly HttpClient Http = CreateHttpClient();
 
@@ -83,8 +83,19 @@ namespace AetherPilot.Service
         public static string ExecutablePath
             => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "AetherPilot.exe");
 
+        /// <summary>
+        /// Temporary download location outside the program folder, using the original executable name so the
+        /// downloaded file can replace the running program with the same file name.
+        /// </summary>
         public static string UpdateFilePath
-            => Path.Combine(Path.GetDirectoryName(ExecutablePath) ?? AppContext.BaseDirectory, UpdateFileName);
+        {
+            get {
+                var exeName = Path.GetFileName(ExecutablePath);
+                if (string.IsNullOrWhiteSpace(exeName))
+                    exeName = PreferredAssetName;
+                return Path.Combine(Path.GetTempPath(), UpdateFolderName, exeName);
+            }
+        }
 
         /// <summary>Queries the latest release and returns its parsed metadata (may be the current version).</summary>
         public static async Task<UpdateInfo> CheckForUpdatesAsync(CancellationToken cancellationToken = default)
@@ -242,10 +253,14 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 if ($ok) {
     Start-Process -FilePath {{Quote(targetPath)}}
-    Remove-Item -LiteralPath {{Quote(updatePath)}} -Force
 } else {
     # Keep the app usable: relaunch the existing copy if replacing it failed.
     try { Start-Process -FilePath {{Quote(targetPath)}} } catch { }
+}
+Remove-Item -LiteralPath {{Quote(updatePath)}} -Force
+$updateDir = Split-Path -Parent {{Quote(updatePath)}}
+if ((Test-Path -LiteralPath $updateDir) -and -not (Get-ChildItem -LiteralPath $updateDir -Force)) {
+    Remove-Item -LiteralPath $updateDir -Force
 }
 Remove-Item -LiteralPath $PSCommandPath -Force
 """;
