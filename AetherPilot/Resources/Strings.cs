@@ -255,5 +255,12 @@ namespace AetherPilot.Resources
 
         /// <summary>{0}: HTTP status code</summary>
         public static string UpdateErrorHttpFormat => Get();
+
+        // first-run user agreement
+        public static string AgreementTitle => Get();
+        public static string AgreementSubtitle => Get();
+        public static string AgreementBody => Get();
+        public static string AgreementAgree => Get();
+        public static string AgreementExit => Get();
     }
 }

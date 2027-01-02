@@ -330,4 +330,19 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="UpdateAutoInstalling" xml:space="preserve">
     <value>Descarga completada. Instalando la actualización y reiniciando…</value>
   </data>
+  <data name="AgreementTitle" xml:space="preserve">
+    <value>Acuerdo de usuario</value>
+  </data>
+  <data name="AgreementSubtitle" xml:space="preserve">
+    <value>Antes de usar AetherPilot por primera vez, lee y acepta lo siguiente</value>
+  </data>
+  <data name="AgreementBody" xml:space="preserve">
+    <value>Bienvenido a AetherPilot (en adelante, «el Programa»). Este software es gratuito y de código abierto, y se ofrece únicamente para aprendizaje, investigación e intercambio.&#10;&#10;1. El Programa ayuda a ejecutar el juego mediante inyección de código y la modificación de la frecuencia de fotogramas y parámetros de memoria. Esto puede infringir los términos de servicio del juego y conlleva riesgos como restricciones o bloqueos de cuenta, fallos del juego, corrupción de partidas o errores del sistema. Evalúa y asume todas las consecuencias por tu cuenta.&#10;&#10;2. El Programa se proporciona «tal cual», sin garantías expresas ni implícitas. Cualquier pérdida directa o indirecta, accidente, sanción de cuenta u otra consecuencia derivada del uso o de la imposibilidad de usar el Programa es responsabilidad exclusiva del usuario. Todos los accidentes no guardan relación alguna con el autor del código abierto ni con el repositorio.&#10;&#10;3. Debes cumplir la legislación de tu región y los términos de servicio del juego, y no puedes usar el Programa con fines comerciales o ilegales.&#10;&#10;Al hacer clic en «Aceptar y continuar», confirmas que has leído, entendido y aceptado todas las condiciones anteriores. Si no estás de acuerdo, haz clic en «Salir» para cerrar el Programa.</value>
+  </data>
+  <data name="AgreementAgree" xml:space="preserve">
+    <value>Aceptar y continuar</value>
+  </data>
+  <data name="AgreementExit" xml:space="preserve">
+    <value>Salir</value>
+  </data>
 </root>

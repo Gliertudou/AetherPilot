@@ -465,4 +465,19 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
   <data name="UpdateAutoInstalling" xml:space="preserve">
     <value>Download complete. Installing the update and restarting…</value>
   </data>
+  <data name="AgreementTitle" xml:space="preserve">
+    <value>User Agreement</value>
+  </data>
+  <data name="AgreementSubtitle" xml:space="preserve">
+    <value>Please read and accept the following before using AetherPilot for the first time</value>
+  </data>
+  <data name="AgreementBody" xml:space="preserve">
+    <value>Welcome to AetherPilot (&quot;the Program&quot;). This is free, open-source software for learning, research and exchange only.&#10;&#10;1. The Program assists game operation by injecting code and modifying frame-rate and memory settings. This may violate the game&apos;s terms of service and carries risks such as account restrictions or bans, game crashes, save corruption or system issues. You are responsible for evaluating and accepting all consequences.&#10;&#10;2. The Program is provided &quot;AS IS&quot;, without any express or implied warranty. Any direct or indirect loss, accident, account penalty or other consequence arising from using or being unable to use the Program is borne solely by the user. All accidents have nothing to do with the open-source author(s) or the repository.&#10;&#10;3. You must comply with local laws and the game&apos;s terms of service, and must not use the Program for commercial or illegal purposes.&#10;&#10;By clicking &quot;Agree and Continue&quot;, you confirm that you have read, understood and accepted all the terms above. If you do not agree, click &quot;Exit&quot; to close the Program.</value>
+  </data>
+  <data name="AgreementAgree" xml:space="preserve">
+    <value>Agree and Continue</value>
+  </data>
+  <data name="AgreementExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
 </root>

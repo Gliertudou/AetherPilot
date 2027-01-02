@@ -330,4 +330,19 @@
   <data name="UpdateAutoInstalling" xml:space="preserve">
     <value>ダウンロード完了。更新を自動的にインストールして再起動しています…</value>
   </data>
+  <data name="AgreementTitle" xml:space="preserve">
+    <value>使用許諾契約</value>
+  </data>
+  <data name="AgreementSubtitle" xml:space="preserve">
+    <value>AetherPilot を初めて使用する前に、以下をお読みのうえ同意してください</value>
+  </data>
+  <data name="AgreementBody" xml:space="preserve">
+    <value>AetherPilot（以下「本プログラム」）へようこそ。本プログラムは無料のオープンソースソフトウェアであり、学習・研究・情報交換のみを目的としています。&#10;&#10;1. 本プログラムはコードの注入、フレームレートやメモリ設定の変更などによりゲームの実行を補助します。ゲームの利用規約に違反する可能性があり、アカウントの制限や停止、ゲームのクラッシュ、セーブデータの破損、システム異常などのリスクがあります。すべての結果は利用者自身の責任で評価・負担してください。&#10;&#10;2. 本プログラムは「現状のまま」提供され、明示または黙示を問わずいかなる保証も行いません。本プログラムの使用または使用不能により生じた直接的・間接的な損失、事故、アカウント処分、その他一切の結果は利用者が負担するものとし、事故等はオープンソース作者およびリポジトリとは一切関係ありません。&#10;&#10;3. 地域の法令およびゲームの利用規約を遵守し、商業目的または違法な目的で本プログラムを使用しないでください。&#10;&#10;「同意して続行」をクリックすると、上記のすべての条項を読み、理解し、同意したものとみなされます。同意しない場合は「終了」をクリックしてプログラムを閉じてください。</value>
+  </data>
+  <data name="AgreementAgree" xml:space="preserve">
+    <value>同意して続行</value>
+  </data>
+  <data name="AgreementExit" xml:space="preserve">
+    <value>終了</value>
+  </data>
 </root>

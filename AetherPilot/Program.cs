@@ -12,7 +12,7 @@ namespace AetherPilot
         private const string EventName = "B2ABB8F2-E6B2-4E31-8A11-15F969ADF755";
 
         /// <summary>Shown as major.minor.build in the about box.</summary>
-        public const int Version = 31502;
+        public const int Version = 31503;
 
         [STAThread]
         private static int Main(string[] args)
@@ -69,6 +69,14 @@ namespace AetherPilot
             ApplicationConfiguration.Initialize();
 
             var configService = new ConfigService();
+            if (!configService.Config.AgreementAccepted) {
+                using var agreement = new AgreementForm();
+                if (agreement.ShowDialog() != DialogResult.OK)
+                    return 0;
+                configService.Config.AgreementAccepted = true;
+                try { configService.Save(); } catch { /* best effort: keep running for this session */ }
+            }
+
             using var ipcService = new IpcService(configService);
             using var hdrService = new HdrService(configService);
             using var processService = new ProcessService(configService, ipcService, hdrService);

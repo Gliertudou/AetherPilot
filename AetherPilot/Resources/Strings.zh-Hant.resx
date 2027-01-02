@@ -330,4 +330,19 @@
   <data name="UpdateAutoInstalling" xml:space="preserve">
     <value>下載完成，正在自動安裝並重新啟動…</value>
   </data>
+  <data name="AgreementTitle" xml:space="preserve">
+    <value>使用協議</value>
+  </data>
+  <data name="AgreementSubtitle" xml:space="preserve">
+    <value>首次使用 AetherPilot 前，請閱讀並同意以下內容</value>
+  </data>
+  <data name="AgreementBody" xml:space="preserve">
+    <value>歡迎使用 AetherPilot（以下簡稱「本程式」）。本程式為免費開源軟體，僅供學習、研究與交流使用。&#10;&#10;1. 本程式透過注入、修改帧率與記憶體參數等方式輔助執行遊戲，可能違反遊戲使用者協議，存在帳號受限或封禁、遊戲崩潰、存檔損壞、系統異常等風險，請自行評估並承擔全部後果。&#10;&#10;2. 本程式按「現狀」提供，不作任何明示或暗示的擔保。因使用或無法使用本程式造成的任何直接或間接損失、事故、帳號處罰或其他後果，均由使用者自行承擔，一切事故與開源者以及倉庫無關。&#10;&#10;3. 請遵守所在地區法律法規及遊戲服務條款，不得將本程式用於商業或違法用途。&#10;&#10;點擊「同意並繼續」即表示你已閱讀、理解並同意上述全部條款；如不同意，請點擊「退出」關閉程式。</value>
+  </data>
+  <data name="AgreementAgree" xml:space="preserve">
+    <value>同意並繼續</value>
+  </data>
+  <data name="AgreementExit" xml:space="preserve">
+    <value>退出</value>
+  </data>
 </root>

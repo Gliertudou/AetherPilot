@@ -52,6 +52,9 @@ namespace AetherPilot.Model
 
         public long LastVersionNotify { get; set; }
 
+        /// <summary>Whether the user has accepted the first-run terms of use / disclaimer.</summary>
+        public bool AgreementAccepted { get; set; }
+
         public List<string> DllList { get; set; } = new();
     }
 }
