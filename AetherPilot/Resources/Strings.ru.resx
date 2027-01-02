@@ -327,4 +327,7 @@
   <data name="UpdateInstallButton" xml:space="preserve">
     <value>Установить и перезапустить</value>
   </data>
+  <data name="UpdateAutoInstalling" xml:space="preserve">
+    <value>Загрузка завершена. Установка обновления и перезапуск…</value>
+  </data>
 </root>

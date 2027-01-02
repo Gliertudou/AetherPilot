@@ -222,6 +222,7 @@ namespace AetherPilot.Resources
         /// <summary>{0}: latest version</summary>
         public static string UpdateDownloadVersionFormat => Get();
         public static string UpdateInstallButton => Get();
+        public static string UpdateAutoInstalling => Get();
 
         /// <summary>{0}: current version</summary>
         public static string UpdateCurrentVersionFormat => Get();

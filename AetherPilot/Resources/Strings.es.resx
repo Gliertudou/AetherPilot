@@ -327,4 +327,7 @@ Los objetos bloqueados temporalmente se escriben en Autopickup.black, en la mism
   <data name="UpdateInstallButton" xml:space="preserve">
     <value>Instalar y reiniciar</value>
   </data>
+  <data name="UpdateAutoInstalling" xml:space="preserve">
+    <value>Descarga completada. Instalando la actualización y reiniciando…</value>
+  </data>
 </root>

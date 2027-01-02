@@ -242,6 +242,7 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 if ($ok) {
     Start-Process -FilePath {{Quote(targetPath)}}
+    Remove-Item -LiteralPath {{Quote(updatePath)}} -Force
 } else {
     # Keep the app usable: relaunch the existing copy if replacing it failed.
     try { Start-Process -FilePath {{Quote(targetPath)}} } catch { }

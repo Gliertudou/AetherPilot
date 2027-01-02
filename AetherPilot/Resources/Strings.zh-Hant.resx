@@ -327,4 +327,7 @@
   <data name="UpdateInstallButton" xml:space="preserve">
     <value>安裝並重啟</value>
   </data>
+  <data name="UpdateAutoInstalling" xml:space="preserve">
+    <value>下載完成，正在自動安裝並重新啟動…</value>
+  </data>
 </root>

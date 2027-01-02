@@ -1405,6 +1405,23 @@ namespace AetherPilot
                 _labelUpdateStatus.Text = string.Format(Strings.UpdateDownloadedFormat, Path.GetFileName(destination));
                 _btnDownloadUpdate.Text = Strings.UpdateInstallButton;
                 _btnDownloadUpdate.Kind = PillButtonKind.Dark;
+
+                // Apply the update automatically after a successful download: no second click or confirmation needed.
+                // Keep the manual button as a fallback only when the user cancels the unsaved-lists prompt or launching fails.
+                if (ConfirmUnsavedListsBeforeExit()) {
+                    try {
+                        UpdateService.LaunchInstaller(destination, UpdateService.ExecutablePath, Environment.ProcessId);
+                        _labelUpdateStatus.Text = Strings.UpdateAutoInstalling;
+                        _updateBusy = false;
+                        ExitCompletely();
+                        return;
+                    }
+                    catch (Exception ex) {
+                        _labelUpdateStatus.Text = string.Format(Strings.UpdateInstallFailedFormat, ex.Message);
+                        MessageBox.Show(this, string.Format(Strings.UpdateInstallFailedFormat, ex.Message),
+                            Strings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested) {
                 // cancelling on exit

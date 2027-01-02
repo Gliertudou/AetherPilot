@@ -462,4 +462,7 @@ Temporarily blacklisted items are written to Autopickup.black in the same folder
   <data name="UpdateInstallButton" xml:space="preserve">
     <value>Install &amp; Restart</value>
   </data>
+  <data name="UpdateAutoInstalling" xml:space="preserve">
+    <value>Download complete. Installing the update and restarting…</value>
+  </data>
 </root>
